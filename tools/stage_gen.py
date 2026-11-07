@@ -20,12 +20,13 @@ ROOT = Path(__file__).resolve().parent.parent
 STAGE_DIR = ROOT / "game/data/stages"
 LANES = 5
 
-E, H, W = "egg_ghost", "honbul", "water_ghost"
+E, H, W, G = "egg_ghost", "honbul", "water_ghost", "geuseundae"
 
 # 스테이지마다 확정된 강도(tune_stages.py가 찾은 값). --all이 이 값으로 만든다.
 STAGE_K: dict[str, float] = {
     "stage_01": 1.0, "stage_02": 1.0, "stage_03": 1.0,
     "stage_04": 1.0, "stage_05": 1.0, "stage_06": 1.0,
+    "stage_07": 1.0, "stage_08": 1.0, "stage_09": 1.0, "stage_10": 1.0,
 }
 
 # 구성: 단계(phase) 목록. 각 단계는
@@ -93,6 +94,49 @@ PLANS: dict[str, dict] = {
             {"start": 196, "n": 21, "gap": 0.35, "mix": [E, H, W, H], "lanes": [0, 1, 2, 3, 3, 4], "group": 7},
         ],
         "big": [(190, "잡귀 무더기가 몰려온다!")],
+    },
+    "stage_07": {  # 섞기 1: 세 잡귀가 흩어져 옴, 가끔 무더기
+        "name": "7. 안개 낀 골목", "seed": 7007,
+        "intro": [(20, E, 2), (34, H, 1)],
+        "phases": [
+            {"start": 50, "n": 12, "gap": 5, "mix": [E, H, W, H], "lanes": "random"},
+            {"start": 125, "n": 12, "gap": 0.5, "mix": [H, E, W], "lanes": [0, 3], "group": 6},
+            {"start": 160, "n": 10, "gap": 2.5, "mix": [W, H], "lanes": "random"},
+            {"start": 200, "n": 30, "gap": 0.35, "mix": [E, H, W, H, H], "lanes": [0, 2, 4, 1, 3], "group": 3},
+        ],
+        "big": [(194, "백귀야행이 몰려온다!")],
+    },
+    "stage_08": {  # 섞기 2: 물귀신 중심(웅덩이) + 혼불 줄몰이
+        "name": "8. 비 오는 밤", "seed": 8008,
+        "intro": [(20, W, 2), (40, H, 1)],
+        "phases": [
+            {"start": 55, "n": 10, "gap": 5, "mix": [W, H, E], "lanes": "random"},
+            {"start": 120, "n": 15, "gap": 1.2, "mix": [H], "lanes": [4, 1, 3], "group": 5},
+            {"start": 160, "n": 8, "gap": 3, "mix": [W], "lanes": [0, 2, 4, 1, 3]},
+            {"start": 205, "n": 30, "gap": 0.4, "mix": [W, H, H, E], "lanes": [1, 3, 0, 2, 4], "group": 2},
+        ],
+        "big": [(199, "물귀신 떼가 몰려온다!")],
+    },
+    "stage_09": {  # 섞기 3: 모두 섞인 무더기
+        "name": "9. 백귀야행 전야", "seed": 9009,
+        "intro": [(20, E, 2), (30, H, 3)],
+        "phases": [
+            {"start": 45, "n": 14, "gap": 4, "mix": [E, H, W, H], "lanes": "random"},
+            {"start": 110, "n": 14, "gap": 0.5, "mix": [W, H, E, H], "lanes": [1, 3], "group": 7},
+            {"start": 150, "n": 12, "gap": 2, "mix": [H, W, H], "lanes": "random"},
+            {"start": 205, "n": 36, "gap": 0.3, "mix": [E, H, W, H], "lanes": [0, 1, 2, 3, 4, 2], "group": 6},
+        ],
+        "big": [(199, "백귀야행이 몰려온다!")],
+    },
+    "stage_10": {  # 보스: 그슨대가 가운데 줄로 혼자 먼저 → 호위 → 마지막 웨이브
+        "name": "10. 그슨대", "seed": 10010,
+        "intro": [(20, E, 2), (35, H, 1), (60, G, 2)],
+        "phases": [
+            {"start": 75, "n": 10, "gap": 4, "mix": [H, E, W], "lanes": "random"},
+            {"start": 130, "n": 10, "gap": 0.5, "mix": [E, H], "lanes": [0, 4], "group": 5},
+            {"start": 205, "n": 24, "gap": 0.4, "mix": [H, W, E, H], "lanes": [0, 1, 3, 4, 2], "group": 3},
+        ],
+        "big": [(55, "그슨대가 나타났다!"), (199, "마지막 백귀야행!")],
     },
 }
 
