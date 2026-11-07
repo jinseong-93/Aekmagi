@@ -116,7 +116,8 @@ Mood: eerie but cute, a little sad and lonely, not horror, no blood.
 ## [배경] `yard` → `art_raw/bg/yard.png`
 > 게임 화면 배치(1920×1080 기준, 긴 폰은 오른쪽으로 늘어남): 담장 144 · 마당 1512(9칸) · 대문 구역 264 · (긴 폰만) 안개. 게임은 배경을 높이에 맞추고 왼쪽 기준으로 그린다.
 > 그래서 20:9 그림 기준 가로 위치: 담장 0~6% / 마당 6~69% / 대문 69~80%(보통 폰에선 화면 오른쪽 끝) / 안개 80~100%(보통 폰에선 잘림). 위 15%만 뒷담·하늘.
-> 시도 기록: ① 위에서 내려다본 입체 마당 — 분위기 좋음. 그러나 원근이 강해 뒷담이 위 30%를 차지(맨 윗줄 해태가 담 위에 섬), 비스듬한 담장이 칸과 어긋남, 대문이 마지막 칸을 덮음, 1024×434 저해상도, 워터마크 → 정면·평평한 무대 구도로 변경.
+> 시도 기록(최종 채택: ③): ③ 숫자 없이 "위쪽 아주 얇은 뒷담 띠, 거의 다 바닥, 왼쪽 담장 없음, 가이드 띠 그리지 말 것" → 채택. ② 퍼센트 숫자를 넣었더니 그림 위에 반투명 구역 띠를 그려 버림 + 뒷담이 위 절반.
+> ① 위에서 내려다본 입체 마당 — 분위기 좋음. 그러나 원근이 강해 뒷담이 위 30%를 차지(맨 윗줄 해태가 담 위에 섬), 비스듬한 담장이 칸과 어긋남, 대문이 마지막 칸을 덮음, 1024×434 저해상도, 워터마크 → 정면·평평한 무대 구도로 변경.
 
 해태 그림을 첨부해서 아래 블록만 쓴다(스타일 문장 포함).
 
@@ -146,3 +147,26 @@ No characters, no people, no animals, no text, no letters, no watermark. Not a g
 - 방향이 틀릴 때: 수호물은 `facing RIGHT`, 잡귀는 `facing LEFT` 를 문장 끝에 한 번 더.
 - 그림체가 기준 그림과 다를 때: 기준 그림 첨부를 확인하고 [기준 그림 문장]을 맨 앞에 다시 붙인다.
 - 도구에서 "먹선 안쪽에 배경색 영역" 경고: 팔·다리 사이 틈이면 `python3 tools/import_art.py <id> --holes`, 흰 몸통이면 무시해도 된다(확인용 시트로 확인).
+
+
+---
+
+## [장승] `jangseung` — 해태 그림 첨부 (`{BG}` = 흰 배경)
+> 역할: 혼불을 멈추는 유일한 벽(체력 높음). 게임에서 "든든한 벽"으로 읽혀야 함 — 넓고 묵직한 실루엣.
+> 부적 걸개(솟대: 가는 기둥 + 새)와 겹치지 않게: 장승은 굵고 큰 얼굴이 핵심, 새·부적 없음. 몸에 글씨(천하대장군 등) 금지.
+
+```
+Match the art style of the attached reference image exactly: the same ink line weight and brush variation, the same warm saturated palette, the same single-step shading, the same chunky cute proportions and the same amount of detail. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no cast shadow, no scenery.
+No text, no letters, no characters or writing carved on the body. No watermark. Not pixel art, not 3D, not anime. Not a Native American totem pole, not Japanese style. Original design, not resembling Plants vs. Zombies.
+
+Character: a cute but sturdy Korean jangseung, a carved wooden village guardian post. A short, very thick and wide log of warm brown wood, as wide as it is tall, so it reads as a solid wall.
+The top half is one huge carved face: big round bulging eyes, thick bold eyebrows, a wide toothy grin, a big round nose, rosy red cheeks — brave, stubborn and friendly, not scary.
+On top of the head: a black traditional Korean official's hat (gwanmo) with small side wings.
+The lower half is plain wood with a few big carved lines, like a stubborn chest. No arms, no legs, no birds, no talismans.
+Warm colors only: warm brown wood, red face paint on the cheeks, black hat, a little gold trim.
+Pose: standing firmly, face turned toward the RIGHT.
+```
