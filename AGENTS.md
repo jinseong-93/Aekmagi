@@ -82,4 +82,6 @@
 - bot_stage_XX_clearable: 플레이어 조작만 쓰는 봇이 스테이지를 깰 수 있다.
 - sim_deterministic: 같은 시드 + 같은 조작이면 같은 판이 나온다. 아무것도 안 하면 1스테이지는 진다.
 - battle_input_places_guardian: 실제 탭 입력으로 카드 선택 → 칸 배치, 부적 탭 → 줍기가 된다.
+- remove_guardian_no_refund: 거두면 칸이 비고 환불은 없으며, 막혀 있던 잡귀는 다시 걷는다.
+- ui_no_orphans: UI 조각을 만들 때 트리에 안 붙은 떠도는 노드가 없다.
 - (추가되는 대로 여기에)
