@@ -18,3 +18,29 @@ func test_guardian_card_has_no_orphans() -> void:
 	c.setup("haetae", defs["guardians"]["haetae"], Color.RED, Vector2(132, 152))
 	c.refresh(0.5, false, false)
 	assert_no_new_orphans()
+
+
+func test_unit_view_dissolve_frees_itself() -> void:
+	var defs := DataLoader.load_all()
+	var v := UnitView.new()
+	add_child(v)
+	v.setup("egg_ghost", "달걀귀신", Color.GRAY, 140.0, true, defs["layout"]["anim"])
+	await wait_process_frames(2)
+	v.hit()
+	v.dissolve()
+	await wait_seconds(1.2)
+	assert_false(is_instance_valid(v), "소멸 연출이 끝나면 스스로 지워짐")
+	assert_no_new_orphans()
+
+
+func test_unit_view_vanish_frees_itself() -> void:
+	var defs := DataLoader.load_all()
+	var v := UnitView.new()
+	add_child(v)
+	v.setup("haetae", "해태", Color.RED, 140.0, false, defs["layout"]["anim"])
+	v.pop_in()
+	v.attack()
+	v.vanish()
+	await wait_seconds(0.5)
+	assert_false(is_instance_valid(v), "퇴장 연출이 끝나면 스스로 지워짐")
+	assert_no_new_orphans()

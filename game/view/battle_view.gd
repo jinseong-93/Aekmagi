@@ -184,7 +184,7 @@ func drop_at(pos: Vector2) -> int:
 
 func _on_guardian_placed(g: BattleSim.Guardian) -> void:
 	var v := UnitView.new()
-	v.setup(g.def_id, sim.guardian_defs[g.def_id]["name"], lay.placeholder_color(g.def_id), float(lay.L["unit_box_px"]), false)
+	v.setup(g.def_id, sim.guardian_defs[g.def_id]["name"], lay.placeholder_color(g.def_id), float(lay.L["unit_box_px"]), false, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(g.center_x()), lay.row_feet_y(g.row))
 	_units.add_child(v)
 	_views[g.uid] = v
@@ -208,7 +208,7 @@ func _on_guardian_died(g: BattleSim.Guardian) -> void:
 
 func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
 	var v := UnitView.new()
-	v.setup(s.def_id, sim.spirit_defs[s.def_id]["name"], lay.placeholder_color(s.def_id), float(lay.L["unit_box_px"]), true)
+	v.setup(s.def_id, sim.spirit_defs[s.def_id]["name"], lay.placeholder_color(s.def_id), float(lay.L["unit_box_px"]), true, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(s.x), lay.row_feet_y(s.row))
 	v.modulate.a = 0.0
 	create_tween().tween_property(v, "modulate:a", 1.0, 0.4)
@@ -219,7 +219,7 @@ func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
 func _on_spirit_hit(s: BattleSim.Spirit) -> void:
 	var v: UnitView = _views.get(s.uid)
 	if v:
-		v.flash()
+		v.hit()
 		v.show_hp(s.hp / s.max_hp)
 
 
@@ -227,7 +227,7 @@ func _on_spirit_died(s: BattleSim.Spirit) -> void:
 	var v: UnitView = _views.get(s.uid)
 	_views.erase(s.uid)
 	if v:
-		v.vanish()
+		v.dissolve()
 
 
 func _on_projectile_fired(p: BattleSim.Projectile) -> void:

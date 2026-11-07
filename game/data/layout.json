@@ -26,5 +26,19 @@
     "cheongsachorong": "#7fd0ff"
   },
   "slow_tint": "#9fd4ff",
-  "puddle_color": "#3f86b0"
+  "puddle_color": "#3f86b0",
+  "anim": {
+    "breath_amp": 0.025,
+    "breath_period_sec": 2.6,
+    "period_jitter": 0.2,
+    "spirit_alpha": 0.9,
+    "spirit_bob_px": 7,
+    "spirit_bob_period_sec": 1.9,
+    "hit_push_px": 9,
+    "hit_push_sec": 0.12,
+    "dissolve_sec": 0.5,
+    "dissolve_edge_color": "#b8a6ff",
+    "smoke_count": 12,
+    "smoke_color": "#cfc6e6"
+  }
 }

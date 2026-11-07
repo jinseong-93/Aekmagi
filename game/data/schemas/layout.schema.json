@@ -14,7 +14,8 @@
     "placeholder_colors",
     "projectile_colors",
     "slow_tint",
-    "puddle_color"
+    "puddle_color",
+    "anim"
   ],
   "additionalProperties": false,
   "properties": {
@@ -96,6 +97,74 @@
     "puddle_color": {
       "type": "string",
       "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "anim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "breath_amp",
+        "breath_period_sec",
+        "period_jitter",
+        "spirit_alpha",
+        "spirit_bob_px",
+        "spirit_bob_period_sec",
+        "hit_push_px",
+        "hit_push_sec",
+        "dissolve_sec",
+        "smoke_count",
+        "dissolve_edge_color",
+        "smoke_color"
+      ],
+      "properties": {
+        "breath_amp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "breath_period_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "period_jitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spirit_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spirit_bob_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spirit_bob_period_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hit_push_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hit_push_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dissolve_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "smoke_count": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dissolve_edge_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "smoke_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
     }
   }
 }
