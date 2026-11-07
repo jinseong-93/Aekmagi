@@ -4,23 +4,23 @@
 M0 뼈대 세팅 (완료 조건: 빈 화면이 아이폰에서 켜지고, P0 테스트 1개가 headless로 돈다)
 
 ## 현재 작업
-INBOX 2026-11-07 "M0 뼈대 만들어 줘"
-1. Godot 4 설치 확인 (컨테이너에 4.7.2-stable 받음) ← 지금 여기
-2. `game/` 프로젝트 생성: 1920×1080, canvas_items + expand, 가로 고정
-3. AGENTS.md 폴더 구조대로 빈 폴더(.gitkeep) + autoload 4개(DataDB, GameState, SaveManager, Audio)
-4. .gitignore
-5. 테스트 프레임워크(GUT) 설치 + data_schema_valid 테스트 headless 통과
-6. guides/testing.md에 실행 명령 기록
-7. 실행 스크린샷 확인 → STATUS·INBOX 기록
+(없음 — 다음은 대기열 맨 위 "M0: iOS 내보내기 설정 확인"(사람 작업 필요) 또는 INBOX의 M1 그레이박스)
 
 ## 대기열
-- M0: Godot 프로젝트 + 폴더 구조 + autoload
-- M0: git + .gitignore
-- M0: 테스트 프레임워크 + data_schema_valid
-- M0: iOS 내보내기 설정 확인 (사람이 Xcode에서 설치)
-- M1: 그레이박스 1스테이지 (INBOX 참고)
+- [완료 2026-11-07] M0: Godot 프로젝트 + 폴더 구조 + autoload — game/project.godot, autoload 4개, 첫 화면 scenes/main_menu.tscn
+- [완료 2026-11-07] M0: git + .gitignore — 저장소는 이미 있었고 루트 .gitignore 추가
+- [완료 2026-11-07] M0: 테스트 프레임워크 + data_schema_valid — GUT 9.7.1, P0 4개 통과, 실행 명령은 guides/testing.md
+- M0: iOS 내보내기 설정 확인 (사람이 Xcode에서 설치). 주의: export_presets에 비리소스 파일 포함 필터 `*.json` 을 꼭 넣을 것 — 안 넣으면 기기에서 data/*.json이 빠져 DataDB가 비어 버린다.
+- M1: 그레이박스 1스테이지 (INBOX 참고). 시작 전 정할 것: 수호물·잡귀 체력(hp)이 DESIGN에 없어 데이터에서 비워 둠(스키마상 선택 항목). 부적 걸개 재사용 대기도 없음.
 - 사람: Gemini로 해태 기준 그림 1장 확정 → art_raw/_anchor/haetae.png
 - M1 이후: tools/import_art.py (INBOX 참고)
+
+## M0 작업 메모 (2026-11-07)
+- Godot 4.7.2-stable. 클라우드 세션 컨테이너에는 Godot이 없어 매 세션 `/opt/godot`에 새로 받아야 한다(공식 GitHub 릴리스 zip). 사람 PC에는 설치하지 않았음.
+- 테스트 프레임워크: GUT 선택 — 순수 GDScript라 headless에서 별도 런타임 없이 `-s addons/gut/gut_cmdln.gd` 한 줄로 돌고, 실패 시 종료 코드 1. gdUnit4는 실행 스크립트·추가 설정이 더 필요.
+- 스키마: data/schemas/<이름>.schema.json (JSON Schema 부분집합). 하위 폴더 data/stages/*.json → schemas/stage.schema.json. 스키마 없는 데이터 파일은 테스트 실패. 검사기(core/json_schema.gd)는 지원 안 하는 키워드를 쓰면 오류를 내므로 새 키워드가 필요하면 검사기에 먼저 추가.
+- 렌더러는 Mobile(아이폰 대상). 클라우드에서는 Vulkan이 없어 Compatibility(OpenGL)로 자동 전환되어 실행됨 — 화면 확인용으로는 문제없음.
+- 화면 확인 방법: `xvfb-run -a GODOT --path game --write-movie <폴더>/frame.png --fixed-fps 30 --quit-after 15` 후 PNG를 본다.
 
 ## 마일스톤 개요
 | 단계 | 목표 | 넘어가는 조건 |
@@ -40,6 +40,8 @@ INBOX 2026-11-07 "M0 뼈대 만들어 줘"
 - 2026-11-07 움직임: 통짜 이미지 + 코드 애니메이션, M3에서 핵심 캐릭터만 부위 분리 — 그림 작업량 최소화.
 - 2026-11-07 도구: Claude Code(코드) + Gemini(그림) + 무료 도구 — 추가 구독 없음.
 - 2026-11-07 이름 미정 (추천: 액막이 / Aekmagi).
+- 2026-11-07 테스트 프레임워크 GUT 9.7.1 (사용자: "GUT 또는 gdUnit4 중 headless로 더 안정적인 것") — 순수 GDScript, 한 줄 실행, 종료 코드로 결과 전달.
+- 2026-11-07 Godot 4.7.2-stable 사용 (DESIGN: "최신 안정 버전").
 - 2026-11-07 서버 없음 — 혼자 하는 게임이라 로컬 저장으로 충분, 서버비 0.
 
 ## 제안 (AI → 사람, DESIGN.md 변경이 필요한 것)
