@@ -39,13 +39,37 @@ Match the art style of the attached reference image exactly: the same ink line w
 
 ---
 
-## [해태] — 기준 그림 (`{BG}` = 흰 배경)
+## [해태] — 기준 그림 (`{BG}` = 흰 배경) — 2026-11-07 다듬은 판
+> 이 블록은 [스타일 블록] 없이 단독으로 쓴다(스타일 문장이 안에 들어 있음).
+> 시도 기록: ① 귀여운 크림색 사자 — 해태 특징 부족 ② 전통 석상풍(참고) — 차가운 색·작은 얼굴·잔무늬라 게임에 부적합 ③ 노랑+소용돌이 — 방향 좋음, 무늬가 많고 뿔이 유니콘 같음 → 아래로 다듬음.
+> `{HORN}`은 둘 중 하나로 각각 뽑아 비교: 작은 뿔 `a single small, short, rounded horn on top of the head, like a little bump (not long, not pointed, not unicorn-like).` / 뿔 없음 `no horn on the head.`
 
 ```
-Character: a small haetae, the Korean mythical guardian lion-dog. Cream-colored round body, curly jade-green mane and green tail tuft, a small gold horn on the forehead, big round friendly but brave eyes, a red ribbon collar with a small gold bell.
-Pose: standing on four legs in a ready stance, facing RIGHT, mouth slightly open as if about to breathe fire. Do not draw any fire or flame effect.
-Mood: a warm, brave little protector.
+A single character illustration for a 2D mobile lane-defense game. The character will be shown very small in the game (about 140 pixels tall), so it must read clearly at that size.
+Style: cute cartoon illustration with the flavor of Korean folk painting (minhwa). Bold black ink outlines with visible brush-stroke thick-and-thin variation, the outline closed all the way around the character. Flat saturated colors from the traditional Korean obangsaek palette, exactly one step of cel shadow, a subtle warm rim light. Big head (about one third of the total height), chunky and cute proportions, a simple bold silhouette.
+Full body: the whole character is visible with wide empty space on all four sides; nothing is cropped.
+Camera: side view, three-quarter profile, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no pedestal, no cast shadow, no scenery.
+No text, no letters, no watermark, no frame. Not pixel art, not 3D, not photorealistic, not anime, not Japanese komainu, not a Chinese foo dog, not a unicorn. An original design that does not resemble Plants vs. Zombies.
+
+Character: a haetae, the traditional Korean guardian beast (like the Gwanghwamun haetae statue), redesigned as a cute little guardian.
+Keep these traditional features, but few and large (simplify; fewer patterns rather than more):
+- a curly mane made of about six big spiral swirls in red and jade green,
+- three or four big rounded scales on the chest and back,
+- one round gold bell hanging at the chest,
+- one simple flame-and-cloud swirl on each leg,
+- {HORN}
+Colors: warm palette only — golden-yellow body with a cream belly and muzzle, red and jade-green swirls, gold bell. Large calm areas of flat color between the patterns.
+Pose: sitting upright on its haunches like a guardian statue, body turned toward the RIGHT in profile, head facing RIGHT, chest out.
+Expression: brave and dependable, determined eyebrows, a small confident smile with mouth closed or slightly open showing two tiny fangs. Not smug, not scary.
 ```
+
+### 게임용으로 다듬는 원칙 (다른 캐릭터에도 적용)
+- 전통 특징(정체성)은 가져오되 **적고 크게**: 140px에서 잔무늬는 뭉개진다.
+- 머리는 키의 1/3, 얼굴이 읽혀야 한다.
+- 수호물은 따뜻한 색만, 잡귀는 차갑고 흐린 색만.
+- 수호물은 오른쪽, 잡귀는 왼쪽을 향한 옆모습(3/4).
+- 받침대·바닥·그림자 없음(칸이 바닥).
 
 ## [부적 걸개] `talisman_stand` (`{BG}` = 흰 배경)
 
