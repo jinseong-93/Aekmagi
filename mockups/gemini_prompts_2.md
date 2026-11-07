@@ -170,3 +170,26 @@ The lower half is plain wood with a few big carved lines, like a stubborn chest.
 Warm colors only: warm brown wood, red face paint on the cheeks, black hat, a little gold trim.
 Pose: standing firmly, face turned toward the RIGHT.
 ```
+
+
+---
+
+## [혼불] `honbul` — 해태 그림 첨부 (`{BG}` = 초록 배경)
+> 역할: 빠르고 약한 잡귀, 공격수를 뛰어넘고 장승에서만 멈춤. 통통 튀며 뛰어넘는 느낌이 실루엣에 보여야 함.
+> 빛번짐(glow)을 그리면 배경 제거 때 테두리가 지저분해지므로 "빛 없이 깔끔한 외곽선"으로 받고, 빛은 나중에 게임 코드로.
+
+```
+Match the line style of the attached reference image exactly: the same ink line weight and brush variation, the same single-step shading, the same chunky cute proportions and the same amount of detail. Use cold colors instead of the reference's warm colors. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure chroma-key green (#00FF00) background. No floor, no cast shadow, no scenery. No green anywhere on the character.
+The character is fully opaque with a clean, closed black ink outline. No glow, no light rays, no soft aura, no sparkles around it.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime. Not Japanese hitodama or onibi style. Original design, not resembling Plants vs. Zombies.
+
+Character: a cute, slightly spooky Korean honbul, a wandering soul fire, an enemy. A round, bouncy teardrop-shaped blue flame with a pale icy-white core, and a short wavy flame tail flicking behind it.
+Two simple hollow dark eye holes on the front of the flame, looking toward the LEFT, mischievous and restless. No mouth, no arms, no legs.
+Cold colors only: icy blue, deep blue, pale cyan-white core, dark navy shading.
+Pose: mid-hop, leaping forward to the LEFT in a small arc, the tail streaming back to the right.
+Mood: quick, playful and a little eerie, not scary.
+```
