@@ -84,4 +84,6 @@
 - battle_input_places_guardian: 실제 탭 입력으로 카드 선택 → 칸 배치, 부적 탭 → 줍기가 된다.
 - remove_guardian_no_refund: 거두면 칸이 비고 환불은 없으며, 막혀 있던 잡귀는 다시 걷는다.
 - ui_no_orphans: UI 조각을 만들 때 트리에 안 붙은 떠도는 노드가 없다.
+- slow_no_stack: 청사초롱 투사체는 감속을 걸고, 감속은 중첩되지 않으며 시간이 지나면 풀린다.
+- puddle_slows_attack: 물귀신은 지나간 칸에 웅덩이를 남기고, 그 칸 수호물은 공격이 느려진다.
 - (추가되는 대로 여기에)
