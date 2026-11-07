@@ -4,7 +4,12 @@
 M0 뼈대 세팅 (완료 조건: 빈 화면이 아이폰에서 켜지고, P0 테스트 1개가 headless로 돈다)
 
 ## 현재 작업
-(없음 — M1 그레이박스 코드는 완료. M1 넘어가는 조건은 사람 플레이 필요: 아래 "사람이 할 일")
+INBOX 2026-11-07 "tools/import_art.py" (사용자: "일단 개발 더 진행해줘 디자인뽑아야할 시기되면 말해주고")
+1. 크기 기준을 game/data/art.json으로 (도구·게임 테스트가 같이 읽음) ← 지금 여기
+2. import_art.py: 단색 배경 제거(테두리에서 채우기, 먹선에서 멈춤) → 여백 자르기 → 발끝 기준 → 높이 맞춤 → game/assets
+3. 확인용 시트 tools/out/contact_sheet.png (기준 그림과 나란히, 게임 크기 미리보기)
+4. 테스트: 파이썬 단위 테스트(가짜 그림) + GUT art_size_valid
+5. 배경 그림(assets/bg/yard.png)이 있으면 게임이 그걸 쓰게
 
 ## 대기열
 - [완료 2026-11-07] M0: Godot 프로젝트 + 폴더 구조 + autoload — game/project.godot, autoload 4개, 첫 화면 scenes/main_menu.tscn

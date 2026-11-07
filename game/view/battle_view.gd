@@ -15,6 +15,9 @@ var _fx: Node2D
 var _views := {}            # uid → Node2D
 var _emergency_marks: Array[Control] = []
 var _selected_card := ""
+var _bg_texture: Texture2D
+
+const BG_PATH := "res://assets/bg/yard.png"
 
 
 func setup(battle: BattleSim, layout: BattleLayout) -> void:
@@ -27,6 +30,8 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	_fx = Node2D.new()
 	for n in [_units, _shots, _drops, _fx]:
 		add_child(n)
+	if ResourceLoader.exists(BG_PATH):
+		_bg_texture = load(BG_PATH)
 	_build_emergency_marks()
 
 	sim.guardian_placed.connect(_on_guardian_placed)
@@ -55,20 +60,23 @@ func set_selected_card(card_id: String) -> void:
 
 func _draw() -> void:
 	var vp := lay.viewport_size
-	# 하늘: 왼쪽 노을빛 → 오른쪽 보라 안개 (세로 띠로 근사)
-	var steps := 48
-	for i in steps:
-		var t := float(i) / (steps - 1)
-		var c := Color("#e98c55").lerp(Color("#4a3a6b"), t)
-		draw_rect(Rect2(vp.x * i / steps, 0, vp.x / steps + 1, vp.y), c)
-	# 마당 바닥(그리드 뒤)
 	var g := lay.grid_rect()
-	draw_rect(Rect2(0, g.position.y - 12, vp.x, g.size.y + 24), Color(0.27, 0.19, 0.16, 0.35))
-	# 적 등장 구역: 보라 안개
 	var spawn_x := g.end.x
-	draw_rect(Rect2(spawn_x, g.position.y - 12, vp.x - spawn_x, g.size.y + 24), Color(0.32, 0.24, 0.48, 0.45))
-	# 대문 기둥 표시
-	draw_rect(Rect2(spawn_x + 6, g.position.y - 12, 10, g.size.y + 24), Color(0.2, 0.12, 0.12, 0.6))
+	if _bg_texture != null:
+		# 배경 그림: 높이를 화면에 맞추고 왼쪽(담장 쪽) 기준. 긴 폰에서 넘치는 쪽은 오른쪽.
+		var s := vp.y / _bg_texture.get_height()
+		var w := maxf(_bg_texture.get_width() * s, vp.x)
+		draw_texture_rect(_bg_texture, Rect2(0, 0, w, vp.y), false)
+	else:
+		# 그림이 없을 때(그레이박스): 왼쪽 노을빛 → 오른쪽 보라 안개 (세로 띠로 근사)
+		var steps := 48
+		for i in steps:
+			var t := float(i) / (steps - 1)
+			var c := Color("#e98c55").lerp(Color("#4a3a6b"), t)
+			draw_rect(Rect2(vp.x * i / steps, 0, vp.x / steps + 1, vp.y), c)
+		draw_rect(Rect2(0, g.position.y - 12, vp.x, g.size.y + 24), Color(0.27, 0.19, 0.16, 0.35))
+		draw_rect(Rect2(spawn_x, g.position.y - 12, vp.x - spawn_x, g.size.y + 24), Color(0.32, 0.24, 0.48, 0.45))
+		draw_rect(Rect2(spawn_x + 6, g.position.y - 12, 10, g.size.y + 24), Color(0.2, 0.12, 0.12, 0.6))
 	# 돌길 칸: 반투명 둥근 판(체크무늬 아님, 모두 같은 색)
 	for r in lay.rows:
 		for c in lay.cols:

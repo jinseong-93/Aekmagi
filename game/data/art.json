@@ -1,0 +1,8 @@
+{
+  "char_height_px": 280,
+  "char_min_height_px": 200,
+  "char_max_height_px": 320,
+  "char_max_width_ratio": 1.8,
+  "bg_height_px": 1080,
+  "bg_min_aspect": 1.77
+}

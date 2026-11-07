@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "required": ["char_height_px", "char_min_height_px", "char_max_height_px", "char_max_width_ratio", "bg_height_px", "bg_min_aspect"],
+  "additionalProperties": false,
+  "properties": {
+    "char_height_px": { "type": "integer", "minimum": 1 },
+    "char_min_height_px": { "type": "integer", "minimum": 1 },
+    "char_max_height_px": { "type": "integer", "minimum": 1 },
+    "char_max_width_ratio": { "type": "number", "exclusiveMinimum": 0 },
+    "bg_height_px": { "type": "integer", "minimum": 1 },
+    "bg_min_aspect": { "type": "number", "exclusiveMinimum": 0 }
+  }
+}

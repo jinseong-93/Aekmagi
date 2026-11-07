@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""art_raw/ 의 그림을 게임용으로 정리해 game/assets/ 에 넣는다. (guides/art.md "가져오기 파이프라인")
+
+  art_raw/chars/<id>.png  → 배경 제거 → 투명 여백 자르기 → 발끝(아래 가운데) 기준 → 높이 맞춤 → game/assets/chars/<id>.png
+  art_raw/bg/<name>.png   → 높이 맞춤                                              → game/assets/bg/<name>.png
+  art_raw/_anchor/*.png   → 확인용 시트에 "기준 그림"으로만 나란히 놓는다(게임에는 안 들어감)
+
+결과를 한 장에 모은 확인용 시트: tools/out/contact_sheet.png → 사람이 눈으로 확인.
+
+원칙
+- art_raw/ 는 읽기만 한다(수정·삭제하지 않음).
+- 크기 기준은 game/data/art.json (게임 테스트 art_size_valid 와 같은 파일).
+- 배경 제거 기본값은 "단색 배경 + 테두리에서 채우기": 그림 바깥 테두리에서 배경색과 비슷한 픽셀만 따라 들어가므로
+  굵은 먹선에서 멈춘다 → 흰 배경에 흰 달걀귀신이어도 몸통은 남는다. 먹선이 끊긴 그림은 초록 배경(크로마키)으로 뽑는다.
+- rembg 가 설치돼 있으면 --rembg 로 그쪽을 쓸 수 있다(라이선스는 CREDITS.md에 기록할 것).
+
+사용법(저장소 루트에서)
+  python3 tools/import_art.py              # 전부 가져오기 + 확인용 시트
+  python3 tools/import_art.py haetae       # 이 id만
+  python3 tools/import_art.py --tolerance 60 --holes
+  python3 tools/import_art.py --dry-run    # 쓰지 않고 검사 결과만
+필요: Pillow, numpy
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "art_raw"
+GAME = ROOT / "game"
+OUT = Path(__file__).resolve().parent / "out"
+FONT_PATH = GAME / "assets/ui/fonts/NotoSansKR-Subset.ttf"
+
+ALPHA_VISIBLE = 8          # 이보다 투명한 픽셀은 "없음"으로 보고 잘라낸다
+TRIM_PAD_PX = 2            # 자른 뒤 남길 투명 여백(가장자리 번짐 방지)
+
+
+# ---------------------------------------------------------------------------
+# 설정
+# ---------------------------------------------------------------------------
+
+def load_art_config(game_dir: Path = GAME) -> dict:
+    with open(game_dir / "data/art.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------------------
+# 배경 제거
+# ---------------------------------------------------------------------------
+
+def border_pixels(rgb: np.ndarray, ring: int = 3) -> np.ndarray:
+    h, w, _ = rgb.shape
+    parts = [rgb[:ring].reshape(-1, 3), rgb[-ring:].reshape(-1, 3),
+             rgb[:, :ring].reshape(-1, 3), rgb[:, -ring:].reshape(-1, 3)]
+    return np.concatenate(parts).astype(np.float32)
+
+
+def flood_from_border(candidate: np.ndarray) -> np.ndarray:
+    """candidate(배경색과 비슷한 픽셀) 중 그림 테두리와 이어진 것만 True. 4방향 연결."""
+    h, w = candidate.shape
+    region = np.zeros_like(candidate)
+    seed = np.zeros_like(candidate)
+    seed[0, :] = seed[-1, :] = True
+    seed[:, 0] = seed[:, -1] = True
+    frontier = seed & candidate
+    region |= frontier
+    while frontier.any():
+        grow = np.zeros_like(candidate)
+        grow[1:, :] |= frontier[:-1, :]
+        grow[:-1, :] |= frontier[1:, :]
+        grow[:, 1:] |= frontier[:, :-1]
+        grow[:, :-1] |= frontier[:, 1:]
+        frontier = grow & candidate & ~region
+        region |= frontier
+    return region
+
+
+def dilate(mask: np.ndarray, steps: int = 1) -> np.ndarray:
+    out = mask.copy()
+    for _ in range(steps):
+        grow = out.copy()
+        grow[1:, :] |= out[:-1, :]
+        grow[:-1, :] |= out[1:, :]
+        grow[:, 1:] |= out[:, :-1]
+        grow[:, :-1] |= out[:, 1:]
+        out = grow
+    return out
+
+
+@dataclass
+class Report:
+    name: str
+    src_size: tuple[int, int] = (0, 0)
+    out_size: tuple[int, int] = (0, 0)
+    method: str = ""
+    warnings: list[str] = field(default_factory=list)
+    out_path: Path | None = None
+
+
+def remove_solid_background(img: Image.Image, tolerance: float, soft: float, holes: bool, report: Report) -> Image.Image:
+    rgba = np.asarray(img.convert("RGBA")).astype(np.float32)
+    rgb = rgba[..., :3]
+    border = border_pixels(rgb)
+    bg = np.median(border, axis=0)
+    spread = float(np.percentile(np.linalg.norm(border - bg, axis=1), 90))
+    if spread > tolerance:
+        report.warnings.append(f"테두리 색이 고르지 않음(편차 {spread:.0f}) — 단색 배경이 아니면 배경이 남을 수 있음")
+
+    dist = np.linalg.norm(rgb - bg, axis=2)
+    candidate = dist < tolerance
+    background = flood_from_border(candidate)
+
+    enclosed = candidate & ~background
+    enclosed_ratio = enclosed.mean()
+    if holes:
+        background |= enclosed
+    elif enclosed_ratio > 0.005:
+        report.warnings.append(f"먹선 안쪽에 배경색 영역 {enclosed_ratio:.1%} — 팔·다리 틈이면 --holes, 흰 몸통이면 무시")
+
+    # 가장자리: 배경 옆 1~2px은 배경과의 거리로 부드러운 알파
+    edge = dilate(background, 2) & ~background
+    alpha = np.where(background, 0.0, 1.0)
+    edge_alpha = np.clip((dist - tolerance) / soft, 0.0, 1.0)
+    alpha = np.where(edge, np.minimum(alpha, np.maximum(edge_alpha, 0.0)), alpha)
+    alpha = np.minimum(alpha, rgba[..., 3] / 255.0)
+
+    # 반투명 가장자리에 섞인 배경색 빼기(흰 테두리·초록 번짐 방지)
+    a = np.maximum(alpha, 1e-3)[..., None]
+    unmixed = (rgb - bg * (1.0 - a)) / a
+    rgb = np.where((edge & (alpha > 0) & (alpha < 1))[..., None], np.clip(unmixed, 0, 255), rgb)
+    if bg[1] > bg[0] + 40 and bg[1] > bg[2] + 40:   # 초록 배경이면 가장자리 초록 빼기
+        near = dilate(background, 3) & ~background
+        g_cap = np.maximum(rgb[..., 0], rgb[..., 2])
+        rgb[..., 1] = np.where(near, np.minimum(rgb[..., 1], g_cap), rgb[..., 1])
+
+    out = np.dstack([rgb, alpha * 255.0]).round().clip(0, 255).astype(np.uint8)
+    report.method = f"단색 배경 제거(배경 {tuple(int(c) for c in bg)}, 허용 {tolerance:.0f})"
+    return Image.fromarray(out, "RGBA")
+
+
+def has_transparent_background(img: Image.Image) -> bool:
+    if img.mode not in ("RGBA", "LA", "PA"):
+        return False
+    a = np.asarray(img.convert("RGBA"))[..., 3]
+    corners = [a[0, 0], a[0, -1], a[-1, 0], a[-1, -1]]
+    return max(corners) < ALPHA_VISIBLE and (a < ALPHA_VISIBLE).mean() > 0.05
+
+
+def remove_with_rembg(img: Image.Image, report: Report) -> Image.Image:
+    from rembg import remove  # 선택 의존성
+    report.method = "rembg"
+    return remove(img.convert("RGBA"))
+
+
+# ---------------------------------------------------------------------------
+# 자르기·크기
+# ---------------------------------------------------------------------------
+
+def trim(img: Image.Image, report: Report) -> Image.Image:
+    a = np.asarray(img)[..., 3]
+    ys, xs = np.nonzero(a >= ALPHA_VISIBLE)
+    if len(ys) == 0:
+        raise ValueError("남은 그림이 없음 — 배경 제거가 그림까지 지웠거나 빈 이미지")
+    h, w = a.shape
+    if ys.min() == 0 or xs.min() == 0 or xs.max() == w - 1:
+        report.warnings.append("그림이 원본 가장자리에 닿음 — 머리·옆이 잘린 그림일 수 있음")
+    if ys.max() == h - 1:
+        report.warnings.append("그림이 원본 바닥에 닿음 — 발이 잘린 그림일 수 있음(전신으로 다시 뽑기)")
+    box = (max(xs.min() - TRIM_PAD_PX, 0), max(ys.min() - TRIM_PAD_PX, 0), min(xs.max() + 1 + TRIM_PAD_PX, w), ys.max() + 1)
+    return img.crop(box)  # 아래쪽은 여백 없이: 발끝 = 이미지 바닥
+
+
+def resize_to_height(img: Image.Image, height: int) -> Image.Image:
+    w, h = img.size
+    new_w = max(1, round(w * height / h))
+    # 알파를 곱한 상태로 줄여야 가장자리에 어두운 테두리가 안 생긴다
+    return img.convert("RGBa").resize((new_w, height), Image.LANCZOS).convert("RGBA")
+
+
+# ---------------------------------------------------------------------------
+# 가져오기
+# ---------------------------------------------------------------------------
+
+def import_char(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
+    report = Report(src.stem)
+    img = Image.open(src)
+    img.load()
+    report.src_size = img.size
+    if has_transparent_background(img):
+        report.method = "이미 투명 배경"
+        cut = img.convert("RGBA")
+    elif args.rembg:
+        cut = remove_with_rembg(img, report)
+    else:
+        cut = remove_solid_background(img, args.tolerance, args.soft, args.holes, report)
+    cut = trim(cut, report)
+    target_h = int(cfg["char_height_px"])
+    if cut.height < target_h:
+        report.warnings.append(f"원본 그림 높이 {cut.height}px < 목표 {target_h}px — 늘려서 흐려짐. 더 큰 원본 권장")
+    out = resize_to_height(cut, target_h)
+    report.out_size = out.size
+    if out.width > out.height * float(cfg["char_max_width_ratio"]):
+        report.warnings.append(f"너무 넓음({out.width}x{out.height}) — 한 칸에 안 들어갈 수 있음")
+    coverage = (np.asarray(out)[..., 3] >= ALPHA_VISIBLE).mean()
+    if coverage > 0.92:
+        report.warnings.append(f"투명한 곳이 거의 없음(그림 {coverage:.0%}) — 배경이 안 지워졌을 수 있음")
+    if not args.dry_run:
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        report.out_path = dst_dir / f"{src.stem}.png"
+        out.save(report.out_path, optimize=True)
+    report._image = out  # 확인용 시트에서 사용
+    return report
+
+
+def import_bg(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
+    report = Report(src.stem)
+    img = Image.open(src).convert("RGB")
+    report.src_size = img.size
+    report.method = "배경(크기만 맞춤)"
+    if img.width / img.height < float(cfg["bg_min_aspect"]):
+        report.warnings.append(f"가로세로 비율 {img.width / img.height:.2f} < {cfg['bg_min_aspect']} — 긴 폰에서 빈 곳이 생김")
+    h = int(cfg["bg_height_px"])
+    if img.height < h:
+        report.warnings.append(f"원본 높이 {img.height}px < {h}px — 늘려서 흐려짐")
+    out = img.resize((round(img.width * h / img.height), h), Image.LANCZOS)
+    report.out_size = out.size
+    if not args.dry_run:
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        report.out_path = dst_dir / f"{src.stem}.png"
+        out.save(report.out_path, optimize=True)
+    report._image = out
+    return report
+
+
+# ---------------------------------------------------------------------------
+# 확인용 시트
+# ---------------------------------------------------------------------------
+
+def _font(size: int):
+    try:
+        return ImageFont.truetype(str(FONT_PATH), size)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def checker(size: tuple[int, int], cell: int = 16) -> Image.Image:
+    w, h = size
+    yy, xx = np.mgrid[0:h, 0:w]
+    on = ((yy // cell + xx // cell) % 2).astype(bool)
+    arr = np.where(on[..., None], np.array([205, 205, 205]), np.array([245, 245, 245])).astype(np.uint8)
+    return Image.fromarray(arr, "RGB")
+
+
+def contact_sheet(chars: list[tuple[str, Image.Image, list[str]]], anchor: Image.Image | None, cfg: dict,
+                  layout: dict, out_path: Path) -> Path:
+    """칸마다: 왼쪽 = 결과 원본(체크무늬 위, 투명 확인) / 오른쪽 = 게임 크기 미리보기(칸 위, 발끝 선).
+    맨 아래 줄: 모두 게임 크기로 나란히(크기·그림체 비교). 기준 그림이 있으면 맨 앞."""
+    cell = int(layout["cell_px"])
+    disp = int(layout["unit_box_px"])
+    full_h = int(cfg["char_height_px"])
+    entries = ([("기준: haetae", anchor, [])] if anchor is not None else []) + chars
+    tile_w, tile_h = 2 * full_h + 60, full_h + 90
+    cols = 3
+    rows = (len(entries) + cols - 1) // cols
+    lineup_h = cell + 80
+    sheet = Image.new("RGB", (cols * tile_w + 40, rows * tile_h + lineup_h + 80), (40, 32, 30))
+    draw = ImageDraw.Draw(sheet)
+    title_f, name_f, warn_f = _font(30), _font(22), _font(18)
+    draw.text((20, 18), "확인용 시트 — 왼쪽: 투명 확인 / 오른쪽: 게임 크기(칸 168, 표시 140)", fill=(255, 244, 220), font=title_f)
+
+    def fit(img: Image.Image, h: int) -> Image.Image:
+        return img.convert("RGBa").resize((max(1, round(img.width * h / img.height)), h), Image.LANCZOS).convert("RGBA")
+
+    for i, (name, img, warns) in enumerate(entries):
+        x0 = 20 + (i % cols) * tile_w
+        y0 = 70 + (i // cols) * tile_h
+        big = fit(img, full_h)
+        if big.width > full_h:
+            big = big.resize((full_h, round(big.height * full_h / big.width)), Image.LANCZOS)
+        bg = checker((full_h, full_h))
+        bg.paste(big, ((full_h - big.width) // 2, full_h - big.height), big)
+        sheet.paste(bg, (x0, y0))
+        # 게임 미리보기: 노을빛 마당 + 반투명 돌길 칸 + 발끝 선
+        prev = Image.new("RGB", (cell, full_h), (170, 110, 85))
+        pd = ImageDraw.Draw(prev, "RGBA")
+        top = full_h - cell
+        pd.rounded_rectangle((7, top + 7, cell - 8, full_h - 8), radius=16, fill=(255, 238, 205, 40), outline=(255, 240, 220, 60), width=2)
+        small = fit(img, disp)
+        feet_y = full_h - (cell - disp) // 2
+        prev.paste(small, ((cell - small.width) // 2, feet_y - small.height), small)
+        pd.line((0, feet_y, cell, feet_y), fill=(255, 80, 60, 160), width=1)
+        sheet.paste(prev, (x0 + full_h + 16, y0))
+        draw.text((x0, y0 + full_h + 6), f"{name}  {img.width}x{img.height}", fill=(255, 244, 220), font=name_f)
+        for k, w in enumerate(warns[:2]):
+            draw.text((x0, y0 + full_h + 36 + k * 22), "! " + w.split(" — ")[0], fill=(255, 170, 120), font=warn_f)
+
+    # 나란히 보기
+    ly = 70 + rows * tile_h + 10
+    draw.text((20, ly), "게임 크기로 나란히", fill=(255, 244, 220), font=name_f)
+    strip = Image.new("RGB", (sheet.width - 40, cell), (150, 100, 85))
+    sd = ImageDraw.Draw(strip, "RGBA")
+    x = 10
+    for name, img, _ in entries:
+        sd.rounded_rectangle((x + 7, 7, x + cell - 8, cell - 8), radius=16, fill=(255, 238, 205, 40))
+        small = fit(img, disp)
+        if small.width > cell * 1.6:
+            small = small.resize((int(cell * 1.6), round(small.height * cell * 1.6 / small.width)), Image.LANCZOS)
+        strip.paste(small, (x + (cell - small.width) // 2, cell - (cell - disp) // 2 - small.height), small)
+        x += cell
+        if x > strip.width - cell:
+            break
+    sheet.paste(strip, (20, ly + 36))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    return out_path
+
+
+# ---------------------------------------------------------------------------
+# 실행
+# ---------------------------------------------------------------------------
+
+def run(argv: list[str] | None = None, raw: Path = RAW, game: Path = GAME, out_dir: Path = OUT) -> list[Report]:
+    p = argparse.ArgumentParser(description="art_raw → game/assets 그림 가져오기")
+    p.add_argument("ids", nargs="*", help="이 이름만 가져오기 (예: haetae egg_ghost)")
+    p.add_argument("--tolerance", type=float, default=48.0, help="배경색과 이만큼 가까우면 배경 (기본 48)")
+    p.add_argument("--soft", type=float, default=40.0, help="가장자리 부드럽게 하는 폭 (기본 40)")
+    p.add_argument("--holes", action="store_true", help="먹선 안쪽에 갇힌 배경색 영역도 지우기 (팔·다리 사이 틈)")
+    p.add_argument("--rembg", action="store_true", help="rembg로 배경 제거 (설치 필요)")
+    p.add_argument("--dry-run", action="store_true", help="파일을 쓰지 않고 검사만")
+    p.add_argument("--no-sheet", action="store_true", help="확인용 시트 만들지 않기")
+    args = p.parse_args(argv)
+
+    cfg = load_art_config(game)
+    with open(game / "data/layout.json", encoding="utf-8") as f:
+        layout = json.load(f)
+
+    reports: list[Report] = []
+    sheet_entries = []
+    for src in sorted((raw / "chars").glob("*.png")):
+        if args.ids and src.stem not in args.ids:
+            continue
+        try:
+            r = import_char(src, game / "assets/chars", cfg, args)
+        except Exception as e:  # 한 장이 실패해도 나머지는 계속
+            r = Report(src.stem, warnings=[f"실패: {e}"])
+        reports.append(r)
+        if hasattr(r, "_image"):
+            sheet_entries.append((r.name, r._image, r.warnings))
+    for src in sorted((raw / "bg").glob("*.png")):
+        if args.ids and src.stem not in args.ids:
+            continue
+        reports.append(import_bg(src, game / "assets/bg", cfg, args))
+
+    anchor = None
+    anchor_path = raw / "_anchor/haetae.png"
+    if anchor_path.exists():
+        a = Image.open(anchor_path)
+        a.load()
+        anchor = trim(a.convert("RGBA") if has_transparent_background(a)
+                      else remove_solid_background(a, args.tolerance, args.soft, args.holes, Report("anchor")), Report("anchor"))
+
+    for r in reports:
+        status = "확인 필요" if r.warnings else "OK"
+        print(f"[{status}] {r.name}: {r.src_size[0]}x{r.src_size[1]} → {r.out_size[0]}x{r.out_size[1]}  ({r.method})")
+        for w in r.warnings:
+            print(f"    ! {w}")
+    if not reports:
+        print("art_raw/chars, art_raw/bg 에 PNG가 없습니다.")
+
+    if not args.no_sheet and (sheet_entries or anchor is not None):
+        path = contact_sheet(sheet_entries, anchor, cfg, layout, out_dir / "contact_sheet.png")
+        print(f"확인용 시트: {path}")
+    if reports and not args.dry_run:
+        print("다음: Godot 에디터를 열거나 `GODOT --headless --path game --import` 로 새 그림을 가져오세요.")
+    return reports
+
+
+if __name__ == "__main__":
+    run()
+    sys.exit(0)

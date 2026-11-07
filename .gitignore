@@ -24,3 +24,6 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# 그림 가져오기 확인용 시트(매번 새로 만듦)
+tools/out/

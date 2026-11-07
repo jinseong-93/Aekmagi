@@ -1,0 +1,129 @@
+"""tools/import_art.py 단위 테스트. 가짜 그림(테스트용 도형)을 임시 폴더에 만들어 돌린다.
+실행(저장소 루트): python3 -m unittest discover -s tools/tests -v
+"""
+import hashlib
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import import_art  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+
+def ghost_on(bg, size=(600, 700), body=(255, 255, 255), line=(20, 20, 20)) -> Image.Image:
+    """먹선으로 둘러싼 몸통(달걀귀신처럼 흰 몸통일 수도 있음)."""
+    img = Image.new("RGB", size, bg)
+    d = ImageDraw.Draw(img)
+    d.ellipse((150, 120, 450, 640), fill=body, outline=line, width=10)
+    d.ellipse((250, 300, 290, 340), fill=line)  # 눈
+    return img
+
+
+class ImportArtTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.raw = self.tmp / "art_raw"
+        self.game = self.tmp / "game"
+        (self.raw / "chars").mkdir(parents=True)
+        (self.raw / "bg").mkdir(parents=True)
+        (self.game / "data").mkdir(parents=True)
+        for f in ("art.json", "layout.json"):
+            shutil.copy(ROOT / "game/data" / f, self.game / "data" / f)
+        self.cfg = import_art.load_art_config(self.game)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def run_tool(self, *argv):
+        return import_art.run(list(argv) + ["--no-sheet"], raw=self.raw, game=self.game, out_dir=self.tmp / "out")
+
+    def out(self, name):
+        return np.asarray(Image.open(self.game / "assets/chars" / f"{name}.png"))
+
+    def test_white_body_on_white_background_survives(self):
+        ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
+        self.run_tool()
+        a = self.out("egg_ghost")
+        h, w, _ = a.shape
+        self.assertEqual(h, self.cfg["char_height_px"])
+        self.assertEqual(a[h // 2, w // 2, 3], 255, "먹선 안쪽 흰 몸통은 남아야 함")
+        self.assertEqual(a[0, 0, 3], 0, "모서리는 투명")
+        self.assertEqual(a[-1, 0, 3], 0)
+
+    def test_green_screen_removed_without_green_fringe(self):
+        ghost_on((0, 200, 0), body=(200, 60, 50)).save(self.raw / "chars/haetae.png")
+        self.run_tool()
+        a = self.out("haetae").astype(int)
+        visible = a[..., 3] > 0
+        greenish = (a[..., 1] > a[..., 0] + 30) & (a[..., 1] > a[..., 2] + 30) & visible
+        self.assertEqual(int(greenish.sum()), 0, "남은 픽셀에 초록 번짐이 없어야 함")
+        self.assertEqual(a[0, 0, 3], 0)
+
+    def test_feet_at_bottom_and_trimmed(self):
+        ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
+        self.run_tool()
+        a = self.out("egg_ghost")[..., 3]
+        self.assertTrue((a[-1] > 0).any(), "맨 아래 줄에 발끝이 닿아야 함(아래 여백 없음)")
+        self.assertTrue((a[:, : import_art.TRIM_PAD_PX + 3] > 0).any() or (a[:, -import_art.TRIM_PAD_PX - 3:] > 0).any(),
+                        "좌우 여백은 거의 없어야 함")
+
+    def test_already_transparent_kept(self):
+        img = Image.new("RGBA", (400, 500), (0, 0, 0, 0))
+        ImageDraw.Draw(img).rectangle((100, 100, 300, 480), fill=(240, 240, 240, 255))
+        img.save(self.raw / "chars/jangseung.png")
+        reports = self.run_tool()
+        self.assertEqual(reports[0].method, "이미 투명 배경")
+        a = self.out("jangseung")
+        self.assertEqual(a.shape[0], self.cfg["char_height_px"])
+        self.assertEqual(a[a.shape[0] // 2, a.shape[1] // 2, 3], 255)
+
+    def test_art_raw_untouched(self):
+        ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
+        before = hashlib.sha256((self.raw / "chars/egg_ghost.png").read_bytes()).hexdigest()
+        self.run_tool()
+        after = hashlib.sha256((self.raw / "chars/egg_ghost.png").read_bytes()).hexdigest()
+        self.assertEqual(before, after, "art_raw 원본은 바뀌면 안 됨")
+
+    def test_warns_when_cut_at_edge(self):
+        img = Image.new("RGB", (400, 400), (255, 255, 255))
+        ImageDraw.Draw(img).rectangle((-20, 50, 300, 399), fill=(200, 50, 50), outline=(0, 0, 0), width=8)
+        img.save(self.raw / "chars/cut.png")
+        r = self.run_tool()[0]
+        self.assertTrue(any("가장자리" in w for w in r.warnings), r.warnings)
+
+    def test_warns_when_feet_cut_at_bottom(self):
+        ghost_on((255, 255, 255), size=(900, 500), body=(90, 140, 200)).save(self.raw / "chars/wide.png")
+        r = self.run_tool()[0]
+        self.assertTrue(any("바닥" in w for w in r.warnings), r.warnings)
+
+    def test_dry_run_writes_nothing(self):
+        ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
+        self.run_tool("--dry-run")
+        self.assertFalse((self.game / "assets/chars/egg_ghost.png").exists())
+
+    def test_background_resized_and_aspect_warning(self):
+        Image.new("RGB", (2400, 1200), (120, 90, 70)).save(self.raw / "bg/yard.png")
+        Image.new("RGB", (1000, 1000), (120, 90, 70)).save(self.raw / "bg/square.png")
+        reports = {r.name: r for r in self.run_tool()}
+        out = Image.open(self.game / "assets/bg/yard.png")
+        self.assertEqual(out.height, self.cfg["bg_height_px"])
+        self.assertFalse(reports["yard"].warnings)
+        self.assertTrue(any("비율" in w for w in reports["square"].warnings))
+
+    def test_contact_sheet_created(self):
+        ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
+        (self.raw / "_anchor").mkdir()
+        ghost_on((0, 200, 0), body=(200, 60, 50)).save(self.raw / "_anchor/haetae.png")
+        import_art.run([], raw=self.raw, game=self.game, out_dir=self.tmp / "out")
+        self.assertTrue((self.tmp / "out/contact_sheet.png").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
