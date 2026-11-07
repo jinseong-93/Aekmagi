@@ -44,9 +44,9 @@ func _make_slot(stage_id: String) -> Control:
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.pressed.connect(func(): _start(stage_id))
 
-	var name := UiStyle.label(stage.get("name", stage_id), 34, UiStyle.TEXT if open else UiStyle.TEXT_DIM, 0)
+	var name := UiStyle.label(stage.get("name", stage_id), 32, UiStyle.TEXT if open else UiStyle.TEXT_DIM, 0)
 	name.position = Vector2(24, 20)
-	name.size = Vector2(SLOT.x - 130, 50)
+	name.size = Vector2(SLOT.x - 48, 50)
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_child(name)
 
@@ -70,11 +70,11 @@ func _make_slot(stage_id: String) -> Control:
 	if open and not new_cards.is_empty():
 		var nc := UiStyle.label("새 수호물: " + ", ".join(new_cards), 24, UiStyle.GOLD, 0)
 		nc.position = Vector2(24, SLOT.y - 56)
-		nc.size = Vector2(SLOT.x - 48, 36)
+		nc.size = Vector2(SLOT.x - 120, 36)
 		b.add_child(nc)
 	if cleared:
 		var mark := UiStyle.label("지킴", 26, UiStyle.GOLD, 4)
-		mark.position = Vector2(SLOT.x - 84, 22)
+		mark.position = Vector2(SLOT.x - 84, SLOT.y - 56)
 		b.add_child(mark)
 	return b
 
