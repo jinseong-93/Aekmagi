@@ -103,6 +103,31 @@ class ImportArtTest(unittest.TestCase):
         r = self.run_tool()[0]
         self.assertTrue(any("바닥" in w for w in r.warnings), r.warnings)
 
+    def test_watermark_island_removed(self):
+        """Gemini 워터마크(✦)처럼 본체와 떨어진 작은 조각은 지우고, 폭·발끝 기준은 본체로."""
+        img = ghost_on((0, 255, 0), body=(220, 220, 235))
+        ImageDraw.Draw(img).polygon([(560, 660), (566, 672), (578, 676), (566, 680), (560, 692), (554, 680), (542, 676), (554, 672)],
+                                    fill=(150, 255, 150))
+        img.save(self.raw / "chars/egg_ghost.png")
+        r = self.run_tool()[0]
+        self.assertTrue(any("조각" in w for w in r.warnings), r.warnings)
+        clean = ghost_on((0, 255, 0), body=(220, 220, 235))
+        clean.save(self.raw / "chars/clean.png")
+        r2 = [x for x in self.run_tool() if x.name == "clean"][0]
+        self.assertEqual(r.out_size, r2.out_size, "워터마크가 있어도 결과 크기는 깨끗한 그림과 같아야 함")
+
+    def test_green_holes_inside_outline_removed(self):
+        """초록 배경에서 선에 갇힌 초록 틈(리본 고리 등)도 지워야 함."""
+        img = ghost_on((0, 255, 0), body=(220, 220, 235))
+        d = ImageDraw.Draw(img)
+        d.ellipse((420, 200, 520, 300), fill=(20, 20, 20))       # 검은 고리
+        d.ellipse((440, 220, 500, 280), fill=(0, 255, 0))        # 고리 안 초록 틈
+        img.save(self.raw / "chars/ribbon.png")
+        self.run_tool()
+        a = self.out("ribbon").astype(int)
+        green = (a[..., 1] > a[..., 0] + 25) & (a[..., 1] > a[..., 2] + 25) & (a[..., 3] > 128)
+        self.assertEqual(int(green.sum()), 0, "갇힌 초록 틈이 남음")
+
     def test_dry_run_writes_nothing(self):
         ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
         self.run_tool("--dry-run")

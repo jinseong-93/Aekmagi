@@ -40,6 +40,8 @@ FONT_PATH = GAME / "assets/ui/fonts/NotoSansKR-Subset.ttf"
 
 ALPHA_VISIBLE = 8          # 이보다 투명한 픽셀은 "없음"으로 보고 잘라낸다
 TRIM_PAD_PX = 2            # 자른 뒤 남길 투명 여백(가장자리 번짐 방지)
+ISLAND_MIN_RATIO = 0.02    # 가장 큰 조각의 2%보다 작은 떨어진 조각은 워터마크·티끌로 보고 지움
+ISLAND_MAX_PARTS = 40      # 조각을 이만큼만 하나씩 세고, 나머지 아주 작은 티끌은 한꺼번에 지움
 
 
 # ---------------------------------------------------------------------------
@@ -119,7 +121,11 @@ def remove_solid_background(img: Image.Image, tolerance: float, soft: float, hol
 
     enclosed = candidate & ~background
     enclosed_ratio = enclosed.mean()
-    if holes:
+    is_chroma_green = bg[1] > bg[0] + 40 and bg[1] > bg[2] + 40
+    if is_chroma_green:
+        # 초록 배경은 "캐릭터에 초록 없음"이 규칙이라, 선에 갇힌 초록 틈(리본 고리·팔 사이)도 배경이다.
+        background |= enclosed
+    elif holes:
         background |= enclosed
     elif enclosed_ratio > 0.005:
         report.warnings.append(f"먹선 안쪽에 배경색 영역 {enclosed_ratio:.1%} — 팔·다리 틈이면 --holes, 흰 몸통이면 무시")
@@ -135,10 +141,11 @@ def remove_solid_background(img: Image.Image, tolerance: float, soft: float, hol
     a = np.maximum(alpha, 1e-3)[..., None]
     unmixed = (rgb - bg * (1.0 - a)) / a
     rgb = np.where((edge & (alpha > 0) & (alpha < 1))[..., None], np.clip(unmixed, 0, 255), rgb)
-    if bg[1] > bg[0] + 40 and bg[1] > bg[2] + 40:   # 초록 배경이면 가장자리 초록 빼기
-        near = dilate(background, 3) & ~background
+    if is_chroma_green:
+        # 초록 배경이면 그림 전체에서 초록 기운을 뺀다(디스필). "캐릭터에 초록 없음"이 규칙이라 안전하다.
+        # 선·흰 옷과 초록이 섞인 중간색 픽셀(허용 범위 밖이라 배경으로 안 잡힌 것)까지 처리된다.
         g_cap = np.maximum(rgb[..., 0], rgb[..., 2])
-        rgb[..., 1] = np.where(near, np.minimum(rgb[..., 1], g_cap), rgb[..., 1])
+        rgb[..., 1] = np.minimum(rgb[..., 1], g_cap)
 
     out = np.dstack([rgb, alpha * 255.0]).round().clip(0, 255).astype(np.uint8)
     report.method = f"단색 배경 제거(배경 {tuple(int(c) for c in bg)}, 허용 {tolerance:.0f})"
@@ -157,6 +164,54 @@ def remove_with_rembg(img: Image.Image, report: Report) -> Image.Image:
     from rembg import remove  # 선택 의존성
     report.method = "rembg"
     return remove(img.convert("RGBA"))
+
+
+def flood_from_seed(mask: np.ndarray, y: int, x: int) -> np.ndarray:
+    """mask 안에서 (y, x)와 이어진 영역(4방향)."""
+    region = np.zeros_like(mask)
+    frontier = np.zeros_like(mask)
+    frontier[y, x] = True
+    region |= frontier
+    while frontier.any():
+        grow = np.zeros_like(mask)
+        grow[1:, :] |= frontier[:-1, :]
+        grow[:-1, :] |= frontier[1:, :]
+        grow[:, 1:] |= frontier[:, :-1]
+        grow[:, :-1] |= frontier[:, 1:]
+        frontier = grow & mask & ~region
+        region |= frontier
+    return region
+
+
+def remove_small_islands(img: Image.Image, report: Report, min_ratio: float = ISLAND_MIN_RATIO) -> Image.Image:
+    """본체와 떨어진 작은 조각(워터마크 ✦, 티끌)을 지운다. 가장 큰 조각의 min_ratio보다 작은 것만."""
+    arr = np.array(img)
+    visible = arr[..., 3] >= ALPHA_VISIBLE
+    remaining = visible.copy()
+    parts: list[np.ndarray] = []
+    for _ in range(ISLAND_MAX_PARTS):
+        ys, xs = np.nonzero(remaining)
+        if len(ys) == 0:
+            break
+        part = flood_from_seed(remaining, ys[0], xs[0])
+        parts.append(part)
+        remaining &= ~part
+    if len(parts) <= 1:
+        return img
+    biggest = max(p.sum() for p in parts)
+    removed = [p for p in parts if p.sum() < biggest * min_ratio]
+    if remaining.any():  # 조각이 너무 많으면 나머지(아주 작은 티끌들)도 지운다
+        removed.append(remaining)
+    if not removed:
+        return img
+    kill = np.zeros_like(visible)
+    for p in removed:
+        kill |= p
+    # 조각 가장자리의 반투명 픽셀까지 지우도록 1px 넓힌다(본체와는 떨어져 있으므로 안전)
+    kill = dilate(kill, 1) & ~dilate(visible & ~kill, 0)
+    arr[..., 3] = np.where(kill, 0, arr[..., 3])
+    report.warnings.append(f"본체와 떨어진 작은 조각 {len(removed)}개 지움(워터마크·티끌) — 확인용 시트로 확인")
+    return Image.fromarray(arr, "RGBA")
 
 
 # ---------------------------------------------------------------------------
@@ -200,6 +255,7 @@ def import_char(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
         cut = remove_with_rembg(img, report)
     else:
         cut = remove_solid_background(img, args.tolerance, args.soft, args.holes, report)
+    cut = remove_small_islands(cut, report)
     cut = trim(cut, report)
     target_h = int(cfg["char_height_px"])
     if cut.height < target_h:
