@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "required": ["tick_hz", "grid", "economy", "emergency_talisman_per_lane"],
+  "additionalProperties": false,
+  "properties": {
+    "tick_hz": { "type": "integer", "minimum": 1 },
+    "grid": {
+      "type": "object",
+      "required": ["rows", "cols", "cell_px"],
+      "additionalProperties": false,
+      "properties": {
+        "rows": { "type": "integer", "minimum": 1 },
+        "cols": { "type": "integer", "minimum": 1 },
+        "cell_px": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "economy": {
+      "type": "object",
+      "required": ["start_talisman", "sky_drop_amount", "sky_drop_interval_sec"],
+      "additionalProperties": false,
+      "properties": {
+        "start_talisman": { "type": "integer", "minimum": 0 },
+        "sky_drop_amount": { "type": "integer", "minimum": 0 },
+        "sky_drop_interval_sec": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "emergency_talisman_per_lane": { "type": "integer", "minimum": 0 }
+  }
+}

@@ -1,0 +1,26 @@
+# Godot 4
+game/.godot/
+game/android/
+*.translation
+export.cfg
+export_credentials.cfg
+
+# 빌드 결과
+game/build/
+*.ipa
+*.apk
+*.aab
+*.pck
+
+# 테스트 결과물 (봇 결과 results.csv는 기록용이라 커밋함)
+game/tests/**/*.xml
+game/tests/junit*.xml
+
+# 도구
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

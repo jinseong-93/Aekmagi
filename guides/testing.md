@@ -1,10 +1,20 @@
 # guides/testing.md — 테스트·봇·성능 (테스트 작업 시에만 연다)
 
 ## 실행 명령
-(M0에서 테스트 프레임워크를 정한 뒤 AI가 여기에 정확한 명령을 적는다. Godot 실행 파일은 전체 경로로.)
-- P0: `TODO`
-- P1: `TODO`
-- 봇: `TODO`
+테스트 프레임워크: **GUT 9.7.1** (`game/addons/gut`, 순수 GDScript, 종료 코드 0=통과 1=실패).
+Godot: **4.7.2-stable**. 아래 `GODOT`는 실행 파일 전체 경로로 바꾼다.
+- 클라우드 세션(Linux): `/opt/godot/Godot_v4.7.2-stable_linux.x86_64` — 세션마다 새로 받아야 함(컨테이너가 지워짐)
+- macOS: `/Applications/Godot.app/Contents/MacOS/Godot`
+
+모든 명령은 저장소 루트에서 실행한다.
+- 처음 한 번(또는 새 class_name 추가 후): `GODOT --headless --path game --import`
+  — 클래스 목록(.godot/)이 없으면 GUT가 `GutTest`·`DataLoader` 등을 못 찾는다.
+- P0: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/p0 -ginclude_subdirs -gexit`
+- P1: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/p1 -ginclude_subdirs -gexit`
+- P0+P1 한 번에: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gexit` (`game/.gutconfig.json`의 dirs 사용)
+- 봇: `TODO` (M2에서 tests/bots/ 실행 방식을 정한 뒤 적는다)
+
+테스트 파일 규칙: `tests/<단계>/test_<QA이름>.gd`, `extends GutTest`, 함수 이름은 `test_<QA이름>`.
 
 ## 단계
 | 단계 | 내용 | 언제 |

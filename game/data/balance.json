@@ -1,0 +1,10 @@
+{
+  "tick_hz": 30,
+  "grid": { "rows": 5, "cols": 9, "cell_px": 168 },
+  "economy": {
+    "start_talisman": 150,
+    "sky_drop_amount": 25,
+    "sky_drop_interval_sec": 8.0
+  },
+  "emergency_talisman_per_lane": 1
+}

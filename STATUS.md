@@ -4,7 +4,14 @@
 M0 뼈대 세팅 (완료 조건: 빈 화면이 아이폰에서 켜지고, P0 테스트 1개가 headless로 돈다)
 
 ## 현재 작업
-(아직 없음 — INBOX의 첫 지시부터 시작)
+INBOX 2026-11-07 "M0 뼈대 만들어 줘"
+1. Godot 4 설치 확인 (컨테이너에 4.7.2-stable 받음) ← 지금 여기
+2. `game/` 프로젝트 생성: 1920×1080, canvas_items + expand, 가로 고정
+3. AGENTS.md 폴더 구조대로 빈 폴더(.gitkeep) + autoload 4개(DataDB, GameState, SaveManager, Audio)
+4. .gitignore
+5. 테스트 프레임워크(GUT) 설치 + data_schema_valid 테스트 headless 통과
+6. guides/testing.md에 실행 명령 기록
+7. 실행 스크린샷 확인 → STATUS·INBOX 기록
 
 ## 대기열
 - M0: Godot 프로젝트 + 폴더 구조 + autoload
