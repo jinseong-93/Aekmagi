@@ -175,6 +175,7 @@ Pose: standing firmly, face turned toward the RIGHT.
 ---
 
 ## [혼불] `honbul` — 해태 그림 첨부 (`{BG}` = 초록 배경)
+> 시도 기록: ① 매끈한 스티커풍(선 굵기 일정, 반짝임) ② 붓선 외곽선 문장 추가 → 채택. 게임에선 0.8배로 표시.
 > 역할: 빠르고 약한 잡귀, 공격수를 뛰어넘고 장승에서만 멈춤. 통통 튀며 뛰어넘는 느낌이 실루엣에 보여야 함.
 > 빛번짐(glow)을 그리면 배경 제거 때 테두리가 지저분해지므로 "빛 없이 깔끔한 외곽선"으로 받고, 빛은 나중에 게임 코드로.
 
@@ -192,4 +193,27 @@ Two simple hollow dark eye holes on the front of the flame, looking toward the L
 Cold colors only: icy blue, deep blue, pale cyan-white core, dark navy shading.
 Pose: mid-hop, leaping forward to the LEFT in a small arc, the tail streaming back to the right.
 Mood: quick, playful and a little eerie, not scary.
+```
+
+
+---
+
+## [청사초롱] `cheongsachorong` — 해태 그림 첨부 (`{BG}` = 흰 배경)
+> 역할: 푸른 빛을 쏴서 잡귀를 느리게 함. 청사초롱 = 위 청색 · 아래 홍색 비단 등. 수호물이라 따뜻한 색이 주인공(빨강·금), 파랑은 전통 배색이라 허용.
+> 빛번짐 금지(빛은 게임 코드로). 해태·장승처럼 얼굴이 있어 살아 있는 수호물로 보이게.
+
+```
+Match the art style of the attached reference image exactly: the same ink line weight and brush variation, the same warm saturated palette, the same single-step shading, the same chunky cute proportions and the same amount of detail. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no cast shadow, no scenery.
+The character is fully opaque with a clean, closed ink outline. No glow, no light rays, no soft aura around it.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime. Not a Japanese paper lantern (chochin), not a Chinese red lantern. Original design, not resembling Plants vs. Zombies.
+
+Character: a cute living Korean cheongsachorong, the traditional silk lantern. A chunky rounded lantern whose silk is deep red on the lower half and blue on the upper half, with a carved dark-wood frame, a small curved wooden top cap and short red tassels hanging at the bottom.
+The lantern hangs from a short, sturdy wooden pole stand with a little curved arm, so the whole thing stands on the ground by itself.
+A small friendly face on the red silk: round eyes and a gentle determined smile, looking toward the RIGHT.
+Warm colors lead: deep red, gold trim, dark wood; the blue silk is only the upper band.
+Pose: standing upright, the lantern tilted slightly forward to the RIGHT as if shining its light at enemies.
 ```
