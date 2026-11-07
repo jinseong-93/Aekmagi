@@ -1,0 +1,17 @@
+{
+  "wall_px": 144,
+  "cell_px": 168,
+  "spawn_zone_px": 264,
+  "card_bar_px": 176,
+  "bottom_margin_px": 64,
+  "unit_box_px": 140,
+  "drop_size_px": 72,
+  "drop_tap_radius_px": 84,
+  "projectile_size_px": 26,
+  "card_size_px": { "w": 132, "h": 152 },
+  "placeholder_colors": {
+    "talisman_stand": "#d9a441",
+    "haetae": "#c8452f",
+    "egg_ghost": "#b9bfcc"
+  }
+}

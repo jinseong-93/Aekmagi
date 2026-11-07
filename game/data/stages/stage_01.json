@@ -1,0 +1,125 @@
+{
+  "id": "stage_01",
+  "name": "1. 해질녘 마당",
+  "seed": 1001,
+  "cards": [
+    "talisman_stand",
+    "haetae"
+  ],
+  "big_waves": [
+    {
+      "time": 190,
+      "label": "백귀야행이 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 25,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 45,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 62,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 82,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 94,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 104,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 113,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 121,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 140,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 147,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 154,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 160,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 166,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 172,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 196.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 196.8,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 197.6,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 198.4,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 199.2,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 203.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 203.8,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 204.6,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 205.4,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 206.2,
+      "spirit": "egg_ghost",
+      "lane": 3
+    }
+  ]
+}

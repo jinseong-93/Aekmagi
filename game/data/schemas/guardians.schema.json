@@ -1,6 +1,8 @@
 {
   "type": "object",
-  "required": ["guardians"],
+  "required": [
+    "guardians"
+  ],
   "additionalProperties": false,
   "properties": {
     "guardians": {
@@ -8,22 +10,59 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "name", "cost", "unlock_stage", "abilities"],
+        "required": [
+          "id",
+          "name",
+          "cost",
+          "cooldown_sec",
+          "hp",
+          "unlock_stage",
+          "abilities"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-          "name": { "type": "string", "minLength": 1 },
-          "cost": { "type": "integer", "minimum": 0 },
-          "cooldown_sec": { "type": "number", "minimum": 0 },
-          "hp": { "type": "integer", "minimum": 1 },
-          "unlock_stage": { "type": "integer", "minimum": 1 },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cost": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cooldown_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "hp": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unlock_stage": {
+            "type": "integer",
+            "minimum": 1
+          },
           "abilities": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["type"],
+              "required": [
+                "type"
+              ],
               "properties": {
-                "type": { "type": "string", "enum": ["shoot", "slow", "smash", "produce", "block"] }
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "shoot",
+                    "slow",
+                    "smash",
+                    "produce",
+                    "block"
+                  ]
+                }
               }
             }
           }

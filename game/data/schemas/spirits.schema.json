@@ -1,6 +1,8 @@
 {
   "type": "object",
-  "required": ["spirits"],
+  "required": [
+    "spirits"
+  ],
   "additionalProperties": false,
   "properties": {
     "spirits": {
@@ -8,15 +10,40 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "name", "speed_cells_per_sec", "attack_dps", "first_stage"],
+        "required": [
+          "id",
+          "name",
+          "hp",
+          "speed_cells_per_sec",
+          "attack_dps",
+          "first_stage"
+        ],
         "additionalProperties": false,
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-          "name": { "type": "string", "minLength": 1 },
-          "hp": { "type": "integer", "minimum": 1 },
-          "speed_cells_per_sec": { "type": "number", "exclusiveMinimum": 0 },
-          "attack_dps": { "type": "number", "minimum": 0 },
-          "first_stage": { "type": "integer", "minimum": 1 }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hp": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "speed_cells_per_sec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "attack_dps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "first_stage": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     }

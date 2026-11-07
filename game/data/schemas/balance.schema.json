@@ -1,29 +1,110 @@
 {
   "type": "object",
-  "required": ["tick_hz", "grid", "economy", "emergency_talisman_per_lane"],
+  "required": [
+    "tick_hz",
+    "grid",
+    "economy",
+    "lane",
+    "emergency_talisman_per_lane"
+  ],
   "additionalProperties": false,
   "properties": {
-    "tick_hz": { "type": "integer", "minimum": 1 },
+    "tick_hz": {
+      "type": "integer",
+      "minimum": 1
+    },
     "grid": {
       "type": "object",
-      "required": ["rows", "cols", "cell_px"],
+      "required": [
+        "rows",
+        "cols"
+      ],
       "additionalProperties": false,
       "properties": {
-        "rows": { "type": "integer", "minimum": 1 },
-        "cols": { "type": "integer", "minimum": 1 },
-        "cell_px": { "type": "integer", "minimum": 1 }
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "economy": {
       "type": "object",
-      "required": ["start_talisman", "sky_drop_amount", "sky_drop_interval_sec"],
       "additionalProperties": false,
+      "required": [
+        "start_talisman",
+        "sky_drop_amount",
+        "sky_drop_interval_sec",
+        "sky_drop_first_sec",
+        "drop_fall_sec",
+        "drop_lifetime_sec"
+      ],
       "properties": {
-        "start_talisman": { "type": "integer", "minimum": 0 },
-        "sky_drop_amount": { "type": "integer", "minimum": 0 },
-        "sky_drop_interval_sec": { "type": "number", "exclusiveMinimum": 0 }
+        "start_talisman": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sky_drop_amount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sky_drop_interval_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sky_drop_first_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "drop_fall_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "drop_lifetime_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
-    "emergency_talisman_per_lane": { "type": "integer", "minimum": 0 }
+    "emergency_talisman_per_lane": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lane": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spawn_x_cells",
+        "targetable_max_x_cells",
+        "projectile_despawn_x_cells",
+        "spirit_contact_cells",
+        "spirit_radius_cells"
+      ],
+      "properties": {
+        "spawn_x_cells": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "targetable_max_x_cells": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "projectile_despawn_x_cells": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spirit_contact_cells": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spirit_radius_cells": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
   }
 }

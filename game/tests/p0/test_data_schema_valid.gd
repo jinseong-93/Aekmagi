@@ -38,3 +38,26 @@ func test_validator_rejects_bad_data() -> void:
 
 func test_datadb_loaded_guardians() -> void:
 	assert_eq(DataDB.get_guardian("haetae").get("cost"), 100.0, "DataDB가 해태 비용을 읽음")
+
+
+func test_every_ability_in_data_is_implemented() -> void:
+	var defs := DataLoader.load_all()
+	for id in defs["guardians"]:
+		for ability in defs["guardians"][id]["abilities"]:
+			assert_true(AbilityFactory.is_implemented(ability["type"]), "%s: 능력 '%s' 구현 없음" % [id, ability["type"]])
+			assert_eq(AbilityFactory.missing_params(ability).size(), 0, "%s: 빠진 값 %s" % [id, AbilityFactory.missing_params(ability)])
+
+
+func test_stage_references_exist() -> void:
+	var defs := DataLoader.load_all()
+	var rows: int = defs["balance"]["grid"]["rows"]
+	for stage_id in defs["stages"]:
+		var stage: Dictionary = defs["stages"][stage_id]
+		for card in stage["cards"]:
+			assert_true(defs["guardians"].has(card), "%s: 없는 카드 %s" % [stage_id, card])
+			assert_true(defs["layout"]["placeholder_colors"].has(card), "%s: 대체 색 없음" % card)
+		for ev in stage["spawns"]:
+			assert_true(defs["spirits"].has(ev["spirit"]), "%s: 없는 잡귀 %s" % [stage_id, ev["spirit"]])
+			assert_true(defs["layout"]["placeholder_colors"].has(ev["spirit"]), "%s: 대체 색 없음" % ev["spirit"])
+			if ev.has("lane"):
+				assert_lt(int(ev["lane"]), rows, "%s: 줄 번호 범위 밖" % stage_id)

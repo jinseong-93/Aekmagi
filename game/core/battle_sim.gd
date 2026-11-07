@@ -1,0 +1,440 @@
+class_name BattleSim
+extends RefCounted
+## 한 판의 시뮬레이션. 화면·노드를 참조하지 않는다.
+## - 고정 틱(balance.tick_hz)으로만 진행: 바깥에서 tick()을 부른다.
+## - 난수는 시드 고정 RNG 하나만 쓴다 → 같은 시드 + 같은 조작 = 같은 판.
+## - 플레이어 조작은 place() / collect_drop() 두 가지뿐(봇도 이것만 쓴다).
+## - 위치 단위는 "칸". x=0이 담장 쪽 그리드 왼쪽 끝, x=cols가 오른쪽 끝(대문 쪽).
+## view는 아래 시그널을 받아 그리고, 위치는 객체의 값을 읽기만 한다.
+
+signal talisman_changed(amount: int)
+signal card_used(card_id: String, cooldown_sec: float)
+signal guardian_placed(g: Guardian)
+signal guardian_hit(g: Guardian)
+signal guardian_died(g: Guardian)
+signal spirit_spawned(s: Spirit)
+signal spirit_hit(s: Spirit)
+signal spirit_died(s: Spirit)
+signal projectile_fired(p: Projectile)
+signal projectile_removed(p: Projectile)
+signal drop_spawned(d: Drop)
+signal drop_removed(d: Drop, collected: bool)
+signal big_wave_warning(label: String)
+signal emergency_fired(row: int)
+signal battle_ended(won: bool, breached_row: int)
+
+enum Result { PLAYING, WON, LOST }
+enum DropKind { SKY, PRODUCED }
+enum PlaceError { OK, UNKNOWN_CARD, OUT_OF_GRID, OCCUPIED, NOT_ENOUGH_TALISMAN, COOLDOWN, BATTLE_OVER }
+
+
+class Guardian:
+	var uid: int
+	var def_id: String
+	var row: int
+	var col: int
+	var hp: float
+	var max_hp: float
+	var abilities: Array[Ability] = []
+	var alive := true
+
+	func center_x() -> float:
+		return col + 0.5
+
+
+class Spirit:
+	var uid: int
+	var def_id: String
+	var row: int
+	var x: float
+	var prev_x: float
+	var hp: float
+	var max_hp: float
+	var speed: float
+	var dps: float
+	var attacking := false
+	var alive := true
+
+
+class Projectile:
+	var uid: int
+	var row: int
+	var x: float
+	var prev_x: float
+	var speed: float
+	var damage: float
+	var alive := true
+
+
+class Drop:
+	var uid: int
+	var kind: DropKind
+	var amount: int
+	var row: int
+	var x: float
+	var spawn_time: float
+	var land_time: float
+	var expire_time: float
+	var alive := true
+
+
+# --- 데이터 ---
+var balance: Dictionary
+var guardian_defs: Dictionary
+var spirit_defs: Dictionary
+var stage: Dictionary
+var rows: int
+var cols: int
+var dt: float
+
+# --- 상태 (view는 읽기만) ---
+var tick_count := 0
+var time_sec := 0.0
+var talisman := 0
+var result := Result.PLAYING
+var breached_row := -1
+var grid: Array = []                  # grid[row][col] → Guardian 또는 null
+var spirits: Array[Spirit] = []
+var projectiles: Array[Projectile] = []
+var drops: Array[Drop] = []
+var card_cooldowns: Dictionary = {}   # card_id → 남은 초
+var emergency_left: Array[int] = []   # 줄별 남은 비상 부적
+
+var _rng := RandomNumberGenerator.new()
+var _next_uid := 1
+var _spawn_index := 0
+var _spawns: Array = []
+var _big_wave_index := 0
+var _big_waves: Array = []
+var _next_sky_drop := 0.0
+
+
+## defs: DataLoader.load_all() 결과. seed_value를 생략하면 스테이지 시드를 쓴다.
+func _init(defs: Dictionary, stage_def: Dictionary, seed_value: int = -1) -> void:
+	balance = defs["balance"]
+	guardian_defs = defs["guardians"]
+	spirit_defs = defs["spirits"]
+	stage = stage_def
+	rows = int(balance["grid"]["rows"])
+	cols = int(balance["grid"]["cols"])
+	dt = 1.0 / float(balance["tick_hz"])
+	_rng.seed = seed_value if seed_value >= 0 else int(stage["seed"])
+
+	talisman = int(balance["economy"]["start_talisman"])
+	_next_sky_drop = balance["economy"]["sky_drop_first_sec"]
+	for r in rows:
+		var line := []
+		line.resize(cols)
+		grid.append(line)
+		emergency_left.append(int(balance["emergency_talisman_per_lane"]))
+	for card_id in stage["cards"]:
+		card_cooldowns[card_id] = 0.0
+
+	_spawns = stage["spawns"].duplicate()
+	_spawns.sort_custom(func(a, b): return a["time"] < b["time"])
+	_big_waves = stage["big_waves"].duplicate()
+	_big_waves.sort_custom(func(a, b): return a["time"] < b["time"])
+
+
+# =========================================================
+# 플레이어 조작
+# =========================================================
+
+func can_place(card_id: String, row: int, col: int) -> PlaceError:
+	if result != Result.PLAYING:
+		return PlaceError.BATTLE_OVER
+	if not card_cooldowns.has(card_id) or not guardian_defs.has(card_id):
+		return PlaceError.UNKNOWN_CARD
+	if row < 0 or row >= rows or col < 0 or col >= cols:
+		return PlaceError.OUT_OF_GRID
+	if grid[row][col] != null:
+		return PlaceError.OCCUPIED
+	if card_cooldowns[card_id] > 0.0:
+		return PlaceError.COOLDOWN
+	if talisman < int(guardian_defs[card_id]["cost"]):
+		return PlaceError.NOT_ENOUGH_TALISMAN
+	return PlaceError.OK
+
+
+func place(card_id: String, row: int, col: int) -> bool:
+	if can_place(card_id, row, col) != PlaceError.OK:
+		return false
+	var def: Dictionary = guardian_defs[card_id]
+	_add_talisman(-int(def["cost"]))
+	var g := Guardian.new()
+	g.uid = _new_uid()
+	g.def_id = card_id
+	g.row = row
+	g.col = col
+	g.max_hp = float(def["hp"])
+	g.hp = g.max_hp
+	for ability_def in def["abilities"]:
+		var ability := AbilityFactory.create(ability_def)
+		if ability != null:
+			g.abilities.append(ability)
+	grid[row][col] = g
+	card_cooldowns[card_id] = float(def["cooldown_sec"])
+	card_used.emit(card_id, card_cooldowns[card_id])
+	guardian_placed.emit(g)
+	return true
+
+
+func collect_drop(drop_uid: int) -> bool:
+	if result != Result.PLAYING:
+		return false
+	for d in drops:
+		if d.uid == drop_uid and d.alive:
+			d.alive = false
+			drops.erase(d)
+			_add_talisman(d.amount)
+			drop_removed.emit(d, true)
+			return true
+	return false
+
+
+# =========================================================
+# 진행
+# =========================================================
+
+func tick() -> void:
+	if result != Result.PLAYING:
+		return
+	tick_count += 1
+	time_sec = tick_count * dt
+
+	_tick_waves()
+	_tick_economy()
+	_tick_cooldowns()
+	_tick_guardians()
+	_tick_projectiles()
+	_tick_spirits()
+	if result == Result.PLAYING and is_all_spawned() and spirits.is_empty():
+		_end(true, -1)
+
+
+func is_all_spawned() -> bool:
+	return _spawn_index >= _spawns.size()
+
+
+func spawns_total() -> int:
+	return _spawns.size()
+
+
+func spawns_done() -> int:
+	return _spawn_index
+
+
+func guardian_at(row: int, col: int) -> Guardian:
+	if row < 0 or row >= rows or col < 0 or col >= cols:
+		return null
+	return grid[row][col]
+
+
+# =========================================================
+# 능력 조각이 부르는 함수
+# =========================================================
+
+## from_x 오른쪽, range_cells 안, 화면에 들어온 잡귀가 같은 줄에 있는가.
+func has_target_ahead(row: int, from_x: float, range_cells: float) -> bool:
+	var max_x: float = minf(from_x + range_cells, balance["lane"]["targetable_max_x_cells"])
+	for s in spirits:
+		if s.row == row and s.alive and s.x > from_x and s.x <= max_x:
+			return true
+	return false
+
+
+func fire_projectile(from: Guardian, damage: float, speed: float) -> void:
+	var p := Projectile.new()
+	p.uid = _new_uid()
+	p.row = from.row
+	p.x = from.center_x()
+	p.prev_x = p.x
+	p.speed = speed
+	p.damage = damage
+	projectiles.append(p)
+	projectile_fired.emit(p)
+
+
+func spawn_drop(kind: DropKind, amount: int, row: int, x: float) -> void:
+	var econ: Dictionary = balance["economy"]
+	var d := Drop.new()
+	d.uid = _new_uid()
+	d.kind = kind
+	d.amount = amount
+	d.row = row
+	d.x = x
+	d.spawn_time = time_sec
+	d.land_time = time_sec + (econ["drop_fall_sec"] if kind == DropKind.SKY else 0.0)
+	d.expire_time = d.land_time + econ["drop_lifetime_sec"]
+	drops.append(d)
+	drop_spawned.emit(d)
+
+
+# =========================================================
+# 내부
+# =========================================================
+
+func _tick_waves() -> void:
+	while _big_wave_index < _big_waves.size() and _big_waves[_big_wave_index]["time"] <= time_sec:
+		big_wave_warning.emit(_big_waves[_big_wave_index]["label"])
+		_big_wave_index += 1
+	while _spawn_index < _spawns.size() and _spawns[_spawn_index]["time"] <= time_sec:
+		var ev: Dictionary = _spawns[_spawn_index]
+		_spawn_index += 1
+		var lane: int = int(ev["lane"]) if ev.has("lane") else _rng.randi_range(0, rows - 1)
+		_spawn_spirit(ev["spirit"], clampi(lane, 0, rows - 1))
+
+
+func _spawn_spirit(spirit_id: String, row: int) -> void:
+	var def: Dictionary = spirit_defs[spirit_id]
+	var s := Spirit.new()
+	s.uid = _new_uid()
+	s.def_id = spirit_id
+	s.row = row
+	s.x = balance["lane"]["spawn_x_cells"]
+	s.prev_x = s.x
+	s.max_hp = float(def["hp"])
+	s.hp = s.max_hp
+	s.speed = def["speed_cells_per_sec"]
+	s.dps = def["attack_dps"]
+	spirits.append(s)
+	spirit_spawned.emit(s)
+
+
+func _tick_economy() -> void:
+	var econ: Dictionary = balance["economy"]
+	if time_sec >= _next_sky_drop:
+		_next_sky_drop += econ["sky_drop_interval_sec"]
+		var row := _rng.randi_range(0, rows - 1)
+		var col := _rng.randi_range(0, cols - 1)
+		spawn_drop(DropKind.SKY, int(econ["sky_drop_amount"]), row, col + 0.5)
+	for d in drops.duplicate():
+		if time_sec >= d.expire_time:
+			d.alive = false
+			drops.erase(d)
+			drop_removed.emit(d, false)
+
+
+func _tick_cooldowns() -> void:
+	for card_id in card_cooldowns:
+		card_cooldowns[card_id] = maxf(card_cooldowns[card_id] - dt, 0.0)
+
+
+func _tick_guardians() -> void:
+	for r in rows:
+		for c in cols:
+			var g: Guardian = grid[r][c]
+			if g == null:
+				continue
+			for ability in g.abilities:
+				ability.tick(self, g, dt)
+
+
+func _tick_projectiles() -> void:
+	var radius: float = balance["lane"]["spirit_radius_cells"]
+	var despawn_x: float = balance["lane"]["projectile_despawn_x_cells"]
+	for p in projectiles.duplicate():
+		p.prev_x = p.x
+		p.x += p.speed * dt
+		# 이번 틱에 지나간 구간 [prev_x, x]에 몸이 걸친 같은 줄 잡귀 중 가장 왼쪽을 맞힌다.
+		var target: Spirit = null
+		for s in spirits:
+			if s.row != p.row or not s.alive:
+				continue
+			if s.x + radius >= p.prev_x and s.x - radius <= p.x:
+				if target == null or s.x < target.x:
+					target = s
+		if target != null:
+			_damage_spirit(target, p.damage)
+			_remove_projectile(p)
+		elif p.x > despawn_x:
+			_remove_projectile(p)
+
+
+func _remove_projectile(p: Projectile) -> void:
+	p.alive = false
+	projectiles.erase(p)
+	projectile_removed.emit(p)
+
+
+func _damage_spirit(s: Spirit, amount: float) -> void:
+	s.hp -= amount
+	spirit_hit.emit(s)
+	if s.hp <= 0.0:
+		_kill_spirit(s)
+
+
+func _kill_spirit(s: Spirit) -> void:
+	if not s.alive:
+		return
+	s.alive = false
+	spirits.erase(s)
+	spirit_died.emit(s)
+
+
+func _tick_spirits() -> void:
+	var contact: float = balance["lane"]["spirit_contact_cells"]
+	for s in spirits.duplicate():
+		if not s.alive:
+			continue
+		s.prev_x = s.x
+		var blocker := _blocking_guardian(s, contact)
+		s.attacking = blocker != null
+		if blocker != null:
+			blocker.hp -= s.dps * dt
+			guardian_hit.emit(blocker)
+			if blocker.hp <= 0.0:
+				_kill_guardian(blocker)
+			continue
+		s.x -= s.speed * dt
+		if s.x <= 0.0:
+			_breach(s.row)
+			if result != Result.PLAYING:
+				return
+
+
+## 잡귀 바로 앞(왼쪽, contact 안)이나 같은 칸에 있는 수호물.
+func _blocking_guardian(s: Spirit, contact: float) -> Guardian:
+	var best: Guardian = null
+	for c in cols:
+		var g: Guardian = grid[s.row][c]
+		if g == null:
+			continue
+		var gap := s.x - g.center_x()
+		if gap >= -0.5 and gap <= contact:
+			if best == null or g.col > best.col:
+				best = g
+	return best
+
+
+func _kill_guardian(g: Guardian) -> void:
+	g.alive = false
+	grid[g.row][g.col] = null
+	guardian_died.emit(g)
+
+
+func _breach(row: int) -> void:
+	if emergency_left[row] > 0:
+		emergency_left[row] -= 1
+		emergency_fired.emit(row)
+		for s in spirits.duplicate():
+			if s.row == row:
+				_kill_spirit(s)
+	else:
+		_end(false, row)
+
+
+func _end(won: bool, row: int) -> void:
+	result = Result.WON if won else Result.LOST
+	breached_row = row
+	battle_ended.emit(won, row)
+
+
+func _add_talisman(delta: int) -> void:
+	talisman += delta
+	talisman_changed.emit(talisman)
+
+
+func _new_uid() -> int:
+	_next_uid += 1
+	return _next_uid

@@ -1,10 +1,20 @@
 {
   "tick_hz": 30,
-  "grid": { "rows": 5, "cols": 9, "cell_px": 168 },
+  "grid": { "rows": 5, "cols": 9 },
   "economy": {
     "start_talisman": 150,
     "sky_drop_amount": 25,
-    "sky_drop_interval_sec": 8.0
+    "sky_drop_interval_sec": 8.0,
+    "sky_drop_first_sec": 4.0,
+    "drop_fall_sec": 2.5,
+    "drop_lifetime_sec": 10.0
+  },
+  "lane": {
+    "spawn_x_cells": 10.0,
+    "targetable_max_x_cells": 9.5,
+    "projectile_despawn_x_cells": 10.8,
+    "spirit_contact_cells": 0.55,
+    "spirit_radius_cells": 0.3
   },
   "emergency_talisman_per_lane": 1
 }

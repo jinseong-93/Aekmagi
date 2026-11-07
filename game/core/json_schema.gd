@@ -52,10 +52,13 @@ static func validate(value: Variant, schema: Dictionary, path: String = "$") -> 
 			if not value.has(key):
 				errors.append("%s: 필수 항목 '%s' 없음" % [path, key])
 		var props: Dictionary = schema.get("properties", {})
+		var extra: Variant = schema.get("additionalProperties", true)
 		for key in value.keys():
 			if props.has(key):
 				errors.append_array(validate(value[key], props[key], "%s.%s" % [path, key]))
-			elif schema.get("additionalProperties", true) == false:
+			elif extra is Dictionary:
+				errors.append_array(validate(value[key], extra, "%s.%s" % [path, key]))
+			elif extra is bool and extra == false:
 				errors.append("%s: 스키마에 없는 항목 '%s'" % [path, key])
 
 	return errors

@@ -4,9 +4,11 @@
       "id": "talisman_stand",
       "name": "부적 걸개",
       "cost": 50,
+      "cooldown_sec": 7.5,
+      "hp": 300,
       "unlock_stage": 1,
       "abilities": [
-        { "type": "produce", "amount": 25, "interval_sec": 12.0 }
+        { "type": "produce", "amount": 25, "interval_sec": 12.0, "first_delay_sec": 6.0 }
       ]
     },
     {
@@ -14,9 +16,10 @@
       "name": "해태",
       "cost": 100,
       "cooldown_sec": 7.5,
+      "hp": 300,
       "unlock_stage": 1,
       "abilities": [
-        { "type": "shoot", "damage": 20, "interval_sec": 1.5 }
+        { "type": "shoot", "damage": 20, "interval_sec": 1.5, "range_cells": 9.0, "projectile_speed_cells": 6.0 }
       ]
     }
   ]

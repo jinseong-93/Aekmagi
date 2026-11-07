@@ -3,6 +3,7 @@
     {
       "id": "egg_ghost",
       "name": "달걀귀신",
+      "hp": 200,
       "speed_cells_per_sec": 0.2,
       "attack_dps": 10,
       "first_stage": 1

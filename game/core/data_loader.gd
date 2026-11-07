@@ -56,3 +56,37 @@ static func validate_file(data_path: String) -> PackedStringArray:
 	for e in JsonSchema.validate(data, schema):
 		errors.append("%s %s" % [data_path, e])
 	return errors
+
+
+## 게임에 필요한 데이터를 한 번에 읽는다. DataDB(게임)와 테스트·봇이 같은 함수를 쓴다.
+## 반환: { balance, layout, guardians{id→def}, spirits{id→def}, stages{id→def} }
+static func load_all() -> Dictionary:
+	var errors := PackedStringArray()
+	var out := {
+		"balance": _dict_or_empty(load_json(DATA_DIR.path_join("balance.json"), errors)),
+		"layout": _dict_or_empty(load_json(DATA_DIR.path_join("layout.json"), errors)),
+		"guardians": _index_by_id(_dict_or_empty(load_json(DATA_DIR.path_join("guardians.json"), errors)).get("guardians", [])),
+		"spirits": _index_by_id(_dict_or_empty(load_json(DATA_DIR.path_join("spirits.json"), errors)).get("spirits", [])),
+		"stages": {},
+	}
+	var stage_dir := DATA_DIR.path_join("stages")
+	for file in DirAccess.get_files_at(stage_dir):
+		if file.get_extension() == "json":
+			var stage: Dictionary = _dict_or_empty(load_json(stage_dir.path_join(file), errors))
+			if stage.has("id"):
+				out["stages"][stage["id"]] = stage
+	for e in errors:
+		push_error("DataLoader: " + e)
+	return out
+
+
+static func _dict_or_empty(v: Variant) -> Dictionary:
+	return v if v is Dictionary else {}
+
+
+static func _index_by_id(list: Array) -> Dictionary:
+	var out := {}
+	for entry in list:
+		if entry is Dictionary and entry.has("id"):
+			out[entry["id"]] = entry
+	return out
