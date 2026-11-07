@@ -71,23 +71,37 @@ Expression: brave and dependable, determined eyebrows, a small confident smile w
 - 수호물은 오른쪽, 잡귀는 왼쪽을 향한 옆모습(3/4).
 - 받침대·바닥·그림자 없음(칸이 바닥).
 
-## [부적 걸개] `talisman_stand` (`{BG}` = 흰 배경)
+## [부적 걸개] `talisman_stand` — 해태 그림 첨부 (`{BG}` = 흰 배경)
+> 2026-11-07: 해태 기준 그림이 정해져서, 아래 블록은 [기준 그림 문장] + 아래 블록만 쓴다(스타일 문장 포함).
 
 ```
-Character: a small wooden talisman stand. Two short dark-wood posts with a crossbar and a tiny traditional giwa tile roof on top. Three yellow paper talismans hang from the crossbar, each decorated with abstract red brush swirls (not readable letters). A small cute face carved on the crossbar, smiling.
-Pose: standing upright, front-facing turned slightly to the RIGHT.
-Mood: cheerful, it gives the player resources.
+Match the art style of the attached reference image exactly: the same ink line weight and brush variation, the same warm saturated palette, the same single-step shading, the same chunky cute proportions and the same amount of detail. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no cast shadow, no scenery.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime, not Japanese style. Original design, not resembling Plants vs. Zombies.
+
+Character: a small, cute wooden talisman stand that makes talismans for the player. Two short dark-red wooden posts with a crossbar and a tiny dark-gray giwa tile roof on top. Three big yellow paper talismans hang from the crossbar, each with one bold abstract red brush swirl (not readable letters). A small friendly face carved on the crossbar, smiling. Warm colors only: dark red wood, yellow paper, gold accents.
+Pose: standing upright, turned slightly to the RIGHT.
 ```
 
-## [달걀귀신] `egg_ghost` (`{BG}` = 초록 배경)
+## [달걀귀신] `egg_ghost` — 해태 그림 첨부 (`{BG}` = 초록 배경)
 
 ```
-Character: a cute, slightly spooky Korean egg ghost (dalgyal gwisin). A smooth egg-shaped white head with no face at all, long straight black hair falling behind, a flowing white robe like a simple hanbok. The whites are cool and slightly bluish-gray, desaturated, a little translucent-looking, with a soft cold rim light.
-Pose: floating just above the ground and drifting forward, facing LEFT, sleeves hanging down.
+Match the line style of the attached reference image exactly: the same ink line weight and brush variation, the same single-step shading, the same chunky cute proportions and the same amount of detail. Use cold colors instead of the reference's warm colors. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure chroma-key green (#00FF00) background. No floor, no cast shadow, no scenery.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime, not Japanese yurei style. Original design.
+
+Character: a cute, slightly spooky Korean egg ghost (dalgyal gwisin), an enemy. A big smooth egg-shaped head with no face at all, long straight black hair falling behind, a simple flowing white hanbok-like robe. Cold desaturated colors only: bluish-gray whites, ink-black hair, faint purple shadows, a soft cold rim light. It must look clearly colder and paler than the warm golden haetae.
+Pose: floating just above the ground and drifting forward, body and head facing LEFT.
 Mood: eerie but cute, not horror, no blood.
 ```
 
-## [배경] `yard` — 마당 한 장 (스타일 블록 대신 아래 블록만 사용)
+## [배경] `yard` — 마당 한 장 (해태 그림 첨부, 맨 앞에 `Match the art style of the attached reference image (line weight, colors, shading), but draw a background scene with no characters.`)
 
 ```
 A wide 21:9 side-view background for a 2D mobile lane-defense game, cartoon illustration with Korean folk painting (minhwa) flavor, bold soft ink lines, flat colors with one step of shading.
