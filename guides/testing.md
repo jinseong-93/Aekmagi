@@ -16,6 +16,7 @@ Godot: **4.7.2-stable**. 아래 `GODOT`는 실행 파일 전체 경로로 바꾼
   — 봇 로직은 `tests/bots/stage_bot.gd`(place·collect_drop만 사용), 결과는 `tests/bots/results.csv`에 누적.
 - 화면 확인(스크린샷): `xvfb-run -a GODOT --path game --resolution 1920x1080 -s res://tests/screens/capture_battle.gd -- <저장폴더>`
   — 봇이 1스테이지를 플레이하며 정해진 게임 시각과 결과 화면을 PNG로 저장. 끝에 `lose`를 붙이면 아무것도 안 해서 패배 화면을 찍는다.
+- 그림 가져오기 도구(파이썬): `python3 -m unittest discover -s tools/tests -v` — tools/ 가 바뀌면 실행.
 - 첫 화면만: `xvfb-run -a GODOT --path game --write-movie <폴더>/menu.png --fixed-fps 30 --quit-after 20`
 
 주의(headless 입력 테스트): headless는 창 크기가 0이라 화면 늘이기 변환이 1이 아니다. 입력 이벤트를 넣을 때는

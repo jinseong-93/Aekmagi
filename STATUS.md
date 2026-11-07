@@ -4,12 +4,7 @@
 M0 뼈대 세팅 (완료 조건: 빈 화면이 아이폰에서 켜지고, P0 테스트 1개가 headless로 돈다)
 
 ## 현재 작업
-INBOX 2026-11-07 "tools/import_art.py" (사용자: "일단 개발 더 진행해줘 디자인뽑아야할 시기되면 말해주고")
-1. 크기 기준을 game/data/art.json으로 (도구·게임 테스트가 같이 읽음) ← 지금 여기
-2. import_art.py: 단색 배경 제거(테두리에서 채우기, 먹선에서 멈춤) → 여백 자르기 → 발끝 기준 → 높이 맞춤 → game/assets
-3. 확인용 시트 tools/out/contact_sheet.png (기준 그림과 나란히, 게임 크기 미리보기)
-4. 테스트: 파이썬 단위 테스트(가짜 그림) + GUT art_size_valid
-5. 배경 그림(assets/bg/yard.png)이 있으면 게임이 그걸 쓰게
+(없음 — 지금은 사람 차례: 해태 기준 그림 뽑기. 방법은 mockups/gemini_prompts_2.md "순서")
 
 ## 대기열
 - [완료 2026-11-07] M0: Godot 프로젝트 + 폴더 구조 + autoload — game/project.godot, autoload 4개, 첫 화면 scenes/main_menu.tscn
@@ -20,8 +15,10 @@ INBOX 2026-11-07 "tools/import_art.py" (사용자: "일단 개발 더 진행해�
 - 사람: 임시 수치 확인(아래 "M1 작업 메모"의 임시값 목록). 바꾸려면 game/data/*.json만 고치면 됨
 - M0: iOS 내보내기 설정 확인 (사람이 Xcode에서 설치). 주의: export_presets에 비리소스 파일 포함 필터 `*.json` 을 꼭 넣을 것 — 안 넣으면 기기에서 data/*.json이 빠져 DataDB가 비어 버린다.
 - M1 남은 것: 거두기(제거) 버튼 — DESIGN에 있으나 INBOX M1 목록에 없어 이번엔 안 함
-- 사람: Gemini로 해태 기준 그림 1장 확정 → art_raw/_anchor/haetae.png
-- 다음 INBOX: tools/import_art.py
+- [완료 2026-11-07] tools/import_art.py — 단색 배경 제거·자르기·발끝 기준·높이 맞춤 + 확인용 시트. 파이썬 테스트 10개 + GUT art_size_valid. 가짜 도형 그림으로 끝까지(가져오기 → Godot → 전투 화면) 확인 후 가짜 파일 삭제
+- [완료 2026-11-07] mockups/gemini_prompts_2.md — art.md가 가리키던 "2차 블록"이 gemini_prompts.md에 없어서 새 파일로 작성(사용자 파일은 건드리지 않음). 스타일 블록·기준 그림 문장·해태·부적 걸개·달걀귀신·배경
+- **사람(지금): 해태 기준 그림 1장 → art_raw/_anchor/haetae.png + art_raw/chars/haetae.png** — M1 넘어가는 조건
+- 제안: guides/art.md의 "mockups/gemini_prompts.md(2차 블록)" 경로를 gemini_prompts_2.md로 바꿀지 (사람 파일이라 AI가 안 고침)
 
 ## M1 작업 메모 (2026-11-07)
 - **임시값(DESIGN에 없어 AI가 정함, 플레이로 조정 필요)**: 해태·부적 걸개 체력 300, 달걀귀신 체력 200, 부적 걸개 재사용 대기 7.5초, 걸개 첫 생산 6초 뒤, 하늘 부적 첫 낙하 4초, 낙하 2.5초, 땅에 남는 시간 10초, 불꽃 속도 6칸/초, 해태 사거리 9칸, 잡귀 등장 x=10칸, stage_01 웨이브(25초 첫 등장 → 웨이브 3번 → 190초 백귀야행 10마리, 총 24마리, 약 3분 40초).
@@ -30,6 +27,11 @@ INBOX 2026-11-07 "tools/import_art.py" (사용자: "일단 개발 더 진행해�
 - view는 시그널로 노드를 만들고/지우며, 위치는 sim 값을 읽기만 함(틱 사이 보간). 판정 로직 없음.
 - 그림 교체: game/assets/chars/<id>.png를 넣으면 색 네모 대신 그 그림이 칸 높이 140px에 맞춰 나옴(발끝 기준). 코드 수정 불필요.
 - 글꼴: Noto Sans KR 가변 글꼴 → 굵기를 FontVariation으로 지정(view/ui_style.gd). 그냥 쓰면 가늘게 나옴.
+
+## 그림 가져오기 메모 (2026-11-07)
+- 배경 제거 기본값은 rembg가 아니라 "단색 배경 + 테두리에서 채우기" — 설치 없이 돌고, 굵은 먹선에서 멈춰 흰 달걀귀신 몸통이 지워지지 않음. 먹선이 끊긴 그림은 실패하므로 프롬프트에 "닫힌 외곽선"을 넣음. rembg는 --rembg 선택(쓰면 CREDITS에 기록).
+- 출력 높이 280px(게임 표시 140px의 2배, 레티나용). 기준은 game/data/art.json.
+- Godot에서 res:// PNG를 Image.load_from_file로 읽으면 엔진 경고 → 테스트는 globalize_path로 실제 파일을 읽음.
 
 ## M0 작업 메모 (2026-11-07)
 - Godot 4.7.2-stable. 클라우드 세션 컨테이너에는 Godot이 없어 매 세션 `/opt/godot`에 새로 받아야 한다(공식 GitHub 릴리스 zip). 사람 PC에는 설치하지 않았음.
