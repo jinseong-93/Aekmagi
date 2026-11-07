@@ -114,26 +114,27 @@ Mood: eerie but cute, a little sad and lonely, not horror, no blood.
 ```
 
 ## [배경] `yard` → `art_raw/bg/yard.png`
-> 게임 화면 배치(1920×1080 기준): 왼쪽 담장 144px(7%), 위 카드바 176px(16%), 마당 9칸, 적 등장 구역 264px. 게임은 배경을 높이에 맞추고 왼쪽 기준으로 그려서 16:9 폰은 오른쪽이 잘림 → 대문은 오른쪽 끝이 아니라 2/3 지점(약 66~72%).
+> 게임 화면 배치(1920×1080 기준, 긴 폰은 오른쪽으로 늘어남): 담장 144 · 마당 1512(9칸) · 대문 구역 264 · (긴 폰만) 안개. 게임은 배경을 높이에 맞추고 왼쪽 기준으로 그린다.
+> 그래서 20:9 그림 기준 가로 위치: 담장 0~6% / 마당 6~69% / 대문 69~80%(보통 폰에선 화면 오른쪽 끝) / 안개 80~100%(보통 폰에선 잘림). 위 15%만 뒷담·하늘.
+> 시도 기록: ① 위에서 내려다본 입체 마당 — 분위기 좋음. 그러나 원근이 강해 뒷담이 위 30%를 차지(맨 윗줄 해태가 담 위에 섬), 비스듬한 담장이 칸과 어긋남, 대문이 마지막 칸을 덮음, 1024×434 저해상도, 워터마크 → 정면·평평한 무대 구도로 변경.
 
 해태 그림을 첨부해서 아래 블록만 쓴다(스타일 문장 포함).
 
 ```
 Match the art style of the attached reference image (ink line weight, brush variation, warm saturated colors, one step of shading), but draw a background scene with no characters at all.
 
-A very wide 21:9 background for a 2D mobile lane-defense game, cartoon illustration with Korean folk painting (minhwa) flavor, bold soft ink lines, flat colors with one step of shading.
-Scene: the packed-earth front yard of a traditional Korean house (hanok) at dusk, seen from the side and slightly above (about 20 degrees).
+A very wide 20:9 background for a 2D side-view lane-defense game, cartoon illustration with Korean folk painting (minhwa) flavor, high resolution.
+IMPORTANT camera: a flat, straight-on front view like a theater stage, with almost no perspective. All horizontal lines are perfectly horizontal; nothing converges or tilts. No side walls going into the distance, no corner of the yard visible.
 
-Layout (keep exactly, from left to right):
-- Far left edge (the first 7% of the width): a low traditional Korean stone-and-clay wall with a dark gray giwa tile roof, running from the top to the bottom of the image, lit by warm sunset light.
-- From about 7% to about 66% of the width: the open yard. A wide, flat, empty area of smooth packed earth in warm sandy beige, very plain and low in contrast, with only a few tiny pebbles. Nothing stands in this area: no trees, no rocks, no props, no paths, no grid, no tiles, no lines.
-- At about 66% to 72% of the width: a large traditional Korean wooden main gate (daemun) with a small giwa roof, standing open, with purple evening mist spilling through it into the yard.
-- From about 72% to the right edge: outside the gate, a dark purple misty night path fading into fog.
+Layout, from left to right (keep these proportions exactly):
+- 0% to 6% of the width: a low traditional Korean stone wall with a giwa tile roof, drawn as a straight vertical band from top to bottom.
+- 6% to 69% of the width: the open yard. One wide, flat, completely empty area of smooth packed earth in calm sandy beige, very low contrast, only a few tiny pebbles. Nothing stands here: no walls, no trees, no rocks, no props, no paths, no shadows of buildings, no grid.
+- 69% to 80% of the width: a traditional Korean wooden main gate (daemun) seen straight from the front, doors wide open, purple evening mist flowing out of it toward the left.
+- 80% to 100% of the width: dark purple misty night outside the gate, fading into fog.
 
-Vertical layout: the top 16% of the image is the hanok roof eaves and sunset sky (orange on the left, purple on the right); the flat yard ground fills the rest of the height down to the bottom edge.
-Lighting: warm orange sunset light on the left side of the yard, gradually turning cool purple toward the gate on the right.
-The yard ground must be calm and low contrast so that small characters placed on it stand out clearly.
-No characters, no people, no animals, no text, no letters, no watermark. Not a green grass lawn. Not Japanese style. Original design, not resembling Plants vs. Zombies.
+Vertical layout: only the top 15% of the image is a thin straight band of the back wall's giwa roof line and sunset sky (orange on the left, purple on the right). From 15% down to the very bottom, the flat yard ground fills everything.
+Lighting: warm orange sunset light on the left of the yard, slowly turning cool purple near the gate on the right.
+No characters, no people, no animals, no text, no letters, no watermark. Not a grass lawn. Not Japanese style. Not resembling Plants vs. Zombies.
 ```
 
 ---
