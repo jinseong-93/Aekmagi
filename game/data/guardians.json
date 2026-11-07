@@ -36,7 +36,7 @@
     {
       "id": "jangseung",
       "name": "장승",
-      "cost": 50,
+      "cost": 25,
       "cooldown_sec": 20.0,
       "hp": 1000,
       "unlock_stage": 2,
@@ -45,7 +45,7 @@
     {
       "id": "cheongsachorong",
       "name": "청사초롱",
-      "cost": 175,
+      "cost": 125,
       "cooldown_sec": 7.5,
       "hp": 300,
       "unlock_stage": 4,
@@ -79,7 +79,8 @@
           "windup_sec": 1.0,
           "repeat_sec": 0.0
         }
-      ]
+      ],
+      "can_place_on_spirit": true
     }
   ]
 }

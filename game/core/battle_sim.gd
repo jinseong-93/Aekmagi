@@ -31,7 +31,7 @@ signal battle_ended(won: bool, breached_row: int)
 
 enum Result { PLAYING, WON, LOST }
 enum DropKind { SKY, PRODUCED }
-enum PlaceError { OK, UNKNOWN_CARD, OUT_OF_GRID, OCCUPIED, NOT_ENOUGH_TALISMAN, COOLDOWN, BATTLE_OVER }
+enum PlaceError { OK, UNKNOWN_CARD, OUT_OF_GRID, OCCUPIED, SPIRIT_IN_CELL, NOT_ENOUGH_TALISMAN, COOLDOWN, BATTLE_OVER }
 
 
 class Guardian:
@@ -166,11 +166,23 @@ func can_place(card_id: String, row: int, col: int) -> PlaceError:
 		return PlaceError.OUT_OF_GRID
 	if grid[row][col] != null:
 		return PlaceError.OCCUPIED
+	# 잡귀 몸이 들어와 있는 칸엔 못 놓는다. 놓으면 공격수는 자기 칸 안쪽 잡귀를 못 맞히고
+	# 잡귀는 그걸 먹기만 해서, 다시 놓기를 반복하면 판이 끝나지 않는다(2026-11-07 9스테이지에서 발견).
+	# 예외: 데이터에 can_place_on_spirit인 수호물(한 번 치고 떠나는 도깨비 — 무더기 위에 떨어뜨리는 게 핵심)
+	if _spirit_in_cell(row, col) and not guardian_defs[card_id].get("can_place_on_spirit", false):
+		return PlaceError.SPIRIT_IN_CELL
 	if card_cooldowns[card_id] > 0.0:
 		return PlaceError.COOLDOWN
 	if talisman < int(guardian_defs[card_id]["cost"]):
 		return PlaceError.NOT_ENOUGH_TALISMAN
 	return PlaceError.OK
+
+
+func _spirit_in_cell(row: int, col: int) -> bool:
+	for s in spirits:
+		if s.alive and s.row == row and s.x >= col and s.x < col + 1:
+			return true
+	return false
 
 
 func place(card_id: String, row: int, col: int) -> bool:

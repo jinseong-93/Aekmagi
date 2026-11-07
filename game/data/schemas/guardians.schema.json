@@ -65,6 +65,9 @@
                 }
               }
             }
+          },
+          "can_place_on_spirit": {
+            "type": "boolean"
           }
         }
       }
