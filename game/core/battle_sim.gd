@@ -20,6 +20,7 @@ signal spirit_spawned(s: Spirit)
 signal spirit_hit(s: Spirit)
 signal spirit_died(s: Spirit)
 signal puddle_changed(row: int, col: int, active: bool)
+signal spirit_split(s: Spirit)   # 분열하며 사라짐(퇴치 아님)
 signal projectile_fired(p: Projectile)
 signal projectile_removed(p: Projectile)
 signal drop_spawned(d: Drop)
@@ -59,6 +60,9 @@ class Spirit:
 	var dps: float
 	var attacking := false
 	var alive := true
+	var base_max_hp := 0.0   # 커지기(grow) 전 값
+	var base_dps := 0.0
+	var size_factor := 1.0   # 커진 비율(화면 크기에도 씀)
 	var slow_factor := 1.0   # 1 = 정상, 0.5 = 절반 속도
 	var slow_left := 0.0     # 감속 남은 초
 	var abilities: Array[Ability] = []
@@ -110,6 +114,8 @@ var drops: Array[Drop] = []
 var card_cooldowns: Dictionary = {}   # card_id → 남은 초
 var emergency_left: Array[int] = []   # 줄별 남은 비상 부적
 var puddles: Dictionary = {}          # Vector2i(row, col) → {expire, factor}
+var spirits_defeated := 0             # 퇴치한 잡귀 수(분열은 퇴치 아님)
+var extra_spawned := 0                # 웨이브 밖에서 생긴 잡귀(분열 등)
 
 var _rng := RandomNumberGenerator.new()
 var _next_uid := 1
@@ -245,6 +251,11 @@ func spawns_total() -> int:
 	return _spawns.size()
 
 
+## 지금까지 알려진 전체 잡귀 수(웨이브 + 분열로 생긴 것).
+func spirits_total_known() -> int:
+	return _spawns.size() + extra_spawned
+
+
 func spawns_done() -> int:
 	return _spawn_index
 
@@ -370,24 +381,50 @@ func _tick_waves() -> void:
 		_spawn_spirit(ev["spirit"], clampi(lane, 0, rows - 1))
 
 
-func _spawn_spirit(spirit_id: String, row: int) -> void:
+func _spawn_spirit(spirit_id: String, row: int, x: float = NAN) -> Spirit:
 	var def: Dictionary = spirit_defs[spirit_id]
 	var s := Spirit.new()
 	s.uid = _new_uid()
 	s.def_id = spirit_id
 	s.row = row
-	s.x = balance["lane"]["spawn_x_cells"]
+	s.x = balance["lane"]["spawn_x_cells"] if is_nan(x) else x
 	s.prev_x = s.x
 	s.max_hp = float(def["hp"])
+	s.base_max_hp = s.max_hp
 	s.hp = s.max_hp
 	s.speed = def["speed_cells_per_sec"]
 	s.dps = def["attack_dps"]
+	s.base_dps = s.dps
 	for ability_def in def.get("abilities", []):
 		var ability := AbilityFactory.create(ability_def)
 		if ability != null:
 			s.abilities.append(ability)
 	spirits.append(s)
 	spirit_spawned.emit(s)
+	return s
+
+
+## 커지기(그슨대): 크기 배수를 바꾸고, 최대 체력·공격력을 같은 배수로. 늘어난 최대 체력만큼 지금 체력도 늘어난다.
+func grow_spirit(s: Spirit, factor: float) -> void:
+	var new_max := s.base_max_hp * factor
+	s.hp += new_max - s.max_hp
+	s.max_hp = new_max
+	s.dps = s.base_dps * factor
+	s.size_factor = factor
+
+
+## 분열: 잡귀를 없애고 그 자리에 다른 잡귀 여럿을 낳는다. row_offsets 순서대로 줄을 정함(줄 밖이면 가장자리로).
+func split_spirit(s: Spirit, into_id: String, row_offsets: Array) -> void:
+	if not s.alive:
+		return
+	s.alive = false
+	spirits.erase(s)
+	spirit_split.emit(s)
+	for i in row_offsets.size():
+		var row := clampi(s.row + int(row_offsets[i]), 0, rows - 1)
+		# 같은 줄에 둘 이상이면 살짝 뒤로 벌려 겹치지 않게
+		_spawn_spirit(into_id, row, s.x + 0.35 * i)
+		extra_spawned += 1
 
 
 func _tick_economy() -> void:
@@ -460,6 +497,10 @@ func _remove_projectile(p: Projectile) -> void:
 func _damage_spirit(s: Spirit, amount: float) -> void:
 	s.hp -= amount
 	spirit_hit.emit(s)
+	for ability in s.abilities:
+		ability.on_damaged(self, s)
+		if not s.alive:
+			return  # 분열 등으로 이미 사라짐
 	if s.hp <= 0.0:
 		_kill_spirit(s)
 
@@ -469,6 +510,7 @@ func _kill_spirit(s: Spirit) -> void:
 		return
 	s.alive = false
 	spirits.erase(s)
+	spirits_defeated += 1
 	spirit_died.emit(s)
 
 
@@ -490,11 +532,12 @@ func _tick_spirits() -> void:
 			guardian_hit.emit(blocker)
 			if blocker.hp <= 0.0:
 				_kill_guardian(blocker)
-			continue
-		s.x -= s.speed * s.slow_factor * dt
+		else:
+			s.x -= s.speed * s.slow_factor * dt
+		# 능력은 걷든 먹든 매 틱(커지기 등). 웅덩이는 칸이 바뀔 때만 남으므로 먹는 중엔 아무 일 없음.
 		for ability in s.abilities:
 			ability.tick(self, s, dt)
-		if s.x <= 0.0:
+		if blocker == null and s.x <= 0.0:
 			_breach(s.row)
 			if result != Result.PLAYING:
 				return

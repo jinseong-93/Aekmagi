@@ -48,6 +48,9 @@ func test_every_ability_in_data_is_implemented() -> void:
 			assert_eq(AbilityFactory.missing_params(ability).size(), 0, "%s: 빠진 값 %s" % [id, AbilityFactory.missing_params(ability)])
 	for id in defs["spirits"]:
 		for ability in defs["spirits"][id].get("abilities", []):
+			if ability["type"] == "split":
+				assert_true(defs["spirits"].has(ability["into"]), "%s: 분열해 나올 잡귀 '%s' 없음" % [id, ability["into"]])
+				assert_true(defs["layout"]["placeholder_colors"].has(ability["into"]), "%s: 대체 색 없음" % ability["into"])
 			assert_true(AbilityFactory.is_implemented(ability["type"]), "%s: 능력 '%s' 구현 없음" % [id, ability["type"]])
 			assert_eq(AbilityFactory.missing_params(ability).size(), 0, "%s: 빠진 값 %s" % [id, AbilityFactory.missing_params(ability)])
 

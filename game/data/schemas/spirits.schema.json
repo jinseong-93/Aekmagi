@@ -55,7 +55,9 @@
                 "type": {
                   "type": "string",
                   "enum": [
-                    "puddle"
+                    "puddle",
+                    "grow",
+                    "split"
                   ]
                 }
               }

@@ -50,6 +50,7 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.drop_removed.connect(_on_drop_removed)
 	sim.emergency_fired.connect(_on_emergency_fired)
 	sim.puddle_changed.connect(func(_r, _c, _on): queue_redraw())
+	sim.spirit_split.connect(_on_spirit_died)   # 분열해 사라질 때도 흩어지는 연출
 	sim.battle_ended.connect(_on_battle_ended)
 	queue_redraw()
 
@@ -139,11 +140,13 @@ func _build_emergency_marks() -> void:
 
 func _process(_delta: float) -> void:
 	var slow_tint := Color.html(lay.L["slow_tint"])
+	var display_scale: Dictionary = lay.L["spirit_display_scale"]
 	for s in sim.spirits:
 		var v: Node2D = _views.get(s.uid)
 		if v:
 			v.position = Vector2(lay.x_to_px(lerpf(s.prev_x, s.x, alpha)), lay.row_feet_y(s.row))
 			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
+			v.scale = Vector2.ONE * float(display_scale.get(s.def_id, 1.0)) * s.size_factor
 	for p in sim.projectiles:
 		var v: Node2D = _views.get(p.uid)
 		if v:

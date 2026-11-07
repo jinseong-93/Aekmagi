@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""스테이지 웨이브 생성기: 스테이지마다 "구성"(어떤 잡귀가 어떤 패턴으로 오는지)을 정해 두고,
+강도 k 하나로 마릿수·간격을 조절해 game/data/stages/stage_XX.json을 만든다.
+
+  python3 tools/stage_gen.py stage_04 --k 1.3     # 한 스테이지
+  python3 tools/stage_gen.py --all                  # STAGE_K에 적힌 강도로 전부 다시 만들기
+
+강도 k: 1.0이 기준. 웨이브 마릿수 × k, 마리 사이 간격 ÷ k.
+자동 조정은 tools/tune_stages.py가 k를 바꿔 가며 봇으로 찾는다.
+같은 입력이면 항상 같은 결과(난수 시드 고정)라 diff로 추적된다.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STAGE_DIR = ROOT / "game/data/stages"
+LANES = 5
+
+E, H, W = "egg_ghost", "honbul", "water_ghost"
+
+# 스테이지마다 확정된 강도(tune_stages.py가 찾은 값). --all이 이 값으로 만든다.
+STAGE_K: dict[str, float] = {
+    "stage_01": 1.0, "stage_02": 1.0, "stage_03": 1.0,
+    "stage_04": 1.0, "stage_05": 1.0, "stage_06": 1.0,
+}
+
+# 구성: 단계(phase) 목록. 각 단계는
+#   start: 시작 초, n: 기준 마릿수, gap: 기준 간격(초), mix: 잡귀 순환 목록,
+#   lanes: "random" | [줄 번호 순환] , group: 한 번에 같은 줄로 몰려오는 마릿수(무더기)
+# intro: 강도와 무관하게 고정인 첫 등장(새 잡귀 소개용) [(초, 잡귀, 줄)]
+PLANS: dict[str, dict] = {
+    "stage_01": {
+        "name": "1. 해질녘 마당", "seed": 1001,
+        "intro": [(25, E, 2), (45, E, 2)],
+        "phases": [
+            {"start": 62, "n": 4, "gap": 10, "mix": [E], "lanes": "random"},
+            {"start": 110, "n": 7, "gap": 7, "mix": [E], "lanes": "random"},
+            {"start": 196, "n": 10, "gap": 0.8, "mix": [E], "lanes": [0, 1, 2, 3, 4]},
+        ],
+        "big": [(190, "백귀야행이 몰려온다!")],
+    },
+    "stage_02": {  # 장승 배우기: 한 줄로 몰려오는 무리 → 벽으로 시간 벌기
+        "name": "2. 장승 세우기", "seed": 2002,
+        "intro": [(22, E, 2), (38, E, 1)],
+        "phases": [
+            {"start": 55, "n": 6, "gap": 6, "mix": [E], "lanes": "random"},
+            {"start": 105, "n": 9, "gap": 6.0, "mix": [E], "lanes": [1, 3, 0], "group": 3},
+            {"start": 186, "n": 16, "gap": 1.5, "mix": [E], "lanes": [2, 0, 4, 1], "group": 4},
+        ],
+        "big": [(180, "백귀야행이 몰려온다!")],
+    },
+    "stage_03": {  # 혼불: 빠른 무리가 한 줄로 파고듦 → 벽이 막아 줌
+        "name": "3. 혼불 나는 밤", "seed": 3003,
+        "intro": [(22, E, 2), (40, H, 2)],
+        "phases": [
+            {"start": 55, "n": 8, "gap": 6, "mix": [E, H], "lanes": "random"},
+            {"start": 120, "n": 15, "gap": 2.0, "mix": [H], "lanes": [1, 3, 0], "group": 5},
+            {"start": 192, "n": 25, "gap": 1.0, "mix": [H, H, E, H, H], "lanes": [0, 2, 4, 1, 3], "group": 5},
+        ],
+        "big": [(186, "혼불 떼가 몰려온다!")],
+    },
+    "stage_04": {  # 청사초롱 배우기: 혼불 줄몰이 → 감속으로 붙잡기
+        "name": "4. 청사초롱 밝히기", "seed": 4004,
+        "intro": [(22, E, 2), (36, H, 2)],
+        "phases": [
+            {"start": 50, "n": 10, "gap": 4, "mix": [H, E, H], "lanes": "random"},
+            {"start": 120, "n": 18, "gap": 1.0, "mix": [H], "lanes": [0, 2, 4, 1, 3], "group": 3},
+            {"start": 190, "n": 30, "gap": 0.35, "mix": [H, H, E], "lanes": [0, 3, 1, 4, 2]},
+        ],
+        "big": [(184, "혼불 떼가 몰려온다!")],
+    },
+    "stage_05": {  # 물귀신: 체력 높은 녀석 + 웅덩이 → 감속으로 오래 붙잡아 녹이기
+        "name": "5. 물귀신 오는 밤", "seed": 5005,
+        "intro": [(22, E, 2), (40, W, 2)],
+        "phases": [
+            {"start": 60, "n": 9, "gap": 7, "mix": [H, E, W], "lanes": "random"},
+            {"start": 135, "n": 12, "gap": 2.0, "mix": [W, H], "lanes": [1, 3, 0, 4, 2], "group": 2},
+            {"start": 196, "n": 24, "gap": 0.5, "mix": [W, H, E, H], "lanes": [0, 2, 4, 1, 3]},
+        ],
+        "big": [(190, "물귀신이 몰려온다!")],
+    },
+    "stage_06": {  # 무더기: 한 칸에 겹쳐 오는 잡귀 → 도깨비 한 방
+        "name": "6. 도깨비 방망이", "seed": 6006,
+        "intro": [(22, E, 2), (38, H, 1)],
+        "phases": [
+            {"start": 60, "n": 5, "gap": 0.4, "mix": [E, H], "lanes": [2], "group": 5},
+            {"start": 90, "n": 6, "gap": 6, "mix": [W, H, E], "lanes": "random"},
+            {"start": 125, "n": 12, "gap": 0.5, "mix": [E, H, W], "lanes": [1, 2, 3, 4], "group": 6},
+            {"start": 196, "n": 21, "gap": 0.35, "mix": [E, H, W, H], "lanes": [0, 1, 2, 3, 3, 4], "group": 7},
+        ],
+        "big": [(190, "잡귀 무더기가 몰려온다!")],
+    },
+}
+
+
+def build(stage_id: str, k: float) -> dict:
+    plan = PLANS[stage_id]
+    rng = random.Random(plan["seed"])
+    events: list[tuple[float, str, int | None]] = [(t, s, l) for t, s, l in plan["intro"]]
+    for ph in plan["phases"]:
+        n = max(1, round(ph["n"] * k))
+        gap = ph["gap"] / k
+        group = ph.get("group", 1)
+        lanes = ph["lanes"]
+        t = float(ph["start"])
+        for i in range(n):
+            spirit = ph["mix"][i % len(ph["mix"])]
+            if lanes == "random":
+                lane = None  # 게임이 시드 고정 RNG로 정함
+            else:
+                lane = lanes[(i // group) % len(lanes)]
+            # 무더기는 같은 줄에 거의 동시에(0.3초 안), 무더기 사이는 gap × group
+            jitter = rng.uniform(0.0, 0.3) if group > 1 else 0.0
+            events.append((round(t + jitter, 1), spirit, lane))
+            if group > 1 and (i + 1) % group != 0:
+                continue
+            t += gap * group if group > 1 else gap
+    events.sort(key=lambda e: e[0])
+    spawns = []
+    for t, s, l in events:
+        e = {"time": t, "spirit": s}
+        if l is not None:
+            e["lane"] = l
+        spawns.append(e)
+    return {
+        "id": stage_id,
+        "name": plan["name"],
+        "seed": plan["seed"],
+        "big_waves": [{"time": t, "label": label} for t, label in plan["big"]],
+        "spawns": spawns,
+    }
+
+
+def write(stage_id: str, k: float) -> Path:
+    data = build(stage_id, k)
+    path = STAGE_DIR / f"{stage_id}.json"
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("stage", nargs="?")
+    p.add_argument("--k", type=float, default=None)
+    p.add_argument("--all", action="store_true")
+    a = p.parse_args()
+    if a.all:
+        for sid, k in STAGE_K.items():
+            print(write(sid, k))
+    else:
+        print(write(a.stage, a.k if a.k is not None else STAGE_K.get(a.stage, 1.0)))
+
+
+if __name__ == "__main__":
+    main()

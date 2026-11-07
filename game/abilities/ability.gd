@@ -20,6 +20,11 @@ func tick(_sim: BattleSim, _unit, _dt: float) -> void:
 	pass
 
 
+## (잡귀) 피해를 입은 직후. 죽음 판정보다 먼저 불린다(예: 분열은 한 방에 죽을 피해여도 먼저 갈라짐).
+func on_damaged(_sim: BattleSim, _unit) -> void:
+	pass
+
+
 ## 이 유닛이 쏘는 투사체에 실을 효과(예: 감속). 없으면 빈 Dictionary.
 func projectile_effect() -> Dictionary:
 	return {}

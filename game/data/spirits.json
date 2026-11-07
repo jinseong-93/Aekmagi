@@ -30,6 +30,40 @@
           "attack_speed_factor": 0.5
         }
       ]
+    },
+    {
+      "id": "geuseundae",
+      "name": "그슨대",
+      "hp": 3000,
+      "speed_cells_per_sec": 0.1,
+      "attack_dps": 20,
+      "first_stage": 10,
+      "abilities": [
+        {
+          "type": "grow",
+          "rate_per_sec": 0.01,
+          "max_factor": 2.0
+        },
+        {
+          "type": "split",
+          "at_hp_ratio": 0.5,
+          "into": "shadow_small",
+          "row_offsets": [
+            0,
+            0,
+            -1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shadow_small",
+      "name": "작은 그림자",
+      "hp": 250,
+      "speed_cells_per_sec": 0.3,
+      "attack_dps": 15,
+      "first_stage": 10
     }
   ]
 }

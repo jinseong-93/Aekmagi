@@ -127,8 +127,8 @@ func _process(_delta: float) -> void:
 		var ratio := cd / float(def["cooldown_sec"]) if float(def["cooldown_sec"]) > 0.0 else 0.0
 		c.refresh(ratio, sim.talisman >= int(def["cost"]), c.card_id == _selected)
 	_remove_button.refresh(0.0, true, _selected == UiStyle.REMOVE_TOOL)
-	var total := sim.spawns_total()
-	var gone := sim.spawns_done() - sim.spirits.size()
+	var total := sim.spirits_total_known()
+	var gone := sim.spirits_defeated
 	_progress_label.text = "물리친 잡귀 %d / %d" % [gone, total]
 	_progress_fill.size.x = _progress_w * float(gone) / maxf(total, 1)
 

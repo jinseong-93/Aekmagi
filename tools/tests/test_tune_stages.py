@@ -1,0 +1,29 @@
+"""tools/tune_stages.py 결과 읽기 테스트. 실행: python3 -m unittest discover -s tools/tests"""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import tune_stages  # noqa: E402
+
+
+class ParseTest(unittest.TestCase):
+    def test_lost_runs_with_negative_zero_are_kept(self):
+        """담장을 넘은 판은 거리가 -0.0으로 찍힌다. 이걸 빠뜨리면 진 판이 사라져 판정이 틀린다(2026-11-07 실제 버그)."""
+        out = ("stage_05 청사초롱O:  [패 비상3 최근접-0.0 부적0]  [승 비상0 최근접2.0 부적75]  [패 비상5 최근접-0.0 부적0]\n"
+               "stage_05 청사초롱X:  [패 비상5 최근접-0.0 부적75]  [패 비상5 최근접-0.0 부적25]  [승 비상1 최근접0.0 부적0]\n")
+        res = tune_stages.parse("stage_05", out)
+        self.assertEqual(len(res["O"]), 3)
+        self.assertEqual(len(res["X"]), 3)
+        self.assertFalse(res["O"][0][0], "첫 판은 패배")
+        ok, _ = tune_stages.judge("stage_05", res)
+        self.assertFalse(ok, "O에서 진 판이 있으면 목표 실패")
+
+    def test_judge_passes_when_new_guardian_matters(self):
+        res = {"O": [(True, 0, 3.0, 100)] * 3, "X": [(True, 1, 0.0, 50), (False, 2, -0.0, 0), (True, 0, 3.0, 10)]}
+        ok, _ = tune_stages.judge("stage_04", res)
+        self.assertTrue(ok)
+
+
+if __name__ == "__main__":
+    unittest.main()

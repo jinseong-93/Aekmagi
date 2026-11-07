@@ -15,7 +15,8 @@
     "projectile_colors",
     "slow_tint",
     "puddle_color",
-    "anim"
+    "anim",
+    "spirit_display_scale"
   ],
   "additionalProperties": false,
   "properties": {
@@ -174,6 +175,13 @@
           "type": "number",
           "minimum": 0
         }
+      }
+    },
+    "spirit_display_scale": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
       }
     }
   }
