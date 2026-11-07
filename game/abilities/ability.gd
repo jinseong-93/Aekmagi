@@ -25,6 +25,11 @@ func on_damaged(_sim: BattleSim, _unit) -> void:
 	pass
 
 
+## (잡귀) 이 수호물을 막히지 않고 지나갈 수 있나(뛰어넘기 등). 기본은 못 지나감.
+func can_pass(_guardian_def: Dictionary) -> bool:
+	return false
+
+
 ## 이 유닛이 쏘는 투사체에 실을 효과(예: 감속). 없으면 빈 Dictionary.
 func projectile_effect() -> Dictionary:
 	return {}

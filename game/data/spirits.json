@@ -14,7 +14,12 @@
       "hp": 100,
       "speed_cells_per_sec": 0.4,
       "attack_dps": 10,
-      "first_stage": 3
+      "first_stage": 3,
+      "abilities": [
+        {
+          "type": "leap"
+        }
+      ]
     },
     {
       "id": "water_ghost",

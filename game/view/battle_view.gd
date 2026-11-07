@@ -144,7 +144,11 @@ func _process(_delta: float) -> void:
 	for s in sim.spirits:
 		var v: Node2D = _views.get(s.uid)
 		if v:
-			v.position = Vector2(lay.x_to_px(lerpf(s.prev_x, s.x, alpha)), lay.row_feet_y(s.row))
+			var sx := lerpf(s.prev_x, s.x, alpha)
+			var hop := 0.0
+			if sim.is_leaping(s):  # 수호물 위를 뛰어넘는 중: 칸 안 위치에 따라 포물선
+				hop = sin(PI * (sx - floor(sx))) * float(lay.L["anim"]["leap_height_px"])
+			v.position = Vector2(lay.x_to_px(sx), lay.row_feet_y(s.row) - hop)
 			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
 			v.scale = Vector2.ONE * float(display_scale.get(s.def_id, 1.0)) * s.size_factor
 	for p in sim.projectiles:

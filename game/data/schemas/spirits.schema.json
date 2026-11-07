@@ -57,7 +57,8 @@
                   "enum": [
                     "puddle",
                     "grow",
-                    "split"
+                    "split",
+                    "leap"
                   ]
                 }
               }

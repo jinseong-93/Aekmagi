@@ -116,7 +116,8 @@
         "dissolve_edge_color",
         "smoke_color",
         "smash_color",
-        "smash_shake_px"
+        "smash_shake_px",
+        "leap_height_px"
       ],
       "properties": {
         "breath_amp": {
@@ -172,6 +173,10 @@
           "pattern": "^#[0-9a-fA-F]{6}$"
         },
         "smash_shake_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "leap_height_px": {
           "type": "number",
           "minimum": 0
         }

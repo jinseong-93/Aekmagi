@@ -560,13 +560,30 @@ func _blocking_guardian(s: Spirit, contact: float) -> Guardian:
 	var best: Guardian = null
 	for c in cols:
 		var g: Guardian = grid[s.row][c]
-		if g == null:
+		if g == null or _spirit_can_pass(s, g):
 			continue
 		var gap := s.x - g.center_x()
 		if gap >= -0.5 and gap <= contact:
 			if best == null or g.col > best.col:
 				best = g
 	return best
+
+
+## 잡귀 능력(뛰어넘기 등)으로 이 수호물을 지나갈 수 있나.
+func _spirit_can_pass(s: Spirit, g: Guardian) -> bool:
+	for ability in s.abilities:
+		if ability.can_pass(guardian_defs[g.def_id]):
+			return true
+	return false
+
+
+## 화면용: 이 잡귀가 지금 수호물 위를 넘어가는 중인가(칸 안에 막지 않는 수호물이 있음).
+func is_leaping(s: Spirit) -> bool:
+	var col := int(floor(s.x))
+	if col < 0 or col >= cols:
+		return false
+	var g: Guardian = grid[s.row][col]
+	return g != null and _spirit_can_pass(s, g)
 
 
 func _kill_guardian(g: Guardian) -> void:

@@ -11,6 +11,7 @@ const TYPES := {
 	"smash": preload("res://abilities/smash.gd"),
 	"grow": preload("res://abilities/grow.gd"),
 	"split": preload("res://abilities/split.gd"),
+	"leap": preload("res://abilities/leap.gd"),
 }
 
 

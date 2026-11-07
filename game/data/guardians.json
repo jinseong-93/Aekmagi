@@ -40,7 +40,8 @@
       "cooldown_sec": 20.0,
       "hp": 1000,
       "unlock_stage": 2,
-      "abilities": []
+      "abilities": [],
+      "blocks_leap": true
     },
     {
       "id": "cheongsachorong",

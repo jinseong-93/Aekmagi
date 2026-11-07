@@ -44,7 +44,8 @@
     "smoke_count": 12,
     "smoke_color": "#cfc6e6",
     "smash_color": "#ffd27a",
-    "smash_shake_px": 8
+    "smash_shake_px": 8,
+    "leap_height_px": 70
   },
   "spirit_display_scale": {
     "geuseundae": 1.3,

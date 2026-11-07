@@ -52,6 +52,13 @@ func _try_build() -> void:
 	# 0) 무더기: 3×3에 잡귀가 CLUMP_MIN 이상 모인 곳에 도깨비
 	if smasher != "" and _try_smash():
 		return
+	# 0.5) 뛰어넘는 잡귀(혼불)가 오는 줄: 공격수 앞에 뛰어넘기를 막는 벽(장승)이 없으면 먼저 세움
+	if wall != "" and sim.guardian_defs[wall].get("blocks_leap", false):
+		for row in _rows_by_urgency():
+			if _leapers_in(row) > 0 and not _has_leap_wall_in_front(row):
+				var col := _front_col(row) + 1
+				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(wall, row, col):
+					return
 	# 1) 잡귀가 있는데 공격수가 없는 줄 — 담장에 가장 가까이 온 잡귀가 있는 줄부터(가장 급한 곳)
 	var urgent := -1
 	for row in sim.rows:
@@ -147,6 +154,32 @@ func _count(row: int, card: String) -> int:
 		if g != null and g.def_id == card:
 			n += 1
 	return n
+
+
+func _leapers_in(row: int) -> int:
+	var n := 0
+	for sp in sim.spirits:
+		if sp.row == row:
+			for a in sim.spirit_defs[sp.def_id].get("abilities", []):
+				if a["type"] == "leap":
+					n += 1
+	return n
+
+
+## 공격수들 앞(오른쪽)에 뛰어넘기를 막는 수호물이 있나.
+func _has_leap_wall_in_front(row: int) -> bool:
+	for col in range(_front_col(row) + 1, sim.cols):
+		var g := sim.guardian_at(row, col)
+		if g != null and sim.guardian_defs[g.def_id].get("blocks_leap", false):
+			return true
+	return false
+
+
+## 담장에 가까운 잡귀가 있는 줄부터.
+func _rows_by_urgency() -> Array:
+	var rows: Array = range(sim.rows)
+	rows.sort_custom(func(a, b): return _nearest_spirit_x(a) < _nearest_spirit_x(b))
+	return rows
 
 
 func _shooters(row: int) -> int:
