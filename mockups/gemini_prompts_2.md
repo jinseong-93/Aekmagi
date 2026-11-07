@@ -72,6 +72,7 @@ Expression: brave and dependable, determined eyebrows, a small confident smile w
 - 받침대·바닥·그림자 없음(칸이 바닥).
 
 ## [부적 걸개] `talisman_stand` — 해태 그림 첨부 (`{BG}` = 흰 배경)
+> 시도 기록: ① 붉은 쌍기둥+가로대+기와 — 그림체는 맞지만 도리이(일본 신사 문) 실루엣, 얼굴이 작게 안 보임, 부적 무늬가 글자처럼 보임 → 기둥 하나+금줄+큰 얼굴로 변경.
 > 2026-11-07: 해태 기준 그림이 정해져서, 아래 블록은 [기준 그림 문장] + 아래 블록만 쓴다(스타일 문장 포함).
 
 ```
@@ -80,10 +81,14 @@ Match the art style of the attached reference image exactly: the same ink line w
 A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
 Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
 Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no cast shadow, no scenery.
-No text, no letters, no watermark. Not pixel art, not 3D, not anime, not Japanese style. Original design, not resembling Plants vs. Zombies.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime. Not Japanese style: not a torii gate, not a shrine gate, no vermilion double posts. Original design, not resembling Plants vs. Zombies.
 
-Character: a small, cute wooden talisman stand that makes talismans for the player. Two short dark-red wooden posts with a crossbar and a tiny dark-gray giwa tile roof on top. Three big yellow paper talismans hang from the crossbar, each with one bold abstract red brush swirl (not readable letters). A small friendly face carved on the crossbar, smiling. Warm colors only: dark red wood, yellow paper, gold accents.
-Pose: standing upright, turned slightly to the RIGHT.
+Character: a cute living Korean talisman pole, a guardian object that makes talismans for the player.
+One single thick wooden post of natural warm-brown wood, with a big, clearly visible friendly face carved on the upper part of the post (big round eyes, rosy cheeks, a wide smile) — the face must be easy to see even when the image is small.
+On top: a small dark-gray Korean giwa tile roof cap.
+A Korean geumjul (twisted straw rope) is tied across the post like little arms, and three big yellow paper talismans hang from the rope, each with one simple bold red swirl (abstract, not resembling any letter or character).
+Warm colors only: warm-brown wood, straw-gold rope, yellow paper, red swirls.
+Pose: standing upright, face turned slightly to the RIGHT.
 ```
 
 ## [달걀귀신] `egg_ghost` — 해태 그림 첨부 (`{BG}` = 초록 배경)
