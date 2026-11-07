@@ -68,6 +68,32 @@ func setup(id: String, def: Dictionary, color: Color, card_size: Vector2) -> voi
 	_apply_style()
 
 
+## 비용·대기가 없는 도구 카드(거두기). 글자만 크게.
+func setup_tool(id: String, text: String, card_size: Vector2) -> void:
+	card_id = id
+	custom_minimum_size = card_size
+	size = card_size
+	pivot_offset = card_size * 0.5
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_bg = Panel.new()
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.size = card_size
+	add_child(_bg)
+	_name = UiStyle.label(text, 30, UiStyle.TEXT, 6)
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.size = card_size
+	add_child(_name)
+	# refresh()가 쓰는 비용·대기 표시는 도구 카드에선 숨긴 채로 둔다(트리에 붙여야 메모리가 안 샘).
+	_cost = UiStyle.label("", 1)
+	_cost.visible = false
+	add_child(_cost)
+	_cool = ColorRect.new()
+	_cool.visible = false
+	add_child(_cool)
+	_apply_style()
+
+
 func refresh(cooldown_ratio: float, affordable: bool, selected: bool) -> void:
 	_cool.size.y = size.y * clampf(cooldown_ratio, 0.0, 1.0)
 	var usable := affordable and cooldown_ratio <= 0.0

@@ -13,6 +13,7 @@ var lay: BattleLayout
 var _talisman_label: Label
 var _talisman_box: Panel
 var _cards: Array[CardView] = []
+var _remove_button: CardView
 var _progress_label: Label
 var _progress_fill: ColorRect
 var _progress_w := 0.0
@@ -80,6 +81,15 @@ func _build_bar() -> void:
 		_cards.append(c)
 		x += card_size.x + 16.0
 
+	# 거두기 (카드와 조금 떨어뜨림)
+	x += 16.0
+	_remove_button = CardView.new()
+	_remove_button.setup_tool(UiStyle.REMOVE_TOOL, "거두기", card_size)
+	_remove_button.position.x = x
+	_remove_button.set_base_y(top)
+	_remove_button.pressed.connect(func(id): card_pressed.emit(id))
+	add_child(_remove_button)
+
 	# 잡귀 진행 (오른쪽)
 	_progress_w = 300.0
 	var px := lay.viewport_size.x - _progress_w - 40.0
@@ -116,6 +126,7 @@ func _process(_delta: float) -> void:
 		var cd: float = sim.card_cooldowns.get(c.card_id, 0.0)
 		var ratio := cd / float(def["cooldown_sec"]) if float(def["cooldown_sec"]) > 0.0 else 0.0
 		c.refresh(ratio, sim.talisman >= int(def["cost"]), c.card_id == _selected)
+	_remove_button.refresh(0.0, true, _selected == UiStyle.REMOVE_TOOL)
 	var total := sim.spawns_total()
 	var gone := sim.spawns_done() - sim.spirits.size()
 	_progress_label.text = "물리친 잡귀 %d / %d" % [gone, total]

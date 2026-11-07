@@ -51,3 +51,14 @@ func test_tap_drop_collects() -> void:
 	var before := sim.talisman
 	await _tap(battle.view._views[d.uid].position)
 	assert_eq(sim.talisman, before + 25, "부적 탭 → 부적 증가")
+
+
+func test_tap_remove_then_guardian_removes() -> void:
+	var sim: BattleSim = battle.sim
+	assert_true(sim.place("talisman_stand", 3, 2))
+	var tool: CardView = battle.hud._remove_button
+	await _tap(tool.global_position + tool.size * 0.5)
+	assert_eq(battle.selected_card, UiStyle.REMOVE_TOOL, "거두기 선택")
+	await _tap(battle.lay.cell_rect(3, 2).get_center())
+	assert_null(sim.guardian_at(3, 2), "탭한 칸의 수호물이 거둬짐")
+	assert_eq(battle.selected_card, "", "거둔 뒤 선택 해제")

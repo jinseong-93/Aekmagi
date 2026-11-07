@@ -64,6 +64,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if selected_card == "" or cell.x < 0:
 		_select("")
 		return
+	if selected_card == UiStyle.REMOVE_TOOL:
+		if sim.remove_guardian(cell.x, cell.y):
+			_select("")
+		get_viewport().set_input_as_handled()
+		return
 	match sim.can_place(selected_card, cell.x, cell.y):
 		BattleSim.PlaceError.OK:
 			sim.place(selected_card, cell.x, cell.y)
@@ -95,7 +100,7 @@ func _on_card_pressed(card_id: String) -> void:
 	if sim.result != BattleSim.Result.PLAYING:
 		return
 	_select("" if selected_card == card_id else card_id)
-	if selected_card != "" and sim.talisman < int(sim.guardian_defs[card_id]["cost"]):
+	if selected_card != "" and selected_card != UiStyle.REMOVE_TOOL and sim.talisman < int(sim.guardian_defs[card_id]["cost"]):
 		hud.shake_talisman()
 
 

@@ -37,6 +37,7 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.guardian_placed.connect(_on_guardian_placed)
 	sim.guardian_hit.connect(_on_guardian_hit)
 	sim.guardian_died.connect(_on_guardian_died)
+	sim.guardian_removed.connect(_on_guardian_died)   # 거둔 것도 같은 퇴장 연출
 	sim.spirit_spawned.connect(_on_spirit_spawned)
 	sim.spirit_hit.connect(_on_spirit_hit)
 	sim.spirit_died.connect(_on_spirit_died)
@@ -81,8 +82,12 @@ func _draw() -> void:
 	for r in lay.rows:
 		for c in lay.cols:
 			var rect := lay.cell_rect(r, c).grow(-7)
-			var placeable := _selected_card != "" and sim.can_place(_selected_card, r, c) == BattleSim.PlaceError.OK
-			var fill := Color(1.0, 0.93, 0.8, 0.22 if placeable else 0.11)
+			var fill := Color(1.0, 0.93, 0.8, 0.11)
+			if _selected_card == UiStyle.REMOVE_TOOL:
+				if sim.guardian_at(r, c) != null:
+					fill = Color(UiStyle.DANGER, 0.28)   # 거둘 수 있는 칸
+			elif _selected_card != "" and sim.can_place(_selected_card, r, c) == BattleSim.PlaceError.OK:
+				fill = Color(1.0, 0.93, 0.8, 0.22)      # 놓을 수 있는 칸
 			draw_style_box(UiStyle.box(fill, Color(1, 0.95, 0.85, 0.16), 2, 16), rect)
 	# 담장
 	var w := lay.wall_rect()

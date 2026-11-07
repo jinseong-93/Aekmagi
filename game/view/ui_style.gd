@@ -25,6 +25,9 @@ const GOLD := Color("#f3d66b")
 const RED := Color("#b8322a")
 const DANGER := Color("#ff4a3a")
 
+## 카드바의 거두기 도구 id. 수호물 id와 겹치지 않게 @로 시작한다.
+const REMOVE_TOOL := "@remove"
+
 
 static func label(text: String, size: int, color: Color = TEXT, outline: int = 0) -> Label:
 	var l := Label.new()

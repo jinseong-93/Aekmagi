@@ -3,7 +3,7 @@ extends RefCounted
 ## 한 판의 시뮬레이션. 화면·노드를 참조하지 않는다.
 ## - 고정 틱(balance.tick_hz)으로만 진행: 바깥에서 tick()을 부른다.
 ## - 난수는 시드 고정 RNG 하나만 쓴다 → 같은 시드 + 같은 조작 = 같은 판.
-## - 플레이어 조작은 place() / collect_drop() 두 가지뿐(봇도 이것만 쓴다).
+## - 플레이어 조작은 place() / collect_drop() / remove_guardian() 뿐(봇도 이것만 쓴다).
 ## - 위치 단위는 "칸". x=0이 담장 쪽 그리드 왼쪽 끝, x=cols가 오른쪽 끝(대문 쪽).
 ## view는 아래 시그널을 받아 그리고, 위치는 객체의 값을 읽기만 한다.
 
@@ -12,6 +12,7 @@ signal card_used(card_id: String, cooldown_sec: float)
 signal guardian_placed(g: Guardian)
 signal guardian_hit(g: Guardian)
 signal guardian_died(g: Guardian)
+signal guardian_removed(g: Guardian)   # 플레이어가 거둠(환불 없음)
 signal spirit_spawned(s: Spirit)
 signal spirit_hit(s: Spirit)
 signal spirit_died(s: Spirit)
@@ -176,6 +177,19 @@ func place(card_id: String, row: int, col: int) -> bool:
 	card_cooldowns[card_id] = float(def["cooldown_sec"])
 	card_used.emit(card_id, card_cooldowns[card_id])
 	guardian_placed.emit(g)
+	return true
+
+
+## 거두기: 칸의 수호물을 없앤다. 환불 없음(DESIGN). 칸이 비어 다시 놓을 수 있다.
+func remove_guardian(row: int, col: int) -> bool:
+	if result != Result.PLAYING:
+		return false
+	var g := guardian_at(row, col)
+	if g == null:
+		return false
+	g.alive = false
+	grid[row][col] = null
+	guardian_removed.emit(g)
 	return true
 
 
