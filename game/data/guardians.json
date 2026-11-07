@@ -63,6 +63,23 @@
           "duration_sec": 4.0
         }
       ]
+    },
+    {
+      "id": "dokkaebi",
+      "name": "도깨비",
+      "cost": 150,
+      "cooldown_sec": 30.0,
+      "hp": 300,
+      "unlock_stage": 6,
+      "abilities": [
+        {
+          "type": "smash",
+          "damage": 1800,
+          "radius_cells": 1,
+          "windup_sec": 1.0,
+          "repeat_sec": 0.0
+        }
+      ]
     }
   ]
 }

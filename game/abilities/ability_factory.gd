@@ -8,6 +8,7 @@ const TYPES := {
 	"produce": preload("res://abilities/produce.gd"),
 	"slow": preload("res://abilities/slow.gd"),
 	"puddle": preload("res://abilities/puddle.gd"),
+	"smash": preload("res://abilities/smash.gd"),
 }
 
 

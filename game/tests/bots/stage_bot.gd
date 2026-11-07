@@ -2,7 +2,7 @@ class_name StageBot
 extends RefCounted
 ## 플레이어 조작(place, collect_drop)만 쓰는 단순한 봇. 화면에 보이는 정보만 읽는다.
 ## 카드는 id가 아니라 데이터의 역할로 고른다(새 수호물이 생겨도 봇을 덜 고치게):
-##   생산 = produce, 공격 = shoot, 감속 공격 = shoot + slow, 벽 = 능력 없음(체력으로 버팀)
+##   생산 = produce, 공격 = shoot, 감속 공격 = shoot + slow, 범위 한 방 = smash, 벽 = 능력 없음(체력으로 버팀)
 ## 전략: 부적은 반응 시간 뒤 줍기 → 잡귀가 보이는 줄에 공격수 → 압박받는 줄에 벽 →
 ##       생산을 col 0에 채움 → 공격수를 줄마다 3명까지 → 남는 부적으로 공격수 앞에 벽.
 ##       벽은 압박받는 줄에만 먼저 세운다(일찍 다 세우면 공격수 살 부적이 모자람).
@@ -11,6 +11,7 @@ const REACTION_SEC := 0.6   # 사람처럼 부적이 땅에 닿고 조금 뒤에
 const PRODUCER_COL := 0
 const SHOOTER_COLS := [1, 2, 3]
 const PRESSURE_SPIRITS := 2
+const CLUMP_MIN := 4          # 도깨비를 쓸 만한 무더기 크기
 const PRESSURE_DISTANCE := 3.0
 const SPARE_TALISMAN_FOR_EXTRA_WALL := 200
 
@@ -19,6 +20,7 @@ var producer := ""
 var shooter := ""
 var wall := ""
 var slow_shooter := ""   # 공격 + 감속(청사초롱)
+var smasher := ""        # 범위 한 방(도깨비)
 
 
 func _init(battle: BattleSim) -> void:
@@ -27,7 +29,9 @@ func _init(battle: BattleSim) -> void:
 		var types: Array = []
 		for a in sim.guardian_defs[id]["abilities"]:
 			types.append(a["type"])
-		if types.has("produce") and producer == "":
+		if types.has("smash") and smasher == "":
+			smasher = id
+		elif types.has("produce") and producer == "":
 			producer = id
 		elif types.has("shoot") and types.has("slow") and slow_shooter == "":
 			slow_shooter = id
@@ -45,6 +49,9 @@ func step() -> void:
 
 
 func _try_build() -> void:
+	# 0) 무더기: 3×3에 잡귀가 CLUMP_MIN 이상 모인 곳에 도깨비
+	if smasher != "" and _try_smash():
+		return
 	# 1) 잡귀가 있는데 공격수가 없는 줄
 	for row in sim.rows:
 		if _spirits_in(row) > 0 and _shooters(row) == 0:
@@ -98,6 +105,25 @@ func _front_col(row: int) -> int:
 		if g != null and g.def_id != wall:
 			front = col
 	return front
+
+
+## 빈 칸 중 3×3 범위에 잡귀가 가장 많이 들어오는 곳을 찾아 도깨비를 놓는다.
+func _try_smash() -> bool:
+	var best := Vector2i(-1, -1)
+	var best_n := CLUMP_MIN - 1
+	for row in sim.rows:
+		for col in range(1, sim.cols):
+			if sim.guardian_at(row, col) != null:
+				continue
+			var n := 0
+			for sp in sim.spirits:
+				# 준비 시간 동안 조금 걸어오므로 왼쪽으로 반 칸 여유
+				if absi(sp.row - row) <= 1 and sp.x >= col - 1 and sp.x <= col + 2.5:
+					n += 1
+			if n > best_n:
+				best_n = n
+				best = Vector2i(row, col)
+	return best.x >= 0 and sim.place(smasher, best.x, best.y)
 
 
 func _place_first(card: String, row: int, cols: Array) -> bool:

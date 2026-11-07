@@ -19,7 +19,8 @@
     "jangseung": "#8a5a3c",
     "honbul": "#5f8dff",
     "cheongsachorong": "#c8503c",
-    "water_ghost": "#4f8f9a"
+    "water_ghost": "#4f8f9a",
+    "dokkaebi": "#d9772b"
   },
   "projectile_colors": {
     "default": "#ff7a1f",
@@ -39,6 +40,8 @@
     "dissolve_sec": 0.5,
     "dissolve_edge_color": "#b8a6ff",
     "smoke_count": 12,
-    "smoke_color": "#cfc6e6"
+    "smoke_color": "#cfc6e6",
+    "smash_color": "#ffd27a",
+    "smash_shake_px": 8
   }
 }

@@ -38,6 +38,9 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.guardian_hit.connect(_on_guardian_hit)
 	sim.guardian_died.connect(_on_guardian_died)
 	sim.guardian_removed.connect(_on_guardian_died)   # 거둔 것도 같은 퇴장 연출
+	sim.guardian_spent.connect(_on_guardian_died)     # 능력을 다 쓰고 떠난 것도
+	sim.smash_windup_started.connect(_on_smash_windup)
+	sim.smashed.connect(_on_smashed)
 	sim.spirit_spawned.connect(_on_spirit_spawned)
 	sim.spirit_hit.connect(_on_spirit_hit)
 	sim.spirit_died.connect(_on_spirit_died)
@@ -276,6 +279,41 @@ func _on_drop_removed(d: BattleSim.Drop, collected: bool) -> void:
 	else:
 		t.tween_property(v, "modulate:a", 0.0, 0.2)
 		t.tween_callback(v.queue_free)
+
+
+func _on_smash_windup(g: BattleSim.Guardian, sec: float) -> void:
+	var v: UnitView = _views.get(g.uid)
+	if v:
+		v.windup(sec)
+
+
+## 도깨비 강타(중요 사건): 범위 칸이 번쩍 + 충격파 테두리가 퍼짐 + 약한 화면 흔들림.
+func _on_smashed(row: int, col: int, radius: int) -> void:
+	var anim: Dictionary = lay.L["anim"]
+	var c := Color.html(anim["smash_color"])
+	var top_left := lay.cell_rect(row - radius, col - radius).position
+	var area := Rect2(top_left, Vector2((2 * radius + 1) * lay.cell, (2 * radius + 1) * lay.cell))
+	var flash := ColorRect.new()
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.color = Color(c, 0.55)
+	flash.position = area.position
+	flash.size = area.size
+	_fx.add_child(flash)
+	var ring := Panel.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.add_theme_stylebox_override("panel", UiStyle.box(Color.TRANSPARENT, c, 10, 28))
+	ring.position = area.position
+	ring.size = area.size
+	ring.pivot_offset = area.size * 0.5
+	ring.scale = Vector2(0.4, 0.4)
+	_fx.add_child(ring)
+	var t := create_tween().set_parallel()
+	t.tween_property(flash, "color:a", 0.0, 0.35)
+	t.tween_property(ring, "scale", Vector2(1.08, 1.08), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(ring, "modulate:a", 0.0, 0.4)
+	t.chain().tween_callback(flash.queue_free)
+	t.tween_callback(ring.queue_free)
+	_shake(float(anim["smash_shake_px"]), 0.22)
 
 
 func _on_emergency_fired(row: int) -> void:

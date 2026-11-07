@@ -13,6 +13,9 @@ signal guardian_placed(g: Guardian)
 signal guardian_hit(g: Guardian)
 signal guardian_died(g: Guardian)
 signal guardian_removed(g: Guardian)   # 플레이어가 거둠(환불 없음)
+signal guardian_spent(g: Guardian)     # 능력을 다 쓰고 떠남(한 번 치는 도깨비)
+signal smash_windup_started(g: Guardian, windup_sec: float)
+signal smashed(row: int, col: int, radius: int)
 signal spirit_spawned(s: Spirit)
 signal spirit_hit(s: Spirit)
 signal spirit_died(s: Spirit)
@@ -298,6 +301,39 @@ func attack_speed_factor(unit) -> float:
 	return 1.0
 
 
+## (row, col) 중심 범위 안(가로 col-radius ~ col+1+radius, 세로 row±radius)에 잡귀가 있나.
+func has_spirit_in_area(row: int, col: int, radius: int) -> bool:
+	for s in spirits:
+		if s.alive and _in_area(s, row, col, radius):
+			return true
+	return false
+
+
+func _in_area(s: Spirit, row: int, col: int, radius: int) -> bool:
+	return absi(s.row - row) <= radius and s.x >= col - radius and s.x <= col + 1 + radius
+
+
+func smash_windup(g: Guardian, windup_sec: float) -> void:
+	smash_windup_started.emit(g, windup_sec)
+
+
+## 범위 피해(도깨비 방망이).
+func smash_area(g: Guardian, radius: int, damage: float) -> void:
+	smashed.emit(g.row, g.col, radius)
+	for s in spirits.duplicate():
+		if s.alive and _in_area(s, g.row, g.col, radius):
+			_damage_spirit(s, damage)
+
+
+## 능력을 다 쓴 수호물이 떠난다(칸이 빔).
+func spend_guardian(g: Guardian) -> void:
+	if not g.alive:
+		return
+	g.alive = false
+	grid[g.row][g.col] = null
+	guardian_spent.emit(g)
+
+
 ## 감속 걸기. 중첩 없음: 더 강한(작은) 배수만 남기고, 남은 시간은 더 긴 쪽.
 func apply_slow(s: Spirit, factor: float, duration_sec: float) -> void:
 	s.slow_factor = minf(s.slow_factor, factor)
@@ -387,6 +423,8 @@ func _tick_guardians() -> void:
 			if g == null:
 				continue
 			for ability in g.abilities:
+				if not g.alive:
+					break  # 능력을 다 쓰고 떠난 수호물
 				ability.tick(self, g, dt)
 
 

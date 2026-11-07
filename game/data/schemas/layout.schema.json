@@ -113,7 +113,9 @@
         "dissolve_sec",
         "smoke_count",
         "dissolve_edge_color",
-        "smoke_color"
+        "smoke_color",
+        "smash_color",
+        "smash_shake_px"
       ],
       "properties": {
         "breath_amp": {
@@ -163,6 +165,14 @@
         "smoke_color": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "smash_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "smash_shake_px": {
+          "type": "number",
+          "minimum": 0
         }
       }
     }

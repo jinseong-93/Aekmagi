@@ -18,7 +18,7 @@ func _initialize() -> void:
 				var sim := SimFactory.make_stage(id, seed_value)
 				var bot := StageBot.new(sim)
 				if not use_target:
-					for role in ["producer", "shooter", "wall", "slow_shooter"]:
+					for role in ["producer", "shooter", "wall", "slow_shooter", "smasher"]:
 						if bot.get(role) == target:
 							bot.set(role, "")
 				var em := [0]

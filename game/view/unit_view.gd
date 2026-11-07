@@ -161,6 +161,14 @@ func attack() -> void:
 	t.tween_property(_body, "rotation", 0.0, 0.14)
 
 
+## 도깨비 준비: 방망이를 치켜들듯 뒤로 크게 젖히며 살짝 커짐(windup_sec 동안), 그다음 강타에 맞춰 내려침.
+func windup(sec: float) -> void:
+	var t := create_tween().set_parallel()
+	t.tween_property(_body, "rotation", -0.22, sec).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(_body, "scale", Vector2(1.08, 1.12), sec)
+	t.chain().tween_property(_body, "rotation", 0.3, 0.06)
+
+
 ## 배치: 위에서 툭 떨어지며 찌그러졌다 복원.
 func pop_in() -> void:
 	_body.scale = Vector2(1.15, 0.8)
