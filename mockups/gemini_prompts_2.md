@@ -93,18 +93,24 @@ The overall shape is tall and slim, clearly different from a carved totem with a
 ```
 
 ## [달걀귀신] `egg_ghost` — 해태 그림 첨부 (`{BG}` = 초록 배경)
+> 주의: 흰 소복 + 풀어헤친 긴 머리 = 일본 유레이(사다코) 이미지 → 댕기머리·저고리 고름으로 한국 표시. 반투명하게 그리면 초록이 비쳐 배경 제거가 안 되므로 불투명으로 받고, 투명감은 게임 코드로.
 
 ```
 Match the line style of the attached reference image exactly: the same ink line weight and brush variation, the same single-step shading, the same chunky cute proportions and the same amount of detail. Use cold colors instead of the reference's warm colors. Draw a different character, not the reference character.
 
 A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
 Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
-Background: a plain, perfectly flat pure chroma-key green (#00FF00) background. No floor, no cast shadow, no scenery.
-No text, no letters, no watermark. Not pixel art, not 3D, not anime, not Japanese yurei style. Original design.
+Background: a plain, perfectly flat pure chroma-key green (#00FF00) background. No floor, no cast shadow, no scenery. No green anywhere on the character.
+The character is fully opaque (not see-through), with clean solid edges.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime. Not Japanese style: not a yurei, not Sadako, no loose wild hair covering the body. Original design, not resembling Plants vs. Zombies.
 
-Character: a cute, slightly spooky Korean egg ghost (dalgyal gwisin), an enemy. A big smooth egg-shaped head with no face at all, long straight black hair falling behind, a simple flowing white hanbok-like robe. Cold desaturated colors only: bluish-gray whites, ink-black hair, faint purple shadows, a soft cold rim light. It must look clearly colder and paler than the warm golden haetae.
-Pose: floating just above the ground and drifting forward, body and head facing LEFT.
-Mood: eerie but cute, not horror, no blood.
+Character: a cute, slightly spooky Korean egg ghost (dalgyal gwisin), an enemy.
+A big smooth egg-shaped head with absolutely no face: no eyes, no nose, no mouth.
+Neat black hair combed back into a single long Korean braid (daenggi-meori) tied with a faded dusty-purple daenggi ribbon, the braid trailing behind.
+A simple white Korean mourning hanbok (sobok): a short jeogori jacket with a visible goreum tie and a long skirt whose bottom fades into a wispy ghost tail instead of feet.
+Cold desaturated colors only: bluish-gray and pale lavender whites, ink-black hair, faint purple shadows, a soft cold rim light. It must look clearly colder and paler than the warm golden haetae.
+Pose: floating just above the ground and drifting forward, body leaning toward the LEFT, sleeves reaching forward to the LEFT, braid trailing behind to the right.
+Mood: eerie but cute, a little sad and lonely, not horror, no blood.
 ```
 
 ## [배경] `yard` — 마당 한 장 (해태 그림 첨부, 맨 앞에 `Match the art style of the attached reference image (line weight, colors, shading), but draw a background scene with no characters.`)
