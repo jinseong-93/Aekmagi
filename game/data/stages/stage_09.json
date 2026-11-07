@@ -1,0 +1,377 @@
+{
+  "id": "stage_09",
+  "name": "9. 백귀야행 전야",
+  "seed": 9009,
+  "big_waves": [
+    {
+      "time": 199,
+      "label": "백귀야행이 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 30,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 45.0,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 49.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 53.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 57.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 61.0,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 65.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 69.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 73.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 77.0,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 81.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 85.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 89.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 93.0,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 97.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 110.0,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 110.1,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.1,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 110.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.1,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.2,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 113.5,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 113.6,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 113.6,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 113.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 113.6,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 113.7,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 113.7,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 150.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 152.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 154.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 156.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 158.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 160.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 162.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 164.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 166.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 168.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 170.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 172.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 205.1,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 205.1,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 205.2,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 205.2,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 205.2,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 205.3,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 206.8,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 206.9,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 206.9,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 207.0,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 207.0,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 207.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 208.6,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 208.7,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 208.7,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 208.7,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 208.7,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 208.8,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 210.5,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 210.5,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 210.6,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 210.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 210.7,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 210.7,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 212.3,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 212.3,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 212.3,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 212.3,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 212.4,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 212.4,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 214.0,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 214.0,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 214.2,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 214.3,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 214.3,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 214.3,
+      "spirit": "water_ghost",
+      "lane": 2
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "id": "stage_07",
+  "name": "7. 안개 낀 골목",
+  "seed": 7007,
+  "big_waves": [
+    {
+      "time": 194,
+      "label": "백귀야행이 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 34,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 50.0,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 55.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 60.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 65.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 70.0,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 75.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 80.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 85.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 90.0,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 95.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 100.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 105.0,
+      "spirit": "honbul"
+    },
+    {
+      "time": 125.0,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 125.1,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 125.1,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 125.2,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 125.2,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 125.2,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 128.1,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 128.1,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 128.2,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 128.2,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 128.3,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 128.3,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 160.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 162.5,
+      "spirit": "honbul"
+    },
+    {
+      "time": 165.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 167.5,
+      "spirit": "honbul"
+    },
+    {
+      "time": 170.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 172.5,
+      "spirit": "honbul"
+    },
+    {
+      "time": 175.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 177.5,
+      "spirit": "honbul"
+    },
+    {
+      "time": 180.0,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 182.5,
+      "spirit": "honbul"
+    },
+    {
+      "time": 200.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 200.0,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 200.1,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 201.1,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 201.2,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 201.3,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 202.2,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 202.2,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 202.2,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 203.2,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 203.4,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 203.4,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 204.2,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 204.3,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 204.4,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 205.3,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 205.3,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 205.4,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 206.3,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 206.5,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 206.5,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 207.4,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 207.5,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 207.5,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 208.4,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 208.5,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 208.6,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 209.5,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 209.6,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 209.6,
+      "spirit": "honbul",
+      "lane": 3
+    }
+  ]
+}

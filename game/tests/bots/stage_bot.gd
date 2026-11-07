@@ -52,11 +52,15 @@ func _try_build() -> void:
 	# 0) 무더기: 3×3에 잡귀가 CLUMP_MIN 이상 모인 곳에 도깨비
 	if smasher != "" and _try_smash():
 		return
-	# 1) 잡귀가 있는데 공격수가 없는 줄
+	# 1) 잡귀가 있는데 공격수가 없는 줄 — 담장에 가장 가까이 온 잡귀가 있는 줄부터(가장 급한 곳)
+	var urgent := -1
 	for row in sim.rows:
 		if _spirits_in(row) > 0 and _shooters(row) == 0:
-			_place_first(shooter, row, SHOOTER_COLS)
-			return
+			if urgent < 0 or _nearest_spirit_x(row) < _nearest_spirit_x(urgent):
+				urgent = row
+	if urgent >= 0:
+		_place_first(shooter, urgent, SHOOTER_COLS)
+		return
 	# 2) 압박받는 줄(잡귀 2마리 이상, 또는 공격수 3칸 안까지 옴)에만 벽 — 공격수 바로 앞 칸
 	if wall != "":
 		for row in sim.rows:
