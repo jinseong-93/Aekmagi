@@ -2,10 +2,6 @@
   "id": "stage_01",
   "name": "1. 해질녘 마당",
   "seed": 1001,
-  "cards": [
-    "talisman_stand",
-    "haetae"
-  ],
   "big_waves": [
     {
       "time": 190,

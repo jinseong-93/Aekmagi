@@ -8,6 +8,7 @@ var layout: Dictionary = {}
 var guardians: Dictionary = {}  # id → Dictionary
 var spirits: Dictionary = {}    # id → Dictionary
 var stages: Dictionary = {}     # id → Dictionary
+var stage_order: Array = []     # ["stage_01", "stage_02", …]
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func reload() -> void:
 	guardians = all["guardians"]
 	spirits = all["spirits"]
 	stages = all["stages"]
+	stage_order = all["stage_order"]
 
 
 func get_guardian(id: String) -> Dictionary:
@@ -36,3 +38,9 @@ func get_spirit(id: String) -> Dictionary:
 
 func get_stage(id: String) -> Dictionary:
 	return stages.get(id, {})
+
+
+## 다음 스테이지 id. 마지막이면 "".
+func next_stage_id(id: String) -> String:
+	var i := stage_order.find(id)
+	return stage_order[i + 1] if i >= 0 and i + 1 < stage_order.size() else ""

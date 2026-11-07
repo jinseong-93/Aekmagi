@@ -8,7 +8,12 @@
       "hp": 300,
       "unlock_stage": 1,
       "abilities": [
-        { "type": "produce", "amount": 25, "interval_sec": 12.0, "first_delay_sec": 6.0 }
+        {
+          "type": "produce",
+          "amount": 25,
+          "interval_sec": 12.0,
+          "first_delay_sec": 6.0
+        }
       ]
     },
     {
@@ -19,8 +24,23 @@
       "hp": 300,
       "unlock_stage": 1,
       "abilities": [
-        { "type": "shoot", "damage": 20, "interval_sec": 1.5, "range_cells": 9.0, "projectile_speed_cells": 6.0 }
+        {
+          "type": "shoot",
+          "damage": 20,
+          "interval_sec": 1.5,
+          "range_cells": 9.0,
+          "projectile_speed_cells": 6.0
+        }
       ]
+    },
+    {
+      "id": "jangseung",
+      "name": "장승",
+      "cost": 50,
+      "cooldown_sec": 20.0,
+      "hp": 1000,
+      "unlock_stage": 2,
+      "abilities": []
     }
   ]
 }

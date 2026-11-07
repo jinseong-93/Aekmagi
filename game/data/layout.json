@@ -8,10 +8,15 @@
   "drop_size_px": 72,
   "drop_tap_radius_px": 84,
   "projectile_size_px": 26,
-  "card_size_px": { "w": 132, "h": 152 },
+  "card_size_px": {
+    "w": 132,
+    "h": 152
+  },
   "placeholder_colors": {
     "talisman_stand": "#d9a441",
     "haetae": "#c8452f",
-    "egg_ghost": "#b9bfcc"
+    "egg_ghost": "#b9bfcc",
+    "jangseung": "#8a5a3c",
+    "honbul": "#5f8dff"
   }
 }

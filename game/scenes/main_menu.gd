@@ -1,7 +1,5 @@
 extends Control
-## 첫 화면(임시). 메뉴·스테이지 선택은 M4에서. 지금은 1스테이지 시작만.
-
-const FIRST_STAGE := "stage_01"
+## 첫 화면(임시). 꾸미기는 M4에서.
 
 
 func _ready() -> void:
@@ -16,9 +14,8 @@ func _ready() -> void:
 	sub.position = Vector2((size.x - sub.size.x) * 0.5, 420)
 	add_child(sub)
 
-	var stage: Dictionary = DataDB.get_stage(FIRST_STAGE)
 	var b := Button.new()
-	b.text = stage.get("name", FIRST_STAGE)
+	b.text = "마당 지키러 가기"
 	b.size = Vector2(520, 120)
 	b.position = Vector2((size.x - b.size.x) * 0.5, 600)
 	b.add_theme_font_override("font", UiStyle.FONT)
@@ -34,5 +31,4 @@ func _ready() -> void:
 
 
 func _start() -> void:
-	GameState.start_stage(FIRST_STAGE, PackedStringArray(DataDB.get_stage(FIRST_STAGE)["cards"]))
-	get_tree().change_scene_to_file("res://scenes/battle.tscn")
+	get_tree().change_scene_to_file("res://scenes/stage_select.tscn")

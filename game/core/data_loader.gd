@@ -75,9 +75,44 @@ static func load_all() -> Dictionary:
 			var stage: Dictionary = _dict_or_empty(load_json(stage_dir.path_join(file), errors))
 			if stage.has("id"):
 				out["stages"][stage["id"]] = stage
+	var order: Array = out["stages"].keys()
+	order.sort_custom(func(a, b): return stage_number(a) < stage_number(b))
+	out["stage_order"] = order
+	# 카드는 스테이지 파일에 적지 않으면 "해금된 수호물 전부"(guardians.unlock_stage <= 스테이지 번호)
+	for id in order:
+		var stage: Dictionary = out["stages"][id]
+		if not stage.has("cards"):
+			stage["cards"] = cards_for_stage(stage_number(id), out["guardians"])
 	for e in errors:
 		push_error("DataLoader: " + e)
 	return out
+
+
+## "stage_03" → 3
+static func stage_number(stage_id: String) -> int:
+	return int(stage_id.get_slice("_", 1))
+
+
+## 이 스테이지에서 쓸 수 있는 카드: 해금 순서, 같으면 비용 순.
+static func cards_for_stage(number: int, guardians: Dictionary) -> Array:
+	var ids: Array = []
+	for id in guardians:
+		if int(guardians[id]["unlock_stage"]) <= number:
+			ids.append(id)
+	ids.sort_custom(func(a, b):
+		var ua := int(guardians[a]["unlock_stage"])
+		var ub := int(guardians[b]["unlock_stage"])
+		return ua < ub if ua != ub else int(guardians[a]["cost"]) < int(guardians[b]["cost"]))
+	return ids
+
+
+## 이 스테이지를 깨면 새로 해금되는 수호물 id 목록.
+static func unlocks_after(number: int, guardians: Dictionary) -> Array:
+	var ids: Array = []
+	for id in guardians:
+		if int(guardians[id]["unlock_stage"]) == number + 1:
+			ids.append(id)
+	return ids
 
 
 static func _dict_or_empty(v: Variant) -> Dictionary:

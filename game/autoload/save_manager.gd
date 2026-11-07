@@ -1,7 +1,9 @@
 extends Node
 ## 로컬 저장(user://save.json). 서버 없음.
 
-const SAVE_PATH := "user://save.json"
+const DEFAULT_PATH := "user://save.json"
+
+var save_path := DEFAULT_PATH  # 테스트는 다른 경로로 바꿔 진짜 저장을 건드리지 않는다
 const SAVE_VERSION := 1
 
 var data: Dictionary = {}
@@ -17,22 +19,38 @@ func default_data() -> Dictionary:
 
 func load_save() -> void:
 	data = default_data()
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if parsed is Dictionary:
 		data.merge(parsed, true)
 	else:
 		push_warning("SaveManager: 저장 파일이 깨져 기본값으로 시작합니다.")
 
 
+func is_cleared(stage_id: String) -> bool:
+	return data["cleared_stages"].has(stage_id)
+
+
+func mark_cleared(stage_id: String) -> void:
+	if not is_cleared(stage_id):
+		data["cleared_stages"].append(stage_id)
+		save()
+
+
+## 열린 스테이지: 첫 스테이지, 또는 바로 앞 스테이지를 깬 스테이지.
+func is_unlocked(stage_id: String, stage_order: Array) -> bool:
+	var i := stage_order.find(stage_id)
+	return i == 0 or (i > 0 and is_cleared(stage_order[i - 1]))
+
+
 func save() -> void:
 	# 임시 파일에 쓴 뒤 바꿔치기 — 쓰는 도중 앱이 꺼져도 기존 저장이 남도록.
-	var tmp_path := SAVE_PATH + ".tmp"
+	var tmp_path := save_path + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
 		push_error("SaveManager: 저장 실패 (%s)" % error_string(FileAccess.get_open_error()))
 		return
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
-	DirAccess.rename_absolute(tmp_path, SAVE_PATH)
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp_path), ProjectSettings.globalize_path(save_path))

@@ -1,0 +1,210 @@
+{
+  "id": "stage_02",
+  "name": "2. 장승 세우기",
+  "seed": 2002,
+  "big_waves": [
+    {
+      "time": 180,
+      "label": "백귀야행이 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 22,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 38,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 50,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 66,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 72,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 78,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 84,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 90,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 96,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 100,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 104,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 122.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 125.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 128.0,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 131.0,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 134.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 137.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 140.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 143.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 146.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 149.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 186.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 186.6,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 187.2,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 187.8,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 188.4,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 189.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 189.6,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 190.2,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 190.8,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 191.4,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 192.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 192.6,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 193.2,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 193.8,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 194.4,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 195.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 195.6,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 196.2,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 196.8,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 197.4,
+      "spirit": "egg_ghost",
+      "lane": 4
+    }
+  ]
+}

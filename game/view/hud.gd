@@ -5,7 +5,8 @@ extends Control
 
 signal card_pressed(card_id: String)
 signal retry_pressed
-signal menu_pressed
+signal next_pressed
+signal select_pressed
 
 var sim: BattleSim
 var lay: BattleLayout
@@ -27,7 +28,6 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	_build_bar()
 	sim.talisman_changed.connect(_on_talisman_changed)
 	sim.big_wave_warning.connect(show_banner)
-	sim.battle_ended.connect(_on_battle_ended)
 	_shown_talisman = sim.talisman
 	_talisman_label.text = str(sim.talisman)
 
@@ -165,16 +165,18 @@ func show_banner(text: String) -> void:
 	t.tween_callback(band.queue_free)
 
 
-func _on_battle_ended(won: bool, _row: int) -> void:
+## 결과 패널. info: { has_next: bool, unlocked_names: Array[String] } — battle.gd가 채워 준다.
+func show_result(won: bool, info: Dictionary) -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.0)
 	dim.size = lay.viewport_size
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 
+	var unlocked: Array = info.get("unlocked_names", [])
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", UiStyle.box(Color("#2b1d17"), UiStyle.GOLD if won else UiStyle.DANGER, 6, 24))
-	panel.size = Vector2(760, 420)
+	panel.size = Vector2(760, 470 if won and not unlocked.is_empty() else 420)
 	panel.position = (lay.viewport_size - panel.size) * 0.5
 	panel.pivot_offset = panel.size * 0.5
 	dim.add_child(panel)
@@ -184,21 +186,36 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 	title.position = Vector2(0, 50)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(title)
-	var sub := UiStyle.label("해질녘 마당이 조용해졌다." if won else "붉게 표시된 줄을 막아 보자.", 30, UiStyle.TEXT)
-	sub.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	var sub_text := "해질녘 마당이 조용해졌다." if won else "붉게 표시된 줄을 막아 보자."
+	if won and not unlocked.is_empty():
+		sub_text = "새 수호물: " + ", ".join(unlocked)
+	var sub := UiStyle.label(sub_text, 34 if won and not unlocked.is_empty() else 30, UiStyle.GOLD if won and not unlocked.is_empty() else UiStyle.TEXT)
+	if unlocked.is_empty() or not won:
+		sub.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	sub.size = Vector2(panel.size.x, 50)
 	sub.position = Vector2(0, 160)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(sub)
 
-	var retry := _make_button("다시 하기", UiStyle.GOLD)
-	retry.position = Vector2(panel.size.x * 0.5 - retry.size.x - 16, 270)
-	retry.pressed.connect(func(): retry_pressed.emit())
-	panel.add_child(retry)
-	var menu := _make_button("처음으로", Color("#bfb3a6"))
-	menu.position = Vector2(panel.size.x * 0.5 + 16, 270)
-	menu.pressed.connect(func(): menu_pressed.emit())
-	panel.add_child(menu)
+	var primary: Button
+	if won and info.get("has_next", false):
+		primary = make_button("다음 마당", UiStyle.GOLD)
+		primary.pressed.connect(func(): next_pressed.emit())
+	elif won:
+		primary = null
+	else:
+		primary = make_button("다시 하기", UiStyle.GOLD)
+		primary.pressed.connect(func(): retry_pressed.emit())
+	var secondary := make_button("마당 고르기", Color("#bfb3a6"))
+	secondary.pressed.connect(func(): select_pressed.emit())
+	var by := panel.size.y - 150
+	if primary:
+		primary.position = Vector2(panel.size.x * 0.5 - primary.size.x - 16, by)
+		panel.add_child(primary)
+		secondary.position = Vector2(panel.size.x * 0.5 + 16, by)
+	else:
+		secondary.position = Vector2((panel.size.x - secondary.size.x) * 0.5, by)
+	panel.add_child(secondary)
 
 	# 패배는 뚫린 줄을 먼저 보여 주고(0.6초) 패널을 띄운다. 승리는 짧은 여운 뒤.
 	panel.modulate.a = 0.0
@@ -210,7 +227,7 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 	t.parallel().tween_property(panel, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func _make_button(text: String, color: Color) -> Button:
+static func make_button(text: String, color: Color) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.size = Vector2(300, 96)

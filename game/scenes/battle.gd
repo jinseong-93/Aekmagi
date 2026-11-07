@@ -10,11 +10,12 @@ var lay: BattleLayout
 var view: BattleView
 var hud: Hud
 var selected_card := ""
+var stage_id := ""
 var _acc := 0.0
 
 
 func _ready() -> void:
-	var stage_id := GameState.current_stage_id if GameState.current_stage_id != "" else DEFAULT_STAGE
+	stage_id = GameState.current_stage_id if GameState.current_stage_id != "" else DEFAULT_STAGE
 	sim = BattleSim.new(DataDB.all, DataDB.get_stage(stage_id))
 	var vp := get_viewport().get_visible_rect().size
 	lay = BattleLayout.new(DataDB.layout, sim.rows, sim.cols, vp, _safe_left_px(vp))
@@ -31,8 +32,9 @@ func _ready() -> void:
 	view.collect_target = hud.talisman_target()
 	hud.card_pressed.connect(_on_card_pressed)
 	hud.retry_pressed.connect(func(): get_tree().reload_current_scene())
-	hud.menu_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
-	sim.battle_ended.connect(func(_w, _r): _select(""))
+	hud.next_pressed.connect(_go_next)
+	hud.select_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/stage_select.tscn"))
+	sim.battle_ended.connect(_on_battle_ended)
 
 
 func _process(delta: float) -> void:
@@ -71,6 +73,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:
 			pass  # 차 있는 칸 등: 선택 유지, 다른 칸을 누르면 된다
 	get_viewport().set_input_as_handled()
+
+
+func _on_battle_ended(won: bool, _row: int) -> void:
+	_select("")
+	var number := DataLoader.stage_number(stage_id)
+	var names: Array = []
+	if won:
+		SaveManager.mark_cleared(stage_id)
+		for id in DataLoader.unlocks_after(number, DataDB.guardians):
+			names.append(DataDB.guardians[id]["name"])
+	hud.show_result(won, {"has_next": DataDB.next_stage_id(stage_id) != "", "unlocked_names": names})
+
+
+func _go_next() -> void:
+	GameState.current_stage_id = DataDB.next_stage_id(stage_id)
+	get_tree().reload_current_scene()
 
 
 func _on_card_pressed(card_id: String) -> void:

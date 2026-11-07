@@ -1,18 +1,37 @@
 class_name StageBot
 extends RefCounted
 ## 플레이어 조작(place, collect_drop)만 쓰는 단순한 봇. 화면에 보이는 정보만 읽는다.
-## 전략: 떨어진 부적은 반응 시간 뒤 줍기 → 잡귀가 보이는 줄에 해태가 없으면 해태 →
-##       부적 걸개 col 0을 채움 → 남는 부적으로 해태를 줄마다 2마리까지.
+## 카드는 id가 아니라 데이터의 역할로 고른다(새 수호물이 생겨도 봇을 덜 고치게):
+##   생산 = produce 능력, 공격 = shoot 능력, 벽 = 능력 없음(체력으로 버팀)
+## 전략: 부적은 반응 시간 뒤 줍기 → 잡귀가 보이는 줄에 공격수 → 압박받는 줄에 벽 →
+##       생산을 col 0에 채움 → 공격수를 줄마다 3명까지 → 남는 부적으로 공격수 앞에 벽.
+##       벽은 압박받는 줄에만 먼저 세운다(일찍 다 세우면 공격수 살 부적이 모자람).
 
 const REACTION_SEC := 0.6   # 사람처럼 부적이 땅에 닿고 조금 뒤에 줍는다
-const STAND_COL := 0
-const HAETAE_COLS := [1, 2]
+const PRODUCER_COL := 0
+const SHOOTER_COLS := [1, 2, 3]
+const PRESSURE_SPIRITS := 2
+const PRESSURE_DISTANCE := 3.0
+const SPARE_TALISMAN_FOR_EXTRA_WALL := 200
 
 var sim: BattleSim
+var producer := ""
+var shooter := ""
+var wall := ""
 
 
 func _init(battle: BattleSim) -> void:
 	sim = battle
+	for id in sim.stage["cards"]:
+		var types: Array = []
+		for a in sim.guardian_defs[id]["abilities"]:
+			types.append(a["type"])
+		if types.has("produce") and producer == "":
+			producer = id
+		elif types.has("shoot") and shooter == "":
+			shooter = id
+		elif types.is_empty() and wall == "":
+			wall = id
 
 
 func step() -> void:
@@ -23,40 +42,70 @@ func step() -> void:
 
 
 func _try_build() -> void:
-	# 1) 잡귀가 있는데 해태가 없는 줄
+	# 1) 잡귀가 있는데 공격수가 없는 줄
 	for row in sim.rows:
-		if _spirits_in(row) > 0 and _haetae_in(row) == 0:
-			_place_haetae(row)
+		if _spirits_in(row) > 0 and _count(row, shooter) == 0:
+			_place_first(shooter, row, SHOOTER_COLS)
 			return
-	# 2) 부적 걸개
-	for row in [2, 1, 3, 0, 4]:
-		if sim.guardian_at(row, STAND_COL) == null:
-			if sim.place("talisman_stand", row, STAND_COL):
-				return
-			break
-	# 3) 해태를 줄마다 고르게
+	# 2) 압박받는 줄(잡귀 2마리 이상, 또는 공격수 3칸 안까지 옴)에만 벽 — 공격수 바로 앞 칸
+	if wall != "":
+		for row in sim.rows:
+			if _count(row, wall) == 0 and _under_pressure(row):
+				var col := _front_col(row) + 1
+				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(wall, row, col):
+					return
+	# 3) 생산
+	if producer != "":
+		for row in [2, 1, 3, 0, 4]:
+			if sim.guardian_at(row, PRODUCER_COL) == null:
+				if sim.place(producer, row, PRODUCER_COL):
+					return
+				break
+	# 4) 공격수를 줄마다 고르게
 	var best_row := -1
 	for row in sim.rows:
-		if _haetae_in(row) < HAETAE_COLS.size():
-			if best_row < 0 or _haetae_in(row) < _haetae_in(best_row) or \
-					(_haetae_in(row) == _haetae_in(best_row) and _spirits_in(row) > _spirits_in(best_row)):
+		if _count(row, shooter) < SHOOTER_COLS.size():
+			if best_row < 0 or _count(row, shooter) < _count(best_row, shooter) or \
+					(_count(row, shooter) == _count(best_row, shooter) and _spirits_in(row) > _spirits_in(best_row)):
 				best_row = row
-	if best_row >= 0:
-		_place_haetae(best_row)
+	if best_row >= 0 and _place_first(shooter, best_row, SHOOTER_COLS):
+		return
+	# 5) 남는 부적으로 벽(공격수 앞)
+	if wall != "" and sim.talisman >= SPARE_TALISMAN_FOR_EXTRA_WALL:
+		for row in sim.rows:
+			var col := _front_col(row) + 1
+			if _count(row, wall) == 0 and col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(wall, row, col):
+				return
 
 
-func _place_haetae(row: int) -> bool:
-	for col in HAETAE_COLS:
+func _under_pressure(row: int) -> bool:
+	return _spirits_in(row) >= PRESSURE_SPIRITS or _nearest_spirit_x(row) - (_front_col(row) + 0.5) < PRESSURE_DISTANCE
+
+
+## 이 줄에서 가장 오른쪽 수호물(벽 제외)의 칸. 없으면 0.
+func _front_col(row: int) -> int:
+	var front := 0
+	for col in sim.cols:
+		var g := sim.guardian_at(row, col)
+		if g != null and g.def_id != wall:
+			front = col
+	return front
+
+
+func _place_first(card: String, row: int, cols: Array) -> bool:
+	if card == "":
+		return false
+	for col in cols:
 		if sim.guardian_at(row, col) == null:
-			return sim.place("haetae", row, col)
+			return sim.place(card, row, col)
 	return false
 
 
-func _haetae_in(row: int) -> int:
+func _count(row: int, card: String) -> int:
 	var n := 0
 	for col in sim.cols:
 		var g := sim.guardian_at(row, col)
-		if g != null and g.def_id == "haetae":
+		if g != null and g.def_id == card:
 			n += 1
 	return n
 
@@ -67,6 +116,15 @@ func _spirits_in(row: int) -> int:
 		if s.row == row:
 			n += 1
 	return n
+
+
+## 이 줄에서 가장 왼쪽(담장에 가까운) 잡귀의 x. 없으면 아주 큰 값.
+func _nearest_spirit_x(row: int) -> float:
+	var best := INF
+	for s in sim.spirits:
+		if s.row == row:
+			best = minf(best, s.x)
+	return best if best < INF else 1e9
 
 
 ## 한 판을 끝까지 돌리고 기록용 결과를 돌려준다.
