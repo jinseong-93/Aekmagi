@@ -1,0 +1,226 @@
+class_name Hud
+extends Control
+## 상단 카드바(부적 수·카드·잡귀 진행), 큰 웨이브 경고, 승리/패배 화면.
+## 버튼 입력은 시그널로 battle.gd에 넘긴다. 판정 없음.
+
+signal card_pressed(card_id: String)
+signal retry_pressed
+signal menu_pressed
+
+var sim: BattleSim
+var lay: BattleLayout
+var _talisman_label: Label
+var _talisman_box: Panel
+var _cards: Array[CardView] = []
+var _progress_label: Label
+var _progress_fill: ColorRect
+var _progress_w := 0.0
+var _selected := ""
+var _shown_talisman := 0
+
+
+func setup(battle: BattleSim, layout: BattleLayout) -> void:
+	sim = battle
+	lay = layout
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_bar()
+	sim.talisman_changed.connect(_on_talisman_changed)
+	sim.big_wave_warning.connect(show_banner)
+	sim.battle_ended.connect(_on_battle_ended)
+	_shown_talisman = sim.talisman
+	_talisman_label.text = str(sim.talisman)
+
+
+func _build_bar() -> void:
+	var bar_h := float(lay.L["card_bar_px"])
+	var bar := Panel.new()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.BAR_BG, Color.TRANSPARENT, 0, 0))
+	bar.size = Vector2(lay.viewport_size.x, bar_h)
+	add_child(bar)
+	var line := ColorRect.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.color = UiStyle.BAR_LINE
+	line.size = Vector2(lay.viewport_size.x, 4)
+	line.position = Vector2(0, bar_h - 4)
+	add_child(line)
+
+	var card_size := Vector2(lay.L["card_size_px"]["w"], lay.L["card_size_px"]["h"])
+	var top := (bar_h - card_size.y) * 0.5
+	var x := lay.safe_left + 16.0
+
+	# 부적 수
+	_talisman_box = Panel.new()
+	_talisman_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_talisman_box.add_theme_stylebox_override("panel", UiStyle.box(Color("#241712"), UiStyle.BAR_LINE, 3, 14))
+	_talisman_box.size = Vector2(176, card_size.y)
+	_talisman_box.position = Vector2(x, top)
+	_talisman_box.pivot_offset = _talisman_box.size * 0.5
+	add_child(_talisman_box)
+	var icon := DropView.new()
+	icon.setup(58.0)
+	icon.position = Vector2(_talisman_box.size.x * 0.5, 44)
+	_talisman_box.add_child(icon)
+	_talisman_label = UiStyle.label("0", 40, UiStyle.TEXT, 6)
+	_talisman_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_talisman_label.size = Vector2(_talisman_box.size.x, 52)
+	_talisman_label.position = Vector2(0, card_size.y - 64)
+	_talisman_box.add_child(_talisman_label)
+	x += _talisman_box.size.x + 24.0
+
+	# 카드
+	for card_id in sim.stage["cards"]:
+		var c := CardView.new()
+		c.setup(card_id, sim.guardian_defs[card_id], lay.placeholder_color(card_id), card_size)
+		c.position.x = x
+		c.set_base_y(top)
+		c.pressed.connect(func(id): card_pressed.emit(id))
+		add_child(c)
+		_cards.append(c)
+		x += card_size.x + 16.0
+
+	# 잡귀 진행 (오른쪽)
+	_progress_w = 300.0
+	var px := lay.viewport_size.x - _progress_w - 40.0
+	_progress_label = UiStyle.label("", 26, UiStyle.TEXT, 4)
+	_progress_label.size = Vector2(_progress_w, 40)
+	_progress_label.position = Vector2(px, bar_h * 0.5 - 44)
+	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_progress_label)
+	var back := ColorRect.new()
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.color = Color(0, 0, 0, 0.5)
+	back.size = Vector2(_progress_w, 16)
+	back.position = Vector2(px, bar_h * 0.5 + 6)
+	add_child(back)
+	_progress_fill = ColorRect.new()
+	_progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress_fill.color = Color("#9a86d8")
+	_progress_fill.size = Vector2(0, 16)
+	back.add_child(_progress_fill)
+
+
+## 부적 카운터 위치(주운 부적이 날아갈 곳).
+func talisman_target() -> Vector2:
+	return _talisman_box.position + Vector2(_talisman_box.size.x * 0.5, 44)
+
+
+func set_selected(card_id: String) -> void:
+	_selected = card_id
+
+
+func _process(_delta: float) -> void:
+	for c in _cards:
+		var def: Dictionary = sim.guardian_defs[c.card_id]
+		var cd: float = sim.card_cooldowns.get(c.card_id, 0.0)
+		var ratio := cd / float(def["cooldown_sec"]) if float(def["cooldown_sec"]) > 0.0 else 0.0
+		c.refresh(ratio, sim.talisman >= int(def["cost"]), c.card_id == _selected)
+	var total := sim.spawns_total()
+	var gone := sim.spawns_done() - sim.spirits.size()
+	_progress_label.text = "물리친 잡귀 %d / %d" % [gone, total]
+	_progress_fill.size.x = _progress_w * float(gone) / maxf(total, 1)
+
+
+func _on_talisman_changed(amount: int) -> void:
+	var up := amount > _shown_talisman
+	_shown_talisman = amount
+	_talisman_label.text = str(amount)
+	if up:
+		var t := create_tween()
+		_talisman_box.scale = Vector2(1.08, 1.08)
+		t.tween_property(_talisman_box, "scale", Vector2.ONE, 0.15)
+
+
+## 부적이 모자라 배치 실패 시 부적 칸을 흔들어 원인을 보여 준다.
+func shake_talisman() -> void:
+	var base := _talisman_box.position
+	var t := create_tween()
+	for dx in [-10.0, 10.0, -6.0, 6.0, 0.0]:
+		t.tween_property(_talisman_box, "position", base + Vector2(dx, 0), 0.04)
+	_talisman_label.add_theme_color_override("font_color", UiStyle.DANGER)
+	t.tween_callback(func(): _talisman_label.add_theme_color_override("font_color", UiStyle.TEXT))
+
+
+func show_banner(text: String) -> void:
+	var band := ColorRect.new()
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.color = Color(0.08, 0.04, 0.12, 0.75)
+	band.size = Vector2(lay.viewport_size.x, 150)
+	band.position = Vector2(0, lay.viewport_size.y * 0.5 - 75)
+	var l := UiStyle.label(text, 72, Color("#e9ddff"), 10)
+	l.size = band.size
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	band.add_child(l)
+	add_child(band)
+	band.modulate.a = 0.0
+	l.scale = Vector2(1.3, 1.3)
+	l.pivot_offset = band.size * 0.5
+	var t := create_tween()
+	t.tween_property(band, "modulate:a", 1.0, 0.25)
+	t.parallel().tween_property(l, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_interval(2.2)
+	t.tween_property(band, "modulate:a", 0.0, 0.4)
+	t.tween_callback(band.queue_free)
+
+
+func _on_battle_ended(won: bool, _row: int) -> void:
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.0)
+	dim.size = lay.viewport_size
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(dim)
+
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel", UiStyle.box(Color("#2b1d17"), UiStyle.GOLD if won else UiStyle.DANGER, 6, 24))
+	panel.size = Vector2(760, 420)
+	panel.position = (lay.viewport_size - panel.size) * 0.5
+	panel.pivot_offset = panel.size * 0.5
+	dim.add_child(panel)
+
+	var title := UiStyle.label("마당을 지켜냈다!" if won else "잡귀가 담장을 넘었다", 64, UiStyle.GOLD if won else Color("#ffb3a8"), 8)
+	title.size = Vector2(panel.size.x, 100)
+	title.position = Vector2(0, 50)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(title)
+	var sub := UiStyle.label("해질녘 마당이 조용해졌다." if won else "붉게 표시된 줄을 막아 보자.", 30, UiStyle.TEXT)
+	sub.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	sub.size = Vector2(panel.size.x, 50)
+	sub.position = Vector2(0, 160)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(sub)
+
+	var retry := _make_button("다시 하기", UiStyle.GOLD)
+	retry.position = Vector2(panel.size.x * 0.5 - retry.size.x - 16, 270)
+	retry.pressed.connect(func(): retry_pressed.emit())
+	panel.add_child(retry)
+	var menu := _make_button("처음으로", Color("#bfb3a6"))
+	menu.position = Vector2(panel.size.x * 0.5 + 16, 270)
+	menu.pressed.connect(func(): menu_pressed.emit())
+	panel.add_child(menu)
+
+	# 패배는 뚫린 줄을 먼저 보여 주고(0.6초) 패널을 띄운다. 승리는 짧은 여운 뒤.
+	panel.modulate.a = 0.0
+	panel.scale = Vector2(0.85, 0.85)
+	var t := create_tween()
+	t.tween_interval(0.6 if not won else 0.4)
+	t.tween_property(dim, "color:a", 0.45, 0.25)
+	t.parallel().tween_property(panel, "modulate:a", 1.0, 0.25)
+	t.parallel().tween_property(panel, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _make_button(text: String, color: Color) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.size = Vector2(300, 96)
+	b.add_theme_font_override("font", UiStyle.FONT)
+	b.add_theme_font_size_override("font_size", 36)
+	b.add_theme_color_override("font_color", Color("#2b1d17"))
+	b.add_theme_color_override("font_pressed_color", Color("#2b1d17"))
+	b.add_theme_color_override("font_hover_color", Color("#2b1d17"))
+	b.add_theme_stylebox_override("normal", UiStyle.box(color, color.darkened(0.4), 4, 18))
+	b.add_theme_stylebox_override("hover", UiStyle.box(color.lightened(0.1), color.darkened(0.4), 4, 18))
+	b.add_theme_stylebox_override("pressed", UiStyle.box(color.darkened(0.15), color.darkened(0.5), 4, 18))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	return b

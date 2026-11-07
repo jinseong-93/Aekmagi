@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bm41wi2k7o6ny"
+
+[deps]
+
+files=["res://tests/bots/results.stage.translation", "res://tests/bots/results.seed.translation", "res://tests/bots/results.cleared.translation", "res://tests/bots/results.game.translation", "res://tests/bots/results.emergency.translation", "res://tests/bots/results.talisman.translation"]
+
+source_file="res://tests/bots/results.csv"
+dest_files=["res://tests/bots/results.stage.translation", "res://tests/bots/results.seed.translation", "res://tests/bots/results.cleared.translation", "res://tests/bots/results.game.translation", "res://tests/bots/results.emergency.translation", "res://tests/bots/results.talisman.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

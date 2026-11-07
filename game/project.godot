@@ -34,6 +34,10 @@ window/handheld/orientation=4
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[gui]
+
+theme/custom_font="res://assets/ui/fonts/NotoSansKR-Subset.ttf"
+
 [rendering]
 
 renderer/rendering_method="mobile"

@@ -1,0 +1,88 @@
+class_name CardView
+extends Control
+## 수호물 카드 한 장. 탭하면 pressed. 상태(대기·부족·선택)는 바깥이 refresh()로 알려 준다.
+
+signal pressed(card_id: String)
+
+var card_id: String
+var _bg: Panel
+var _cool: ColorRect
+var _name: Label
+var _cost: Label
+var _selected := false
+var _usable := true
+var _base_y := 0.0
+
+const SELECT_LIFT_PX := 10.0
+
+
+func setup(id: String, def: Dictionary, color: Color, card_size: Vector2) -> void:
+	card_id = id
+	custom_minimum_size = card_size
+	size = card_size
+	pivot_offset = card_size * 0.5
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+	_bg = Panel.new()
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.size = card_size
+	add_child(_bg)
+
+	var swatch := Panel.new()
+	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	swatch.add_theme_stylebox_override("panel", UiStyle.box(color, color.darkened(0.5), 3, 10))
+	swatch.size = Vector2(card_size.x - 36, card_size.x - 52)
+	swatch.position = Vector2(18, 14)
+	add_child(swatch)
+
+	_name = UiStyle.label(def["name"], 24, UiStyle.TEXT, 6)
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.size = Vector2(card_size.x, swatch.size.y)
+	_name.position = Vector2(0, swatch.position.y)
+	add_child(_name)
+
+	_cost = UiStyle.label(str(int(def["cost"])), 30, UiStyle.GOLD, 6)
+	_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cost.size = Vector2(card_size.x, 40)
+	_cost.position = Vector2(0, card_size.y - 46)
+	add_child(_cost)
+
+	_cool = ColorRect.new()
+	_cool.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cool.color = Color(0, 0, 0, 0.55)
+	_cool.size = Vector2(card_size.x, 0)
+	add_child(_cool)
+	_apply_style()
+
+
+func refresh(cooldown_ratio: float, affordable: bool, selected: bool) -> void:
+	_cool.size.y = size.y * clampf(cooldown_ratio, 0.0, 1.0)
+	var usable := affordable and cooldown_ratio <= 0.0
+	_cost.add_theme_color_override("font_color", UiStyle.GOLD if affordable else UiStyle.DANGER)
+	if usable != _usable or selected != _selected:
+		_usable = usable
+		_selected = selected
+		_apply_style()
+
+
+func _apply_style() -> void:
+	var border := UiStyle.GOLD if _selected else Color(1, 1, 1, 0.18)
+	_bg.add_theme_stylebox_override("panel", UiStyle.box(Color("#3a2a20") if _usable else Color("#2a221d"), border, 6 if _selected else 3, 14))
+	modulate = Color.WHITE if _usable or _selected else Color(0.72, 0.72, 0.72)
+	position.y = _base_y - (SELECT_LIFT_PX if _selected else 0.0)
+
+
+## 카드가 놓일 기본 y. 선택되면 그보다 조금 위로 올라온다.
+func set_base_y(y: float) -> void:
+	_base_y = y
+	_apply_style()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		var t := create_tween()
+		scale = Vector2(0.92, 0.92)
+		t.tween_property(self, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		pressed.emit(card_id)

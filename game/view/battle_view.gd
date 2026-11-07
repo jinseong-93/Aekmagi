@@ -1,0 +1,284 @@
+class_name BattleView
+extends Node2D
+## 전장 그리기: 배경·담장·돌길 칸·유닛·투사체·부적·줄 연출.
+## BattleSim 시그널을 받아 노드를 만들고 지우며, 위치는 sim 값을 읽어 옮긴다(읽기만).
+## 틱(30Hz) 사이 움직임은 prev_x→x 보간(alpha)으로 부드럽게 보인다.
+
+var sim: BattleSim
+var lay: BattleLayout
+var alpha := 0.0   # 바깥(battle.gd)이 매 프레임 넣어 준다: 다음 틱까지 진행 비율
+
+var _units: Node2D
+var _shots: Node2D
+var _drops: Node2D
+var _fx: Node2D
+var _views := {}            # uid → Node2D
+var _emergency_marks: Array[Control] = []
+var _selected_card := ""
+
+
+func setup(battle: BattleSim, layout: BattleLayout) -> void:
+	sim = battle
+	lay = layout
+	_units = Node2D.new()
+	_units.y_sort_enabled = true
+	_shots = Node2D.new()
+	_drops = Node2D.new()
+	_fx = Node2D.new()
+	for n in [_units, _shots, _drops, _fx]:
+		add_child(n)
+	_build_emergency_marks()
+
+	sim.guardian_placed.connect(_on_guardian_placed)
+	sim.guardian_hit.connect(_on_guardian_hit)
+	sim.guardian_died.connect(_on_guardian_died)
+	sim.spirit_spawned.connect(_on_spirit_spawned)
+	sim.spirit_hit.connect(_on_spirit_hit)
+	sim.spirit_died.connect(_on_spirit_died)
+	sim.projectile_fired.connect(_on_projectile_fired)
+	sim.projectile_removed.connect(_on_projectile_removed)
+	sim.drop_spawned.connect(_on_drop_spawned)
+	sim.drop_removed.connect(_on_drop_removed)
+	sim.emergency_fired.connect(_on_emergency_fired)
+	sim.battle_ended.connect(_on_battle_ended)
+	queue_redraw()
+
+
+func set_selected_card(card_id: String) -> void:
+	_selected_card = card_id
+	queue_redraw()
+
+
+# ---------------------------------------------------------
+# 배경·칸
+# ---------------------------------------------------------
+
+func _draw() -> void:
+	var vp := lay.viewport_size
+	# 하늘: 왼쪽 노을빛 → 오른쪽 보라 안개 (세로 띠로 근사)
+	var steps := 48
+	for i in steps:
+		var t := float(i) / (steps - 1)
+		var c := Color("#e98c55").lerp(Color("#4a3a6b"), t)
+		draw_rect(Rect2(vp.x * i / steps, 0, vp.x / steps + 1, vp.y), c)
+	# 마당 바닥(그리드 뒤)
+	var g := lay.grid_rect()
+	draw_rect(Rect2(0, g.position.y - 12, vp.x, g.size.y + 24), Color(0.27, 0.19, 0.16, 0.35))
+	# 적 등장 구역: 보라 안개
+	var spawn_x := g.end.x
+	draw_rect(Rect2(spawn_x, g.position.y - 12, vp.x - spawn_x, g.size.y + 24), Color(0.32, 0.24, 0.48, 0.45))
+	# 대문 기둥 표시
+	draw_rect(Rect2(spawn_x + 6, g.position.y - 12, 10, g.size.y + 24), Color(0.2, 0.12, 0.12, 0.6))
+	# 돌길 칸: 반투명 둥근 판(체크무늬 아님, 모두 같은 색)
+	for r in lay.rows:
+		for c in lay.cols:
+			var rect := lay.cell_rect(r, c).grow(-7)
+			var placeable := _selected_card != "" and sim.can_place(_selected_card, r, c) == BattleSim.PlaceError.OK
+			var fill := Color(1.0, 0.93, 0.8, 0.22 if placeable else 0.11)
+			draw_style_box(UiStyle.box(fill, Color(1, 0.95, 0.85, 0.16), 2, 16), rect)
+	# 담장
+	var w := lay.wall_rect()
+	draw_rect(Rect2(w.position.x, w.position.y - 12, w.size.x, w.size.y + 24), Color("#5b4636"))
+	draw_rect(Rect2(w.end.x - 14, w.position.y - 12, 14, w.size.y + 24), Color("#3f2f24"))
+	for r in lay.rows:  # 기와 줄눈
+		draw_line(Vector2(w.position.x, lay.grid_top() + r * lay.cell), Vector2(w.end.x, lay.grid_top() + r * lay.cell), Color(0, 0, 0, 0.25), 2.0)
+	# 패배한 줄 강조
+	if sim.result == BattleSim.Result.LOST and sim.breached_row >= 0:
+		var lane := Rect2(w.position.x, lay.grid_top() + sim.breached_row * lay.cell, g.end.x - w.position.x, lay.cell)
+		draw_rect(lane, Color(UiStyle.DANGER, 0.28))
+		draw_rect(lane, UiStyle.DANGER, false, 6.0)
+
+
+func _build_emergency_marks() -> void:
+	var w := lay.wall_rect()
+	for r in lay.rows:
+		var mark := Panel.new()
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.GOLD, UiStyle.RED, 4, 6))
+		mark.size = Vector2(64, 104)
+		mark.pivot_offset = mark.size * 0.5
+		mark.position = Vector2(w.position.x + (w.size.x - 14 - mark.size.x) * 0.5, lay.row_center_y(r) - mark.size.y * 0.5)
+		var l := UiStyle.label("비상", 22, UiStyle.RED)
+		l.size = mark.size
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mark.add_child(l)
+		add_child(mark)
+		_emergency_marks.append(mark)
+
+
+# ---------------------------------------------------------
+# 매 프레임 위치 갱신 (읽기만)
+# ---------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	for s in sim.spirits:
+		var v: Node2D = _views.get(s.uid)
+		if v:
+			v.position = Vector2(lay.x_to_px(lerpf(s.prev_x, s.x, alpha)), lay.row_feet_y(s.row))
+	for p in sim.projectiles:
+		var v: Node2D = _views.get(p.uid)
+		if v:
+			v.position = Vector2(lay.x_to_px(lerpf(p.prev_x, p.x, alpha)), lay.row_center_y(p.row) - lay.cell * 0.12)
+	var now := sim.time_sec + alpha * sim.dt
+	for d in sim.drops:
+		var v: Node2D = _views.get(d.uid)
+		if v:
+			v.position = _drop_pos(d, now)
+			var left := d.expire_time - now
+			v.modulate.a = 1.0 if left > 2.0 else (0.35 + 0.65 * absf(sin(now * 9.0)))
+
+
+func _drop_pos(d: BattleSim.Drop, now: float) -> Vector2:
+	var land := Vector2(lay.x_to_px(d.x), lay.row_center_y(d.row) + lay.cell * 0.18)
+	if d.kind == BattleSim.DropKind.PRODUCED:
+		land += Vector2(lay.cell * 0.22, -lay.cell * 0.25)
+		var k := clampf((now - d.spawn_time) / 0.3, 0.0, 1.0)
+		return land + Vector2(0, -40.0 * sin(k * PI))
+	var fall := maxf(d.land_time - d.spawn_time, 0.001)
+	var t := clampf((now - d.spawn_time) / fall, 0.0, 1.0)
+	var start := Vector2(land.x, lay.grid_top() - lay.cell * 0.3)
+	return start.lerp(land, t)
+
+
+## 화면 위치에서 가장 가까운 부적 uid (없으면 -1). 입력 매핑용.
+func drop_at(pos: Vector2) -> int:
+	var best := -1
+	var best_d := float(lay.L["drop_tap_radius_px"])
+	for d in sim.drops:
+		var v: Node2D = _views.get(d.uid)
+		if v and v.position.distance_to(pos) <= best_d:
+			best_d = v.position.distance_to(pos)
+			best = d.uid
+	return best
+
+
+# ---------------------------------------------------------
+# 시그널 → 노드
+# ---------------------------------------------------------
+
+func _on_guardian_placed(g: BattleSim.Guardian) -> void:
+	var v := UnitView.new()
+	v.setup(g.def_id, sim.guardian_defs[g.def_id]["name"], lay.placeholder_color(g.def_id), float(lay.L["unit_box_px"]), false)
+	v.position = Vector2(lay.x_to_px(g.center_x()), lay.row_feet_y(g.row))
+	_units.add_child(v)
+	_views[g.uid] = v
+	v.pop_in()
+	queue_redraw()
+
+
+func _on_guardian_hit(g: BattleSim.Guardian) -> void:
+	var v: UnitView = _views.get(g.uid)
+	if v:
+		v.show_hp(g.hp / g.max_hp)
+
+
+func _on_guardian_died(g: BattleSim.Guardian) -> void:
+	var v: UnitView = _views.get(g.uid)
+	_views.erase(g.uid)
+	if v:
+		v.vanish()
+	queue_redraw()
+
+
+func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
+	var v := UnitView.new()
+	v.setup(s.def_id, sim.spirit_defs[s.def_id]["name"], lay.placeholder_color(s.def_id), float(lay.L["unit_box_px"]), true)
+	v.position = Vector2(lay.x_to_px(s.x), lay.row_feet_y(s.row))
+	v.modulate.a = 0.0
+	create_tween().tween_property(v, "modulate:a", 1.0, 0.4)
+	_units.add_child(v)
+	_views[s.uid] = v
+
+
+func _on_spirit_hit(s: BattleSim.Spirit) -> void:
+	var v: UnitView = _views.get(s.uid)
+	if v:
+		v.flash()
+		v.show_hp(s.hp / s.max_hp)
+
+
+func _on_spirit_died(s: BattleSim.Spirit) -> void:
+	var v: UnitView = _views.get(s.uid)
+	_views.erase(s.uid)
+	if v:
+		v.vanish()
+
+
+func _on_projectile_fired(p: BattleSim.Projectile) -> void:
+	var v := ProjectileView.new()
+	v.size_px = float(lay.L["projectile_size_px"])
+	v.position = Vector2(lay.x_to_px(p.x), lay.row_center_y(p.row) - lay.cell * 0.12)
+	_shots.add_child(v)
+	_views[p.uid] = v
+	var g := sim.guardian_at(p.row, int(p.x))
+	if g and _views.has(g.uid):
+		_views[g.uid].attack()
+
+
+func _on_projectile_removed(p: BattleSim.Projectile) -> void:
+	var v: Node2D = _views.get(p.uid)
+	_views.erase(p.uid)
+	if v:
+		v.queue_free()
+
+
+func _on_drop_spawned(d: BattleSim.Drop) -> void:
+	var v := DropView.new()
+	v.setup(float(lay.L["drop_size_px"]))
+	v.position = _drop_pos(d, sim.time_sec)
+	_drops.add_child(v)
+	_views[d.uid] = v
+
+
+## 주운 부적은 HUD의 부적 칸(target)으로 날아간다. 사라진 부적은 흐려진다.
+var collect_target := Vector2.ZERO
+
+func _on_drop_removed(d: BattleSim.Drop, collected: bool) -> void:
+	var v: Node2D = _views.get(d.uid)
+	_views.erase(d.uid)
+	if v == null:
+		return
+	var t := create_tween()
+	if collected:
+		v.modulate.a = 1.0
+		t.set_parallel()
+		t.tween_property(v, "position", collect_target, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_property(v, "scale", Vector2(0.55, 0.55), 0.35)
+		t.chain().tween_callback(v.queue_free)
+	else:
+		t.tween_property(v, "modulate:a", 0.0, 0.2)
+		t.tween_callback(v.queue_free)
+
+
+func _on_emergency_fired(row: int) -> void:
+	# 중요 사건: 비상 부적이 터지며 줄 전체를 한 번 훑는다.
+	var mark := _emergency_marks[row]
+	var t := create_tween()
+	t.tween_property(mark, "scale", Vector2(1.5, 1.5), 0.12).set_ease(Tween.EASE_OUT)
+	t.tween_property(mark, "scale", Vector2.ONE, 0.2)
+	t.parallel().tween_property(mark, "modulate", Color(0.45, 0.45, 0.45, 0.35), 0.2)  # 쓴 비상 부적: 흐리게 남김
+	var sweep := ColorRect.new()
+	sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sweep.color = Color(1.0, 0.9, 0.5, 0.75)
+	var w := lay.wall_rect()
+	sweep.position = Vector2(w.position.x, lay.grid_top() + row * lay.cell)
+	sweep.size = Vector2(lay.grid_rect().end.x - w.position.x + float(lay.L["spawn_zone_px"]), lay.cell)
+	_fx.add_child(sweep)
+	var s := create_tween()
+	s.tween_property(sweep, "color:a", 0.0, 0.45)
+	s.tween_callback(sweep.queue_free)
+	_shake(10.0, 0.25)
+
+
+func _on_battle_ended(_won: bool, _row: int) -> void:
+	queue_redraw()
+
+
+func _shake(strength: float, duration: float) -> void:
+	var t := create_tween()
+	var n := 6
+	for i in n:
+		var k := 1.0 - float(i) / n
+		t.tween_property(self, "position", Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * k, duration / n)
+	t.tween_property(self, "position", Vector2.ZERO, duration / n)

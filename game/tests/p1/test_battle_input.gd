@@ -1,0 +1,53 @@
+extends GutTest
+## 실제 입력 경로 확인: 화면 탭 이벤트 → 카드 선택 → 칸 탭 → 배치, 부적 탭 → 줍기.
+## (봇은 sim을 직접 부르므로 이 경로는 봇이 검사하지 못한다.)
+
+var battle: Node2D
+
+
+func before_each() -> void:
+	GameState.clear()
+	battle = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(battle)
+	await wait_process_frames(2)
+
+
+## pos는 게임 화면(1920 기준) 좌표. 실제 터치처럼 창 좌표로 바꿔 넣는다
+## (headless는 창 크기가 0이라 늘이기 변환이 1이 아니다).
+func _tap(pos: Vector2) -> void:
+	var window_pos: Vector2 = get_viewport().get_final_transform() * pos
+	for pressed in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = pressed
+		e.position = window_pos
+		e.global_position = window_pos
+		get_viewport().push_input(e)
+	await wait_process_frames(1)
+
+
+func _card(card_id: String) -> CardView:
+	for c in battle.hud._cards:
+		if c.card_id == card_id:
+			return c
+	return null
+
+
+func test_tap_card_then_cell_places_guardian() -> void:
+	var sim: BattleSim = battle.sim
+	var card := _card("haetae")
+	await _tap(card.global_position + card.size * 0.5)
+	assert_eq(battle.selected_card, "haetae", "카드 탭 → 선택")
+	await _tap(battle.lay.cell_rect(2, 3).get_center())
+	assert_not_null(sim.guardian_at(2, 3), "칸 탭 → 배치")
+	assert_eq(battle.selected_card, "", "배치 후 선택 해제")
+
+
+func test_tap_drop_collects() -> void:
+	var sim: BattleSim = battle.sim
+	sim.spawn_drop(BattleSim.DropKind.PRODUCED, 25, 1, 4.5)
+	await wait_process_frames(2)
+	var d: BattleSim.Drop = sim.drops.back()
+	var before := sim.talisman
+	await _tap(battle.view._views[d.uid].position)
+	assert_eq(sim.talisman, before + 25, "부적 탭 → 부적 증가")
