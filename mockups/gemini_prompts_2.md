@@ -113,13 +113,27 @@ Pose: floating just above the ground and drifting forward, body leaning toward t
 Mood: eerie but cute, a little sad and lonely, not horror, no blood.
 ```
 
-## [배경] `yard` — 마당 한 장 (해태 그림 첨부, 맨 앞에 `Match the art style of the attached reference image (line weight, colors, shading), but draw a background scene with no characters.`)
+## [배경] `yard` → `art_raw/bg/yard.png`
+> 게임 화면 배치(1920×1080 기준): 왼쪽 담장 144px(7%), 위 카드바 176px(16%), 마당 9칸, 적 등장 구역 264px. 게임은 배경을 높이에 맞추고 왼쪽 기준으로 그려서 16:9 폰은 오른쪽이 잘림 → 대문은 오른쪽 끝이 아니라 2/3 지점(약 66~72%).
+
+해태 그림을 첨부해서 아래 블록만 쓴다(스타일 문장 포함).
 
 ```
-A wide 21:9 side-view background for a 2D mobile lane-defense game, cartoon illustration with Korean folk painting (minhwa) flavor, bold soft ink lines, flat colors with one step of shading.
-Scene: the packed-earth front yard of a traditional Korean house at dusk, seen from the side and slightly above (about 20 degrees). The open, flat yard ground fills the middle 80% of the image height and the full width, plain and low in contrast so that characters placed on it stand out.
-Left edge: a low traditional stone wall with a dark gray giwa tile roof, warm sunset light. Right edge: a large wooden main gate (daemun) slightly open, with purple evening mist spilling in. Sky at the very top: orange sunset on the left blending into purple on the right.
-No characters, no animals, no grid or tiles drawn on the ground, no text, no watermark.
+Match the art style of the attached reference image (ink line weight, brush variation, warm saturated colors, one step of shading), but draw a background scene with no characters at all.
+
+A very wide 21:9 background for a 2D mobile lane-defense game, cartoon illustration with Korean folk painting (minhwa) flavor, bold soft ink lines, flat colors with one step of shading.
+Scene: the packed-earth front yard of a traditional Korean house (hanok) at dusk, seen from the side and slightly above (about 20 degrees).
+
+Layout (keep exactly, from left to right):
+- Far left edge (the first 7% of the width): a low traditional Korean stone-and-clay wall with a dark gray giwa tile roof, running from the top to the bottom of the image, lit by warm sunset light.
+- From about 7% to about 66% of the width: the open yard. A wide, flat, empty area of smooth packed earth in warm sandy beige, very plain and low in contrast, with only a few tiny pebbles. Nothing stands in this area: no trees, no rocks, no props, no paths, no grid, no tiles, no lines.
+- At about 66% to 72% of the width: a large traditional Korean wooden main gate (daemun) with a small giwa roof, standing open, with purple evening mist spilling through it into the yard.
+- From about 72% to the right edge: outside the gate, a dark purple misty night path fading into fog.
+
+Vertical layout: the top 16% of the image is the hanok roof eaves and sunset sky (orange on the left, purple on the right); the flat yard ground fills the rest of the height down to the bottom edge.
+Lighting: warm orange sunset light on the left side of the yard, gradually turning cool purple toward the gate on the right.
+The yard ground must be calm and low contrast so that small characters placed on it stand out clearly.
+No characters, no people, no animals, no text, no letters, no watermark. Not a green grass lawn. Not Japanese style. Original design, not resembling Plants vs. Zombies.
 ```
 
 ---
