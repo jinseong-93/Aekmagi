@@ -27,6 +27,22 @@ func test_bot_stage_06_clearable() -> void:
 	_check("stage_06")
 
 
+func test_bot_stage_07_clearable() -> void:
+	_check("stage_07")
+
+
+func test_bot_stage_08_clearable() -> void:
+	_check("stage_08")
+
+
+func test_bot_stage_09_clearable() -> void:
+	_check("stage_09")
+
+
+func test_bot_stage_10_clearable() -> void:
+	_check("stage_10")
+
+
 func test_every_stage_has_bot_test() -> void:
 	var defs := DataLoader.load_all()
 	for id in defs["stage_order"]:

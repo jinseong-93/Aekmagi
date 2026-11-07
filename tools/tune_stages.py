@@ -64,6 +64,7 @@ def main() -> None:
     p.add_argument("--ks", type=float, nargs="+", default=[0.8, 1.0, 1.2, 1.4, 1.6])
     a = p.parse_args()
     best = None
+    fallback = None  # 목표는 못 맞췄지만 "새 수호물 O"는 비상 부적 없이 깨는 가장 센 k
     for k in a.ks:
         stage_gen.write(a.stage, k)
         res = report(a.stage)
@@ -71,9 +72,17 @@ def main() -> None:
         print(f"k={k:.2f}  {'OK ' if ok else '-- '} {why}\n   O {fmt(res.get('O', []))}\n   X {fmt(res.get('X', []))}", flush=True)
         if ok:
             best = k
-    final = best if best is not None else stage_gen.STAGE_K.get(a.stage, 1.0)
+        o = res.get("O", [])
+        if len(o) == 3 and all(w and e == 0 for w, e, _, _ in o):
+            fallback = k
+    if best is not None:
+        final, why = best, "목표 만족"
+    elif fallback is not None:
+        final, why = fallback, "목표 못 맞춤 → O가 비상 부적 없이 깨는 가장 센 값"
+    else:
+        final, why = stage_gen.STAGE_K.get(a.stage, 1.0), "못 찾음(원래 값 유지)"
     stage_gen.write(a.stage, final)
-    print(f"→ {a.stage}: {'찾음' if best is not None else '못 찾음(원래 값 유지)'} k={final}")
+    print(f"→ {a.stage}: {why} k={final}")
 
 
 if __name__ == "__main__":

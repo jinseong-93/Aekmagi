@@ -67,7 +67,8 @@ func _try_build() -> void:
 	# 3) 생산
 	if producer != "":
 		for row in [2, 1, 3, 0, 4]:
-			if sim.guardian_at(row, PRODUCER_COL) == null:
+			# 잡귀가 이미 공격수 뒤까지 들어온 줄엔 다시 놓지 않는다(먹히기만 하고 끝없이 반복됨)
+			if sim.guardian_at(row, PRODUCER_COL) == null and _nearest_spirit_x(row) > PRODUCER_COL + 2.0:
 				if sim.place(producer, row, PRODUCER_COL):
 					return
 				break
