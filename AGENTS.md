@@ -80,4 +80,6 @@
 - art_size_valid: game/assets/chars의 모든 PNG가 투명 배경이고 정해진 크기 범위 안이다.
 - ui_text_no_overflow: UI 글자가 칸을 넘치지 않는다.
 - bot_stage_XX_clearable: 플레이어 조작만 쓰는 봇이 스테이지를 깰 수 있다.
+- sim_deterministic: 같은 시드 + 같은 조작이면 같은 판이 나온다. 아무것도 안 하면 1스테이지는 진다.
+- battle_input_places_guardian: 실제 탭 입력으로 카드 선택 → 칸 배치, 부적 탭 → 줍기가 된다.
 - (추가되는 대로 여기에)

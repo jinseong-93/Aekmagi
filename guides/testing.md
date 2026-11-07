@@ -12,7 +12,15 @@ Godot: **4.7.2-stable**. 아래 `GODOT`는 실행 파일 전체 경로로 바꾼
 - P0: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/p0 -ginclude_subdirs -gexit`
 - P1: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/p1 -ginclude_subdirs -gexit`
 - P0+P1 한 번에: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gexit` (`game/.gutconfig.json`의 dirs 사용)
-- 봇: `TODO` (M2에서 tests/bots/ 실행 방식을 정한 뒤 적는다)
+- 봇: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/bots -gexit`
+  — 봇 로직은 `tests/bots/stage_bot.gd`(place·collect_drop만 사용), 결과는 `tests/bots/results.csv`에 누적.
+- 화면 확인(스크린샷): `xvfb-run -a GODOT --path game --resolution 1920x1080 -s res://tests/screens/capture_battle.gd -- <저장폴더>`
+  — 봇이 1스테이지를 플레이하며 정해진 게임 시각과 결과 화면을 PNG로 저장. 끝에 `lose`를 붙이면 아무것도 안 해서 패배 화면을 찍는다.
+- 첫 화면만: `xvfb-run -a GODOT --path game --write-movie <폴더>/menu.png --fixed-fps 30 --quit-after 20`
+
+주의(headless 입력 테스트): headless는 창 크기가 0이라 화면 늘이기 변환이 1이 아니다. 입력 이벤트를 넣을 때는
+`get_viewport().get_final_transform() * 화면좌표`로 창 좌표로 바꿔 넣는다(tests/p1/test_battle_input.gd 참고).
+주의(시그널 람다): 테스트에서 `sim.<시그널>.connect(func(): ... sim ...)`처럼 람다가 sim을 붙잡으면 서로 참조해 메모리가 샌다. 시그널 인자만 쓴다.
 
 테스트 파일 규칙: `tests/<단계>/test_<QA이름>.gd`, `extends GutTest`, 함수 이름은 `test_<QA이름>`.
 

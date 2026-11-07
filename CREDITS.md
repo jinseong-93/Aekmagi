@@ -3,6 +3,8 @@
 | 리소스 | 출처 | 라이선스 / 조건 | 사용처 |
 |---|---|---|---|
 | (예) 효과음 팩 | Kenney 등 | CC0 (출처 표기 의무 없음, 표기 권장) | 효과음 |
+| Noto Sans KR (가변, 한글·영문만 남긴 부분집합) | google/fonts (Adobe·Google) | SIL OFL 1.1 — 상업 이용 가능, 글꼴 단독 판매 금지. 원문 `game/assets/ui/fonts/NotoSansKR-OFL.txt` | UI 전체 글꼴 (그레이박스용, 최종 글꼴은 M3/M4에 결정) |
+| GUT 9.7.1 | github.com/bitwes/Gut | MIT (`game/addons/gut/LICENSE.md`) | 테스트 프레임워크 (게임 빌드에는 불필요) |
 
 - 캐릭터·배경 그림: Gemini로 생성. 상업 이용 조건을 출시 전에 구글 약관에서 확인하고 여기 적는다.
 - 배경 제거 등 도구(rembg 등)는 라이선스를 확인하고 여기 적는다.
