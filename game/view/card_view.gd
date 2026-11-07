@@ -28,19 +28,31 @@ func setup(id: String, def: Dictionary, color: Color, card_size: Vector2) -> voi
 	_bg.size = card_size
 	add_child(_bg)
 
-	var swatch := Panel.new()
-	swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	swatch.add_theme_stylebox_override("panel", UiStyle.box(color, color.darkened(0.5), 3, 10))
-	swatch.size = Vector2(card_size.x - 36, card_size.x - 52)
-	swatch.position = Vector2(18, 14)
-	add_child(swatch)
-
-	_name = UiStyle.label(def["name"], 24, UiStyle.TEXT, 6)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_name.size = Vector2(card_size.x, swatch.size.y)
-	_name.position = Vector2(0, swatch.position.y)
-	add_child(_name)
+	var art_rect := Rect2(Vector2(10, 6), Vector2(card_size.x - 20, card_size.y - 56))
+	var tex_path := UnitView.CHAR_DIR.path_join(id + ".png")
+	if ResourceLoader.exists(tex_path):
+		# 그림이 있으면 카드에도 그 그림(파일 교체만으로 바뀜). 이름은 그림을 가리지 않게 숨긴다.
+		var art := TextureRect.new()
+		art.texture = load(tex_path)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.position = art_rect.position
+		art.size = art_rect.size
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(art)
+	else:
+		var swatch := Panel.new()
+		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		swatch.add_theme_stylebox_override("panel", UiStyle.box(color, color.darkened(0.5), 3, 10))
+		swatch.size = Vector2(card_size.x - 36, card_size.x - 52)
+		swatch.position = Vector2(18, 14)
+		add_child(swatch)
+		_name = UiStyle.label(def["name"], 24, UiStyle.TEXT, 6)
+		_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_name.size = Vector2(card_size.x, swatch.size.y)
+		_name.position = Vector2(0, swatch.position.y)
+		add_child(_name)
 
 	_cost = UiStyle.label(str(int(def["cost"])), 30, UiStyle.GOLD, 6)
 	_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
