@@ -46,6 +46,7 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.drop_spawned.connect(_on_drop_spawned)
 	sim.drop_removed.connect(_on_drop_removed)
 	sim.emergency_fired.connect(_on_emergency_fired)
+	sim.puddle_changed.connect(func(_r, _c, _on): queue_redraw())
 	sim.battle_ended.connect(_on_battle_ended)
 	queue_redraw()
 
@@ -89,6 +90,15 @@ func _draw() -> void:
 			elif _selected_card != "" and sim.can_place(_selected_card, r, c) == BattleSim.PlaceError.OK:
 				fill = Color(1.0, 0.93, 0.8, 0.22)      # 놓을 수 있는 칸
 			draw_style_box(UiStyle.box(fill, Color(1, 0.95, 0.85, 0.16), 2, 16), rect)
+	# 물웅덩이(물귀신이 지나간 칸): 칸 아래쪽 납작한 물빛 타원
+	var puddle_c := Color.html(lay.L["puddle_color"])
+	for key in sim.puddles:
+		var cr := lay.cell_rect(key.x, key.y)
+		var center := Vector2(cr.get_center().x, cr.end.y - lay.cell * 0.2)
+		draw_set_transform(center, 0.0, Vector2(1.0, 0.32))
+		draw_circle(Vector2.ZERO, lay.cell * 0.42, Color(puddle_c, 0.55))
+		draw_circle(Vector2(-lay.cell * 0.1, -lay.cell * 0.06), lay.cell * 0.18, Color(puddle_c.lightened(0.5), 0.45))
+		draw_set_transform(Vector2.ZERO)
 	# 담장
 	var w := lay.wall_rect()
 	draw_rect(Rect2(w.position.x, w.position.y - 12, w.size.x, w.size.y + 24), Color("#5b4636"))
@@ -125,10 +135,12 @@ func _build_emergency_marks() -> void:
 # ---------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	var slow_tint := Color.html(lay.L["slow_tint"])
 	for s in sim.spirits:
 		var v: Node2D = _views.get(s.uid)
 		if v:
 			v.position = Vector2(lay.x_to_px(lerpf(s.prev_x, s.x, alpha)), lay.row_feet_y(s.row))
+			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
 	for p in sim.projectiles:
 		var v: Node2D = _views.get(p.uid)
 		if v:
@@ -221,6 +233,8 @@ func _on_spirit_died(s: BattleSim.Spirit) -> void:
 func _on_projectile_fired(p: BattleSim.Projectile) -> void:
 	var v := ProjectileView.new()
 	v.size_px = float(lay.L["projectile_size_px"])
+	var colors: Dictionary = lay.L["projectile_colors"]
+	v.color = Color.html(colors.get(p.source_id, colors["default"]))
 	v.position = Vector2(lay.x_to_px(p.x), lay.row_center_y(p.row) - lay.cell * 0.12)
 	_shots.add_child(v)
 	_views[p.uid] = v

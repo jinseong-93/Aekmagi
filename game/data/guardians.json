@@ -41,6 +41,28 @@
       "hp": 1000,
       "unlock_stage": 2,
       "abilities": []
+    },
+    {
+      "id": "cheongsachorong",
+      "name": "청사초롱",
+      "cost": 175,
+      "cooldown_sec": 7.5,
+      "hp": 300,
+      "unlock_stage": 4,
+      "abilities": [
+        {
+          "type": "shoot",
+          "damage": 20,
+          "interval_sec": 1.5,
+          "range_cells": 9.0,
+          "projectile_speed_cells": 6.0
+        },
+        {
+          "type": "slow",
+          "factor": 0.5,
+          "duration_sec": 4.0
+        }
+      ]
     }
   ]
 }

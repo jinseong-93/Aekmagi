@@ -17,6 +17,14 @@
     "haetae": "#c8452f",
     "egg_ghost": "#b9bfcc",
     "jangseung": "#8a5a3c",
-    "honbul": "#5f8dff"
-  }
+    "honbul": "#5f8dff",
+    "cheongsachorong": "#c8503c",
+    "water_ghost": "#4f8f9a"
+  },
+  "projectile_colors": {
+    "default": "#ff7a1f",
+    "cheongsachorong": "#7fd0ff"
+  },
+  "slow_tint": "#9fd4ff",
+  "puddle_color": "#3f86b0"
 }

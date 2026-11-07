@@ -2,7 +2,7 @@ class_name StageBot
 extends RefCounted
 ## 플레이어 조작(place, collect_drop)만 쓰는 단순한 봇. 화면에 보이는 정보만 읽는다.
 ## 카드는 id가 아니라 데이터의 역할로 고른다(새 수호물이 생겨도 봇을 덜 고치게):
-##   생산 = produce 능력, 공격 = shoot 능력, 벽 = 능력 없음(체력으로 버팀)
+##   생산 = produce, 공격 = shoot, 감속 공격 = shoot + slow, 벽 = 능력 없음(체력으로 버팀)
 ## 전략: 부적은 반응 시간 뒤 줍기 → 잡귀가 보이는 줄에 공격수 → 압박받는 줄에 벽 →
 ##       생산을 col 0에 채움 → 공격수를 줄마다 3명까지 → 남는 부적으로 공격수 앞에 벽.
 ##       벽은 압박받는 줄에만 먼저 세운다(일찍 다 세우면 공격수 살 부적이 모자람).
@@ -18,6 +18,7 @@ var sim: BattleSim
 var producer := ""
 var shooter := ""
 var wall := ""
+var slow_shooter := ""   # 공격 + 감속(청사초롱)
 
 
 func _init(battle: BattleSim) -> void:
@@ -28,6 +29,8 @@ func _init(battle: BattleSim) -> void:
 			types.append(a["type"])
 		if types.has("produce") and producer == "":
 			producer = id
+		elif types.has("shoot") and types.has("slow") and slow_shooter == "":
+			slow_shooter = id
 		elif types.has("shoot") and shooter == "":
 			shooter = id
 		elif types.is_empty() and wall == "":
@@ -44,7 +47,7 @@ func step() -> void:
 func _try_build() -> void:
 	# 1) 잡귀가 있는데 공격수가 없는 줄
 	for row in sim.rows:
-		if _spirits_in(row) > 0 and _count(row, shooter) == 0:
+		if _spirits_in(row) > 0 and _shooters(row) == 0:
 			_place_first(shooter, row, SHOOTER_COLS)
 			return
 	# 2) 압박받는 줄(잡귀 2마리 이상, 또는 공격수 3칸 안까지 옴)에만 벽 — 공격수 바로 앞 칸
@@ -64,12 +67,17 @@ func _try_build() -> void:
 	# 4) 공격수를 줄마다 고르게
 	var best_row := -1
 	for row in sim.rows:
-		if _count(row, shooter) < SHOOTER_COLS.size():
-			if best_row < 0 or _count(row, shooter) < _count(best_row, shooter) or \
-					(_count(row, shooter) == _count(best_row, shooter) and _spirits_in(row) > _spirits_in(best_row)):
+		if _shooters(row) < SHOOTER_COLS.size():
+			if best_row < 0 or _shooters(row) < _shooters(best_row) or \
+					(_shooters(row) == _shooters(best_row) and _spirits_in(row) > _spirits_in(best_row)):
 				best_row = row
-	if best_row >= 0 and _place_first(shooter, best_row, SHOOTER_COLS):
-		return
+	if best_row >= 0:
+		# 줄마다 감속 공격수 하나(있으면): 공격수가 이미 하나 있는 줄의 둘째 자리에
+		var card := shooter
+		if slow_shooter != "" and _shooters(best_row) >= 1 and _count(best_row, slow_shooter) == 0:
+			card = slow_shooter
+		if _place_first(card, best_row, SHOOTER_COLS):
+			return
 	# 5) 남는 부적으로 벽(공격수 앞)
 	if wall != "" and sim.talisman >= SPARE_TALISMAN_FOR_EXTRA_WALL:
 		for row in sim.rows:
@@ -108,6 +116,10 @@ func _count(row: int, card: String) -> int:
 		if g != null and g.def_id == card:
 			n += 1
 	return n
+
+
+func _shooters(row: int) -> int:
+	return _count(row, shooter) + (_count(row, slow_shooter) if slow_shooter != "" else 0)
 
 
 func _spirits_in(row: int) -> int:

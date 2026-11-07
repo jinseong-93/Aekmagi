@@ -1,6 +1,6 @@
 class_name Ability
 extends RefCounted
-## 수호물 능력 조각의 바탕. 수치는 data의 abilities 항목(params)에서만 온다.
+## 능력 조각의 바탕(수호물·잡귀 공용). 수치는 data의 abilities 항목(params)에서만 온다.
 ## core/battle_sim.gd가 고정 틱마다 tick()을 부른다. 화면·노드를 참조하지 않는다.
 
 var params: Dictionary
@@ -15,5 +15,11 @@ static func required_params() -> PackedStringArray:
 	return PackedStringArray()
 
 
-func tick(_sim: BattleSim, _unit: BattleSim.Guardian, _dt: float) -> void:
+## unit은 BattleSim.Guardian 또는 BattleSim.Spirit.
+func tick(_sim: BattleSim, _unit, _dt: float) -> void:
 	pass
+
+
+## 이 유닛이 쏘는 투사체에 실을 효과(예: 감속). 없으면 빈 Dictionary.
+func projectile_effect() -> Dictionary:
+	return {}

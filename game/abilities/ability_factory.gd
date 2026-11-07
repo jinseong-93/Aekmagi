@@ -6,6 +6,8 @@ extends RefCounted
 const TYPES := {
 	"shoot": preload("res://abilities/shoot.gd"),
 	"produce": preload("res://abilities/produce.gd"),
+	"slow": preload("res://abilities/slow.gd"),
+	"puddle": preload("res://abilities/puddle.gd"),
 }
 
 

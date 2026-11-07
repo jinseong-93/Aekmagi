@@ -16,6 +16,7 @@ signal guardian_removed(g: Guardian)   # 플레이어가 거둠(환불 없음)
 signal spirit_spawned(s: Spirit)
 signal spirit_hit(s: Spirit)
 signal spirit_died(s: Spirit)
+signal puddle_changed(row: int, col: int, active: bool)
 signal projectile_fired(p: Projectile)
 signal projectile_removed(p: Projectile)
 signal drop_spawned(d: Drop)
@@ -55,6 +56,9 @@ class Spirit:
 	var dps: float
 	var attacking := false
 	var alive := true
+	var slow_factor := 1.0   # 1 = 정상, 0.5 = 절반 속도
+	var slow_left := 0.0     # 감속 남은 초
+	var abilities: Array[Ability] = []
 
 
 class Projectile:
@@ -65,6 +69,8 @@ class Projectile:
 	var speed: float
 	var damage: float
 	var alive := true
+	var source_id := ""         # 쏜 수호물 id (화면에서 색 고르기용)
+	var effects: Dictionary = {} # 맞으면 걸 효과(예: slow_factor, slow_sec)
 
 
 class Drop:
@@ -100,6 +106,7 @@ var projectiles: Array[Projectile] = []
 var drops: Array[Drop] = []
 var card_cooldowns: Dictionary = {}   # card_id → 남은 초
 var emergency_left: Array[int] = []   # 줄별 남은 비상 부적
+var puddles: Dictionary = {}          # Vector2i(row, col) → {expire, factor}
 
 var _rng := RandomNumberGenerator.new()
 var _next_uid := 1
@@ -218,6 +225,7 @@ func tick() -> void:
 
 	_tick_waves()
 	_tick_economy()
+	_tick_puddles()
 	_tick_cooldowns()
 	_tick_guardians()
 	_tick_projectiles()
@@ -265,8 +273,35 @@ func fire_projectile(from: Guardian, damage: float, speed: float) -> void:
 	p.prev_x = p.x
 	p.speed = speed
 	p.damage = damage
+	p.source_id = from.def_id
+	for ability in from.abilities:
+		p.effects.merge(ability.projectile_effect(), true)
 	projectiles.append(p)
 	projectile_fired.emit(p)
+
+
+## 물웅덩이: 이미 있으면 시간만 다시 채운다.
+func add_puddle(row: int, col: int, duration_sec: float, factor: float) -> void:
+	var key := Vector2i(row, col)
+	var is_new := not puddles.has(key)
+	puddles[key] = {"expire": time_sec + duration_sec, "factor": factor}
+	if is_new:
+		puddle_changed.emit(row, col, true)
+
+
+## 수호물 공격 속도 배수(웅덩이 칸이면 느려짐). 1 = 정상.
+func attack_speed_factor(unit) -> float:
+	if unit is Guardian:
+		var p: Variant = puddles.get(Vector2i(unit.row, unit.col))
+		if p != null:
+			return p["factor"]
+	return 1.0
+
+
+## 감속 걸기. 중첩 없음: 더 강한(작은) 배수만 남기고, 남은 시간은 더 긴 쪽.
+func apply_slow(s: Spirit, factor: float, duration_sec: float) -> void:
+	s.slow_factor = minf(s.slow_factor, factor)
+	s.slow_left = maxf(s.slow_left, duration_sec)
 
 
 func spawn_drop(kind: DropKind, amount: int, row: int, x: float) -> void:
@@ -311,6 +346,10 @@ func _spawn_spirit(spirit_id: String, row: int) -> void:
 	s.hp = s.max_hp
 	s.speed = def["speed_cells_per_sec"]
 	s.dps = def["attack_dps"]
+	for ability_def in def.get("abilities", []):
+		var ability := AbilityFactory.create(ability_def)
+		if ability != null:
+			s.abilities.append(ability)
 	spirits.append(s)
 	spirit_spawned.emit(s)
 
@@ -327,6 +366,13 @@ func _tick_economy() -> void:
 			d.alive = false
 			drops.erase(d)
 			drop_removed.emit(d, false)
+
+
+func _tick_puddles() -> void:
+	for key in puddles.keys():
+		if time_sec >= puddles[key]["expire"]:
+			puddles.erase(key)
+			puddle_changed.emit(key.x, key.y, false)
 
 
 func _tick_cooldowns() -> void:
@@ -360,6 +406,8 @@ func _tick_projectiles() -> void:
 					target = s
 		if target != null:
 			_damage_spirit(target, p.damage)
+			if target.alive and p.effects.has("slow_factor"):
+				apply_slow(target, p.effects["slow_factor"], p.effects["slow_sec"])
 			_remove_projectile(p)
 		elif p.x > despawn_x:
 			_remove_projectile(p)
@@ -392,15 +440,22 @@ func _tick_spirits() -> void:
 		if not s.alive:
 			continue
 		s.prev_x = s.x
+		if s.slow_left > 0.0:
+			s.slow_left -= dt
+			if s.slow_left <= 0.0:
+				s.slow_left = 0.0
+				s.slow_factor = 1.0
 		var blocker := _blocking_guardian(s, contact)
 		s.attacking = blocker != null
 		if blocker != null:
-			blocker.hp -= s.dps * dt
+			blocker.hp -= s.dps * s.slow_factor * dt
 			guardian_hit.emit(blocker)
 			if blocker.hp <= 0.0:
 				_kill_guardian(blocker)
 			continue
-		s.x -= s.speed * dt
+		s.x -= s.speed * s.slow_factor * dt
+		for ability in s.abilities:
+			ability.tick(self, s, dt)
 		if s.x <= 0.0:
 			_breach(s.row)
 			if result != Result.PLAYING:

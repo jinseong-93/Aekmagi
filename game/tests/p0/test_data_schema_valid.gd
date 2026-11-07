@@ -46,6 +46,10 @@ func test_every_ability_in_data_is_implemented() -> void:
 		for ability in defs["guardians"][id]["abilities"]:
 			assert_true(AbilityFactory.is_implemented(ability["type"]), "%s: 능력 '%s' 구현 없음" % [id, ability["type"]])
 			assert_eq(AbilityFactory.missing_params(ability).size(), 0, "%s: 빠진 값 %s" % [id, AbilityFactory.missing_params(ability)])
+	for id in defs["spirits"]:
+		for ability in defs["spirits"][id].get("abilities", []):
+			assert_true(AbilityFactory.is_implemented(ability["type"]), "%s: 능력 '%s' 구현 없음" % [id, ability["type"]])
+			assert_eq(AbilityFactory.missing_params(ability).size(), 0, "%s: 빠진 값 %s" % [id, AbilityFactory.missing_params(ability)])
 
 
 func test_stage_references_exist() -> void:

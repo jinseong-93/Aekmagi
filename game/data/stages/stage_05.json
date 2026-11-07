@@ -1,0 +1,252 @@
+{
+  "id": "stage_05",
+  "name": "5. 물귀신 오는 밤",
+  "seed": 5005,
+  "big_waves": [
+    {
+      "time": 190,
+      "label": "물귀신이 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 22,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 40,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 60,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 70,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 80,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 95,
+      "spirit": "honbul"
+    },
+    {
+      "time": 100,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 106,
+      "spirit": "water_ghost"
+    },
+    {
+      "time": 112,
+      "spirit": "honbul"
+    },
+    {
+      "time": 118,
+      "spirit": "egg_ghost"
+    },
+    {
+      "time": 124,
+      "spirit": "honbul"
+    },
+    {
+      "time": 140,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 142,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 147,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 149,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 154,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 156,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 161,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 163,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 168,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 170,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 196.0,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 196.4,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 196.9,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 197.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 197.8,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 198.2,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 198.7,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 199.2,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 199.6,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 200.1,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 200.5,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 200.9,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 201.4,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 201.8,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 202.3,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 202.8,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 203.2,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 203.7,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 204.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 204.6,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 205.0,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 205.4,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 205.9,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 206.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 206.8,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 207.2,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 207.7,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 208.2,
+      "spirit": "honbul",
+      "lane": 4
+    }
+  ]
+}

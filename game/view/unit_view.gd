@@ -13,6 +13,7 @@ var _body: Node2D
 var _hp_back: ColorRect
 var _hp_fill: ColorRect
 var _flash_tween: Tween
+var _tint := Color.WHITE   # 평소 색(감속되면 푸르게). 번쩍인 뒤 이 색으로 돌아온다.
 
 
 func setup(id: String, display_name: String, color: Color, size_px: float, spirit: bool) -> void:
@@ -89,7 +90,16 @@ func flash() -> void:
 		return
 	_body.modulate = HIT_FLASH
 	_flash_tween = create_tween()
-	_flash_tween.tween_property(_body, "modulate", Color.WHITE, 0.1)
+	_flash_tween.tween_property(_body, "modulate", _tint, 0.1)
+
+
+## 상태 색(감속 등). 같은 색이면 아무것도 안 함.
+func set_tint(c: Color) -> void:
+	if c == _tint:
+		return
+	_tint = c
+	if not (_flash_tween and _flash_tween.is_running()):
+		_body.modulate = _tint
 
 
 ## 공격: 살짝 뒤로 젖혔다가 앞으로 기울기.

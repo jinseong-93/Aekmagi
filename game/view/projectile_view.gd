@@ -1,11 +1,12 @@
 class_name ProjectileView
 extends Node2D
-## 해태 불꽃(임시): 주황 원 + 밝은 속.
+## 투사체(임시): 색 원 + 밝은 속 + 꼬리. 색은 layout.json의 projectile_colors(쏜 수호물별).
 
 var size_px: float
+var color := Color("#ff7a1f")
 
 
 func _draw() -> void:
-	draw_circle(Vector2(-size_px * 0.35, 0), size_px * 0.32, Color(1.0, 0.45, 0.1, 0.35))
-	draw_circle(Vector2.ZERO, size_px * 0.5, Color("#ff7a1f"))
-	draw_circle(Vector2(size_px * 0.1, -size_px * 0.05), size_px * 0.26, Color("#ffe08a"))
+	draw_circle(Vector2(-size_px * 0.35, 0), size_px * 0.32, Color(color, 0.35))
+	draw_circle(Vector2.ZERO, size_px * 0.5, color)
+	draw_circle(Vector2(size_px * 0.1, -size_px * 0.05), size_px * 0.26, color.lightened(0.55))

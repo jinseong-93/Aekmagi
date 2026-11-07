@@ -1,27 +1,101 @@
 {
   "type": "object",
-  "required": ["wall_px", "cell_px", "spawn_zone_px", "card_bar_px", "bottom_margin_px", "unit_box_px",
-               "drop_size_px", "drop_tap_radius_px", "projectile_size_px", "card_size_px", "placeholder_colors"],
+  "required": [
+    "wall_px",
+    "cell_px",
+    "spawn_zone_px",
+    "card_bar_px",
+    "bottom_margin_px",
+    "unit_box_px",
+    "drop_size_px",
+    "drop_tap_radius_px",
+    "projectile_size_px",
+    "card_size_px",
+    "placeholder_colors",
+    "projectile_colors",
+    "slow_tint",
+    "puddle_color"
+  ],
   "additionalProperties": false,
   "properties": {
-    "wall_px": { "type": "integer", "minimum": 0 },
-    "cell_px": { "type": "integer", "minimum": 1 },
-    "spawn_zone_px": { "type": "integer", "minimum": 0 },
-    "card_bar_px": { "type": "integer", "minimum": 0 },
-    "bottom_margin_px": { "type": "integer", "minimum": 0 },
-    "unit_box_px": { "type": "integer", "minimum": 1 },
-    "drop_size_px": { "type": "integer", "minimum": 1 },
-    "drop_tap_radius_px": { "type": "integer", "minimum": 1 },
-    "projectile_size_px": { "type": "integer", "minimum": 1 },
+    "wall_px": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cell_px": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "spawn_zone_px": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "card_bar_px": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bottom_margin_px": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unit_box_px": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "drop_size_px": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "drop_tap_radius_px": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "projectile_size_px": {
+      "type": "integer",
+      "minimum": 1
+    },
     "card_size_px": {
       "type": "object",
-      "required": ["w", "h"],
+      "required": [
+        "w",
+        "h"
+      ],
       "additionalProperties": false,
-      "properties": { "w": { "type": "integer", "minimum": 1 }, "h": { "type": "integer", "minimum": 1 } }
+      "properties": {
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     },
     "placeholder_colors": {
       "type": "object",
-      "additionalProperties": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "projectile_colors": {
+      "type": "object",
+      "required": [
+        "default"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "slow_tint": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "puddle_color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
     }
   }
 }
