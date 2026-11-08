@@ -200,6 +200,24 @@ The background must cover the whole square edge to edge. No rounded corners, no 
 No text, no letters, no numbers, no Chinese characters, no watermark. Not pixel art, not 3D, not photorealistic, not anime.
 ```
 
+
+## [제목 로고] → art_raw/ui/title_logo.png (2026-11-08, 사용자: "제목 로고 프롬프트도 줘")
+> 주의: Gemini는 한글 글자를 자주 틀림 — "액막이" 세 글자의 획을 꼭 확인. 해태 그림 첨부 안 함(글자 정확도가 우선). 초록 배경으로 받아 가져오기 도구로 투명하게 → 첫 화면 제목 자리.
+> 몇 번 해도 틀리면 대안: 무료 한글 붓 글꼴(예: 나눔손글씨 붓, OFL)로 제목만 바꾸기.
+
+```
+A game title logo, wide horizontal layout (about 3:1), centered, with wide empty margins on all sides.
+The logo is exactly these three Korean letters: 액막이 (Hangul: 액, 막, 이 — "aek-mak-i"). Spell them exactly; every stroke must be correct and clearly readable. No other letters, no English, no Chinese characters.
+Style: bold, energetic traditional Korean brush calligraphy (seoye), thick black ink strokes with dry-brush texture at the ends, slightly playful and friendly like a cute cartoon game, not scary. Each letter has a thin cream outline so it stays readable on both light and dark backgrounds.
+Accent: a small red square seal stamp (dojang) at the lower right of the last letter, filled red with abstract white marks only (no readable characters).
+Background: a plain, perfectly flat pure chroma-key green (#00FF00) background. No green anywhere in the logo. No shadow, no gradient, no texture, no scenery behind the letters.
+No watermark, no frame, no border. Not 3D, not pixel art.
+```
+글자가 틀렸을 때 덧붙이기:
+```
+The letters are wrong. Write exactly 액막이: first 액 (ㅇ+ㅐ+ㄱ), then 막 (ㅁ+ㅏ+ㄱ), then 이 (ㅇ+ㅣ). Keep the same style.
+```
+
 ---
 
 ## 결과가 아쉬울 때 덧붙일 문장
