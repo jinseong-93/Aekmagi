@@ -426,9 +426,6 @@
       "required": [
         "bg_gate_center_frac",
         "bar_alpha",
-        "wall_color",
-        "wall_alpha",
-        "wall_edge_alpha",
         "cell_gap_px",
         "cell_radius_px",
         "cell_fill",
@@ -438,7 +435,8 @@
         "cell_seam_alpha",
         "cell_place_alpha",
         "bg_usable_width_frac",
-        "gate_mist"
+        "gate_mist",
+        "stone_wall"
       ],
       "additionalProperties": false,
       "properties": {
@@ -447,18 +445,6 @@
           "minimum": 0
         },
         "bar_alpha": {
-          "type": "number",
-          "minimum": 0
-        },
-        "wall_color": {
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}$"
-        },
-        "wall_alpha": {
-          "type": "number",
-          "minimum": 0
-        },
-        "wall_edge_alpha": {
           "type": "number",
           "minimum": 0
         },
@@ -533,6 +519,78 @@
             "breath_sec": {
               "type": "number",
               "exclusiveMinimum": 0
+            }
+          }
+        },
+        "stone_wall": {
+          "type": "object",
+          "required": [
+            "mortar",
+            "stones",
+            "outline",
+            "row_px",
+            "stone_min_px",
+            "stone_max_px",
+            "top_rise_px",
+            "cap",
+            "cap_dark",
+            "cap_px",
+            "shadow_px",
+            "shadow_alpha"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mortar": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "stones": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            },
+            "outline": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "row_px": {
+              "type": "number",
+              "minimum": 8
+            },
+            "stone_min_px": {
+              "type": "number",
+              "minimum": 8
+            },
+            "stone_max_px": {
+              "type": "number",
+              "minimum": 8
+            },
+            "top_rise_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cap": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "cap_dark": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "cap_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shadow_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "shadow_alpha": {
+              "type": "number",
+              "minimum": 0
             }
           }
         }

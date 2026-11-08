@@ -109,19 +109,98 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, lay.cell * 0.42, Color(puddle_c, 0.55))
 		draw_circle(Vector2(-lay.cell * 0.1, -lay.cell * 0.06), lay.cell * 0.18, Color(puddle_c.lightened(0.5), 0.45))
 		draw_set_transform(Vector2.ZERO)
-	# 담장
+	# 담장: 돌담(둥근 돌을 엇갈려 쌓고 위에 짚 이엉) + 마당 쪽 그림자
 	var w := lay.wall_rect()
-	# 담장 칸: 배경 그림의 담이 비치도록 옅게만 덮고, 마당과의 경계선만 진하게
-	var wall_c := Color.html(sc["wall_color"])
-	draw_rect(Rect2(w.position.x, w.position.y - 12, w.size.x, w.size.y + 24), Color(wall_c, float(sc["wall_alpha"])))
-	draw_rect(Rect2(w.end.x - 14, w.position.y - 12, 14, w.size.y + 24), Color(wall_c, float(sc["wall_edge_alpha"])))
-	for r in lay.rows:  # 기와 줄눈
-		draw_line(Vector2(w.position.x, lay.grid_top() + r * lay.cell), Vector2(w.end.x, lay.grid_top() + r * lay.cell), Color(0, 0, 0, 0.25), 2.0)
+	_draw_stone_wall(stone_wall_rect(lay), sc["stone_wall"])
 	# 패배한 줄 강조
 	if sim.result == BattleSim.Result.LOST and sim.breached_row >= 0:
 		var lane := Rect2(w.position.x, lay.grid_top() + sim.breached_row * lay.cell, g.end.x - w.position.x, lay.cell)
 		draw_rect(lane, Color(UiStyle.DANGER, 0.28))
 		draw_rect(lane, UiStyle.DANGER, false, 6.0)
+
+
+## 돌담이 차지하는 곳: 담장 칸 폭, 첫 줄보다 조금 위(풍경 띠로 솟음)부터 화면 아래까지.
+static func stone_wall_rect(layout: BattleLayout) -> Rect2:
+	var w := layout.wall_rect()
+	var top := w.position.y - float(layout.L["scene"]["stone_wall"]["top_rise_px"])
+	return Rect2(w.position.x, top, w.size.x, layout.viewport_size.y - top)
+
+
+## 돌 배치(화면 전용, 늘 같은 모양): 줄마다 반 개씩 엇갈리고 폭은 정해진 범위에서 고르게 섞음.
+## 돌려주는 값: [Rect2 돌 영역, 색 번호] 목록. 그리기와 테스트가 같이 씀.
+const MIN_STONE_SLIVER_PX := 18.0
+
+
+static func stone_layout(rect: Rect2, cfg: Dictionary) -> Array:
+	var out := []
+	var row_h := float(cfg["row_px"])
+	var lo := float(cfg["stone_min_px"])
+	var hi := float(cfg["stone_max_px"])
+	var n_colors: int = cfg["stones"].size()
+	var y := rect.position.y + float(cfg["cap_px"]) * 0.6
+	var row := 0
+	var h := 7
+	while y < rect.end.y:
+		var x := rect.position.x - (hi * 0.5 if row % 2 == 1 else 0.0)
+		while x < rect.end.x:
+			h = (h * 1103515245 + 12345) & 0x7fffffff   # 고정 수열(게임 RNG 아님)
+			var wpx := lo + (hi - lo) * float(h % 1000) / 999.0
+			# 돌마다 높이·위아래 위치를 조금씩 달리해 줄이 너무 반듯하지 않게
+			var hpx := row_h * (0.82 + 0.18 * float((h / 1000) % 100) / 99.0)
+			var dy := (row_h - hpx) * float((h / 100000) % 100) / 99.0
+			var r := Rect2(x, y + dy, wpx, hpx).intersection(rect)
+			if r.size.x > MIN_STONE_SLIVER_PX:   # 가장자리 가는 조각은 빼고 흙이 보이게
+				out.append([r, h % n_colors])
+			x += wpx
+		y += row_h
+		row += 1
+	return out
+
+
+func _draw_stone_wall(rect: Rect2, cfg: Dictionary) -> void:
+	var outline := Color.html(cfg["outline"])
+	# 마당 쪽 그림자(담 오른쪽으로 옅게)
+	var sh := float(cfg["shadow_px"])
+	var sa := float(cfg["shadow_alpha"])
+	draw_polygon(PackedVector2Array([Vector2(rect.end.x, rect.position.y), Vector2(rect.end.x + sh, rect.position.y),
+		Vector2(rect.end.x + sh, rect.end.y), Vector2(rect.end.x, rect.end.y)]),
+		PackedColorArray([Color(0, 0, 0, sa), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, sa)]))
+	draw_rect(rect, Color.html(cfg["mortar"]))   # 돌 사이 흙
+	var stones: Array = cfg["stones"]
+	for st in stone_layout(rect, cfg):
+		var r: Rect2 = st[0]
+		var c := Color.html(stones[st[1]])
+		var box := StyleBoxFlat.new()
+		box.bg_color = c
+		box.border_color = outline
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(int(minf(r.size.x, r.size.y) * 0.45))
+		box.shadow_color = Color(0, 0, 0, 0)
+		draw_style_box(box, r.grow(-2.0))
+		# 아래쪽 그늘·위쪽 빛 한 줄씩(둥글게 보이게)
+		draw_line(Vector2(r.position.x + r.size.x * 0.25, r.end.y - 6), Vector2(r.end.x - r.size.x * 0.25, r.end.y - 6), Color(c.darkened(0.25), 0.9), 3.0)
+		draw_line(Vector2(r.position.x + r.size.x * 0.3, r.position.y + 7), Vector2(r.end.x - r.size.x * 0.35, r.position.y + 7), Color(c.lightened(0.25), 0.8), 2.0)
+	# 위에 덮은 짚 이엉: 둥근 덩어리 + 짚 결
+	var cap_h := float(cfg["cap_px"])
+	var cap := Rect2(rect.position.x - 6, rect.position.y - cap_h * 0.4, rect.size.x + 12, cap_h)
+	var cb := StyleBoxFlat.new()
+	cb.bg_color = Color.html(cfg["cap"])
+	cb.border_color = outline
+	cb.set_border_width_all(2)
+	cb.set_corner_radius_all(int(cap_h * 0.5))
+	draw_style_box(cb, cap)
+	# 이엉 아랫단(조금 어둡게)으로 두께감
+	var lower := StyleBoxFlat.new()
+	lower.bg_color = Color.html(cfg["cap"]).darkened(0.18)
+	lower.set_corner_radius_all(int(cap_h * 0.3))
+	draw_style_box(lower, Rect2(cap.position.x + 4, cap.end.y - cap_h * 0.35, cap.size.x - 8, cap_h * 0.3))
+	var dark := Color.html(cfg["cap_dark"])
+	var i := 0
+	var sx := cap.position.x + 10
+	while sx < cap.end.x - 8:
+		draw_line(Vector2(sx, cap.position.y + 6), Vector2(sx + 6, cap.end.y - 5), dark, 2.0)
+		sx += 11 + (i % 3) * 3
+		i += 1
 
 
 ## 배경 그림을 그릴 자리: 높이는 화면에 맞추고, 그림 속 대문 가운데(gate_frac)를 잡귀 등장 위치(spawn_px)에 맞춘다.
