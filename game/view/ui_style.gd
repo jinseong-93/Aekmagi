@@ -78,3 +78,21 @@ static func safe_left_px(vp: Vector2) -> float:
 	if win.x <= 0:
 		return 0.0
 	return safe.position.x * vp.x / float(win.x)
+
+
+## 캐릭터 작은 그림(그림이 없으면 색 네모 — 아트 규칙). 마당 고르기·결과 화면이 같이 씀.
+static func char_icon(id: String, px: float) -> Control:
+	var path := UnitView.CHAR_DIR.path_join(id + ".png")
+	if ResourceLoader.exists(path):
+		var tr := TextureRect.new()
+		tr.texture = load(path)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.size = Vector2(px, px)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return tr
+	var box := ColorRect.new()
+	box.color = Color.html(DataDB.layout["placeholder_colors"].get(id, "#888888"))
+	box.size = Vector2(px, px)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box

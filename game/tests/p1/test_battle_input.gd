@@ -82,7 +82,7 @@ func test_talisman_counter_counts_up_to_exact_value() -> void:
 
 
 func test_tap_skips_result_animation() -> void:
-	battle.hud.show_result(true, {"has_next": true, "unlocked_names": []})
+	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": []})
 	await wait_process_frames(2)
 	await _tap(Vector2(50, 600))
 	await wait_process_frames(1)

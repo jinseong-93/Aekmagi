@@ -163,24 +163,10 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	return b
 
 
-## 캐릭터 작은 그림(그림이 없으면 색 네모 — 아트 규칙).
 func _icon(id: String, pos: Vector2, px: float = ICON_PX) -> Control:
-	var path := UnitView.CHAR_DIR.path_join(id + ".png")
-	if ResourceLoader.exists(path):
-		var tr := TextureRect.new()
-		tr.texture = load(path)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.size = Vector2(px, px)
-		tr.position = pos
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		return tr
-	var box := ColorRect.new()
-	box.color = Color.html(DataDB.layout["placeholder_colors"].get(id, "#888888"))
-	box.size = Vector2(px, px)
-	box.position = pos
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return box
+	var c := UiStyle.char_icon(id, px)
+	c.position = pos
+	return c
 
 
 ## 지킨 마당: 오른쪽 아래에 비스듬한 붉은 "지킴" 도장.

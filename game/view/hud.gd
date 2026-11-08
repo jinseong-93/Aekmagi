@@ -335,7 +335,12 @@ func _thicken_gate_fog() -> void:
 	t.tween_callback(fog.queue_free)
 
 
-## 결과 패널. info: { has_next: bool, unlocked_names: Array[String] } — battle.gd가 채워 준다.
+## 결과 패널(한지 + 도장). info: { has_next: bool, unlocked_ids: Array[String] } — battle.gd가 채워 준다.
+## 2026-11-08 다듬기: 마당 고르기와 같은 한지 카드, 이기면 붉은 "지킴" 도장이 쾅, 지면 먹색 "뚫림" 도장.
+## 물리친 잡귀·남은 비상 부적, 새 수호물은 그림과 이름으로.
+var result_panel: Panel   # 테스트·확인용
+
+
 func show_result(won: bool, info: Dictionary) -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.0)
@@ -343,29 +348,58 @@ func show_result(won: bool, info: Dictionary) -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 
-	var unlocked: Array = info.get("unlocked_names", [])
+	var unlocked: Array = info.get("unlocked_ids", [])
+	var paper := Color("#f1e2bf")
+	var ink := Color("#3a2418")
+	var seal := Color("#b8322a")
 	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.box(Color("#2b1d17"), UiStyle.GOLD if won else UiStyle.DANGER, 6, 24))
-	panel.size = Vector2(760, 470 if won and not unlocked.is_empty() else 420)
+	panel.add_theme_stylebox_override("panel", UiStyle.box(paper, Color("#8a6a4a"), 5, 24))
+	panel.size = Vector2(800, 520 if won and not unlocked.is_empty() else 420)
 	panel.position = (lay.viewport_size - panel.size) * 0.5
 	panel.pivot_offset = panel.size * 0.5
 	dim.add_child(panel)
+	result_panel = panel
 
-	var title := UiStyle.label("마당을 지켜냈다!" if won else "잡귀가 담장을 넘었다", 64, UiStyle.GOLD if won else Color("#ffb3a8"), 8)
-	title.size = Vector2(panel.size.x, 100)
-	title.position = Vector2(0, 50)
+	var title := UiStyle.label("마당을 지켜냈다!" if won else "잡귀가 담장을 넘었다", 60, ink if won else Color("#8a1f18"), 0)
+	title.size = Vector2(panel.size.x, 90)
+	title.position = Vector2(0, 44)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(title)
-	var sub_text := "해질녘 마당이 조용해졌다." if won else "붉게 표시된 줄을 막아 보자."
-	if won and not unlocked.is_empty():
-		sub_text = "새 수호물: " + ", ".join(unlocked)
-	var sub := UiStyle.label(sub_text, 34 if won and not unlocked.is_empty() else 30, UiStyle.GOLD if won and not unlocked.is_empty() else UiStyle.TEXT)
-	if unlocked.is_empty() or not won:
-		sub.add_theme_font_override("font", UiStyle.FONT_REGULAR)
-	sub.size = Vector2(panel.size.x, 50)
-	sub.position = Vector2(0, 160)
+	var sub := UiStyle.label("해질녘 마당이 조용해졌다." if won else "붉게 표시된 줄을 막아 보자.", 28, Color(ink, 0.8), 0)
+	sub.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	sub.size = Vector2(panel.size.x, 44)
+	sub.position = Vector2(0, 132)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(sub)
+	var em_total := sim.rows * int(sim.balance["emergency_talisman_per_lane"])
+	var em_left := 0
+	for n in sim.emergency_left:
+		em_left += n
+	var stats := UiStyle.label("물리친 잡귀 %d  ·  남은 비상 부적 %d / %d" % [sim.spirits_defeated, em_left, em_total], 26, Color(ink, 0.65), 0)
+	stats.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	stats.size = Vector2(panel.size.x, 40)
+	stats.position = Vector2(0, 180)
+	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(stats)
+
+	if won and not unlocked.is_empty():
+		var cap := UiStyle.label("새 수호물", 26, seal, 0)
+		cap.size = Vector2(panel.size.x, 36)
+		cap.position = Vector2(0, 232)
+		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		panel.add_child(cap)
+		var w := 150.0
+		var x0 := (panel.size.x - unlocked.size() * w) * 0.5
+		for i in unlocked.size():
+			var id: String = unlocked[i]
+			var icon := UiStyle.char_icon(id, 84.0)
+			icon.position = Vector2(x0 + i * w + (w - 84.0) * 0.5, 268)
+			panel.add_child(icon)
+			var nm := UiStyle.label(sim.guardian_defs[id]["name"], 24, ink, 0)
+			nm.size = Vector2(w, 34)
+			nm.position = Vector2(x0 + i * w, 354)
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			panel.add_child(nm)
 
 	var primary: Button
 	if won and info.get("has_next", false):
@@ -376,9 +410,9 @@ func show_result(won: bool, info: Dictionary) -> void:
 	else:
 		primary = make_button("다시 하기", UiStyle.GOLD)
 		primary.pressed.connect(func(): retry_pressed.emit())
-	var secondary := make_button("마당 고르기", Color("#bfb3a6"))
+	var secondary := make_button("마당 고르기", Color("#d9c9ad"))
 	secondary.pressed.connect(func(): select_pressed.emit())
-	var by := panel.size.y - 150
+	var by := panel.size.y - 136
 	if primary:
 		primary.position = Vector2(panel.size.x * 0.5 - primary.size.x - 16, by)
 		panel.add_child(primary)
@@ -386,6 +420,25 @@ func show_result(won: bool, info: Dictionary) -> void:
 	else:
 		secondary.position = Vector2((panel.size.x - secondary.size.x) * 0.5, by)
 	panel.add_child(secondary)
+
+	# 도장: 패널 오른쪽 위 모서리에 비스듬히. 패널이 뜬 뒤 크게 → 쾅(이기면 붉게, 지면 먹색)
+	var stamp := Panel.new()
+	stamp.name = "Stamp"
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sc := seal if won else ink
+	stamp.add_theme_stylebox_override("panel", UiStyle.box(Color(sc, 0.1), sc, 6, 14))
+	stamp.size = Vector2(150, 86)
+	stamp.position = Vector2(panel.size.x - stamp.size.x + 26, -28)
+	stamp.pivot_offset = stamp.size * 0.5
+	stamp.rotation = -0.2
+	var sl := UiStyle.label("지킴" if won else "뚫림", 44, sc, 0)
+	sl.size = stamp.size
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	stamp.add_child(sl)
+	panel.add_child(stamp)
+	stamp.modulate.a = 0.0
+	stamp.scale = Vector2(2.2, 2.2)
 
 	# 패배는 뚫린 줄을 먼저 보여 주고(0.6초) 패널을 띄운다. 승리는 짧은 여운 뒤.
 	panel.modulate.a = 0.0
@@ -400,6 +453,10 @@ func show_result(won: bool, info: Dictionary) -> void:
 	t.tween_property(dim, "color:a", 0.45, 0.25)
 	t.parallel().tween_property(panel, "modulate:a", 1.0, 0.25)
 	t.parallel().tween_property(panel, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(stamp, "modulate:a", 1.0, 0.06)
+	t.parallel().tween_property(stamp, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(panel, "position:y", panel.position.y + 6.0, 0.05)   # 도장 찍는 순간 패널이 살짝 눌림
+	t.tween_property(panel, "position:y", panel.position.y, 0.1)
 
 
 ## 잠깐 멈춤 메뉴. 게임이 멈춘(tree.paused) 동안에도 눌리도록 WHEN_PAUSED.

@@ -122,12 +122,11 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 	if won:
 		_victory_slowmo()
 	var number := DataLoader.stage_number(stage_id)
-	var names: Array = []
+	var unlocked: Array = []
 	if won:
 		SaveManager.mark_cleared(stage_id)
-		for id in DataLoader.unlocks_after(number, DataDB.guardians):
-			names.append(DataDB.guardians[id]["name"])
-	hud.show_result(won, {"has_next": DataDB.next_stage_id(stage_id) != "", "unlocked_names": names})
+		unlocked = DataLoader.unlocks_after(number, DataDB.guardians)
+	hud.show_result(won, {"has_next": DataDB.next_stage_id(stage_id) != "", "unlocked_ids": unlocked})
 
 
 ## 클라이맥스: 마지막 퇴치 순간 잠깐 느리게(히트스톱 느낌) → 원래 속도. 판은 이미 끝나 결과엔 영향 없음.
