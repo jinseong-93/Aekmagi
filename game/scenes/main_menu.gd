@@ -37,14 +37,14 @@ func _ready() -> void:
 	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size = Vector2(vp.x, 200)
-	title.position = Vector2(0, vp.y * 0.3)
+	title.position = Vector2(0, vp.y * 0.21)
 	title.pivot_offset = title.size * 0.5
 	add_child(title)
 	var tag := UiStyle.label(cfg["tagline"], 46, UiStyle.GOLD, 10)
 	tag.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.size = Vector2(vp.x, 70)
-	tag.position = Vector2(0, title.position.y + 190)
+	tag.position = Vector2(0, title.position.y + title.get_minimum_size().y)
 	add_child(tag)
 
 	start_button = Hud.make_button("마당 지키러 가기", UiStyle.GOLD)

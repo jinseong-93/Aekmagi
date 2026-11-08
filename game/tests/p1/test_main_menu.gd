@@ -57,3 +57,16 @@ func test_start_button_clear_of_characters() -> void:
 		var w: float = h * 0.9
 		var r := Rect2(u.position.x - w * 0.5, u.position.y - h, w, h)
 		assert_false(b.intersects(r), "버튼이 %s와 겹침" % u.name)
+
+
+## 제목·문구·버튼이 서로 겹치지 않는다(2026-11-08 버튼을 올렸더니 문구와 붙었음).
+func test_title_tagline_button_do_not_overlap() -> void:
+	var rects := []
+	for l in menu.find_children("*", "Label", true, false):
+		if l.get_parent() == menu and l.text != "":
+			var sz: Vector2 = l.get_minimum_size()
+			rects.append(Rect2(l.position + Vector2((l.size.x - sz.x) * 0.5, 0), sz))
+	rects.append(menu.start_button.get_global_rect())
+	for i in rects.size():
+		for j in range(i + 1, rects.size()):
+			assert_false(rects[i].intersects(rects[j]), "%d번과 %d번이 겹침" % [i, j])
