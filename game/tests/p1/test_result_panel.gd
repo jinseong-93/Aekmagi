@@ -37,6 +37,13 @@ func _assert_inside(panel: Panel, vp: Vector2) -> void:
 		assert_lte(c.position.y + c.size.y, panel.size.y + 0.5, "%s 아래로 넘침" % c.name)
 	assert_gte(panel.position.x, 0.0)
 	assert_lte(panel.position.x + panel.size.x, vp.x)
+	# 버튼이 글자를 덮지 않음(2026-11-08 새 수호물 이름과 버튼이 붙었음)
+	for bt in panel.get_children():
+		if bt is Button:
+			for l in panel.get_children():
+				if l is Label:
+					var lr := Rect2(l.position, Vector2(l.size.x, l.get_minimum_size().y))
+					assert_false(Rect2(bt.position, bt.size).intersects(lr), "'%s' 버튼이 '%s' 글자와 겹침" % [bt.text, l.text])
 	var stamp: Control = panel.get_node("Stamp")
 	assert_gte(panel.position.y + stamp.position.y, 0.0, "도장이 화면 위로 안 나감")
 	assert_lte(panel.position.x + stamp.position.x + stamp.size.x, vp.x, "도장이 화면 오른쪽 안")
