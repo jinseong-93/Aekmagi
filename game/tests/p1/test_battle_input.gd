@@ -121,3 +121,24 @@ func test_camera_at_rest_matches_no_camera() -> void:
 	assert_not_null(cam)
 	assert_eq(cam.position, battle.lay.viewport_size * 0.5, "평소엔 화면 가운데")
 	assert_eq(cam.zoom, Vector2.ONE)
+
+
+# QA ui_text_no_overflow: 수호물 설명 창의 글자가 창 안에 들어간다(2026-11-08 장승 설명 둘째 줄이 잘렸던 실수).
+func test_card_tip_text_fits_for_every_guardian() -> void:
+	GameState.current_stage_id = DataDB.stage_order[-1]   # 마지막 스테이지 = 모든 카드
+	var full: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(full)
+	await wait_process_frames(2)
+	GameState.clear()
+	for id in DataDB.guardians:
+		assert_true(full.sim.card_cooldowns.has(id), "마지막 스테이지에 %s 카드가 있어야 검사 가능" % id)
+		full.hud._show_card_tip(id)
+		await wait_process_frames(1)
+		var tip: Panel = full.hud._tip
+		for child in tip.get_children():
+			if child is Label:
+				var bottom: float = child.position.y + child.get_line_count() * child.get_line_height()
+				assert_lte(bottom, tip.size.y, "%s 설명 글자가 창 밖으로 넘침" % id)
+				if child.autowrap_mode == TextServer.AUTOWRAP_OFF:
+					assert_lte(child.position.x + child.get_minimum_size().x, tip.size.x, "%s 글자가 옆으로 넘침" % id)
+		full.hud._hide_card_tip()

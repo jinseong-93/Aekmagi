@@ -132,7 +132,7 @@ func _show_card_tip(card_id: String) -> void:
 	_tip = Panel.new()
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tip.add_theme_stylebox_override("panel", UiStyle.box(Color(0.12, 0.08, 0.06, 0.95), UiStyle.GOLD, 3, 14))
-	_tip.size = Vector2(460, 150)
+	_tip.size = Vector2(520, 150)
 	var x := clampf(card.position.x, 16.0, lay.viewport_size.x - _tip.size.x - 16.0)
 	_tip.position = Vector2(x, float(lay.L["card_bar_px"]) + 8.0)
 	var name := UiStyle.label(def["name"], 32, UiStyle.GOLD, 0)
@@ -146,8 +146,13 @@ func _show_card_tip(card_id: String) -> void:
 	desc.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.position = Vector2(18, 84)
-	desc.size = Vector2(_tip.size.x - 36, 60)
+	desc.size = Vector2(_tip.size.x - 36, 0)
 	_tip.add_child(desc)
+	# 설명이 이 폭에서 몇 줄인지 글꼴로 직접 재서 창 높이를 정함(글자가 창 밖으로 넘치지 않게 — QA ui_text_no_overflow).
+	# Label의 줄 수는 화면에 그려지기 전엔 1줄로 나와서 쓰지 않는다(2026-11-08 확인).
+	var text_h := UiStyle.FONT_REGULAR.get_multiline_string_size(def["desc"], HORIZONTAL_ALIGNMENT_LEFT, desc.size.x, 24).y
+	desc.size.y = text_h
+	_tip.size.y = desc.position.y + text_h + 16.0
 	add_child(_tip)
 	_tip.modulate.a = 0.0
 	create_tween().tween_property(_tip, "modulate:a", 1.0, 0.12)
