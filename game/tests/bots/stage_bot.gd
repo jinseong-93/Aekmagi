@@ -6,6 +6,10 @@ extends RefCounted
 ## 전략: 부적은 반응 시간 뒤 줍기 → 잡귀가 보이는 줄에 공격수 → 압박받는 줄에 벽 →
 ##       생산을 col 0에 채움 → 공격수를 줄마다 3명까지 → 남는 부적으로 공격수 앞에 벽.
 ##       벽은 압박받는 줄에만 먼저 세운다(일찍 다 세우면 공격수 살 부적이 모자람).
+## 전략 "wall"(장승 도배, 2026-11-08 사용자가 실제로 쓴 전략: "부적 짖고 쿨마다 라인에 몬스터오면 장승 새우고
+##       부적 4~5개정도 짖고나서 공격 건물짖기 시작하고 장승 계속 짖고있으면 걍 너무. 쉽게 꺠지네"):
+##       잡귀가 온 줄에 장승을 앞쪽에 세우고(대기마다) → 걸개 5개 → 공격수, 무너지는 장승은 계속 다시 세움.
+##       난이도는 두 전략 중 더 잘하는 쪽으로 잰다(BotRunner.play_best) — 한 전략만 쉬우면 그게 사람에게도 쉬운 길.
 
 const REACTION_MIN_SEC := 0.3   # 부적을 줍기까지 반응 시간: 판(시드)마다 이 사이에서 고정 — 사람마다 손 빠르기가 다르듯
 const REACTION_MAX_SEC := 1.2   # (2026-11-08 하늘 부적이 없어지고 줄이 파일에 고정되자 시드끼리 판이 똑같아져서 봇 쪽에 차이를 둠)
@@ -16,6 +20,9 @@ const CLUMP_MIN := 4          # 도깨비를 쓸 만한 무더기 크기
 const PRESSURE_DISTANCE := 3.0
 const SPARE_TALISMAN_FOR_EXTRA_WALL := 200
 const AMAKKI_X := 1.2   # 잡귀가 담장에서 이만큼(칸) 안으로 오면 액막이
+const WALL_SPAM_COL := 5          # 장승 도배: 장승을 세울 앞쪽 칸
+const WALL_SPAM_PRODUCERS := 5    # 장승 도배: 공격수보다 먼저 지을 걸개 수
+const WALL_SPAM_RENEW_HP := 0.35  # 장승 도배: 체력이 이 비율 아래면 앞에 하나 더
 
 var sim: BattleSim
 var reaction_sec := 0.6
@@ -24,6 +31,7 @@ var shooter := ""
 var wall := ""
 var slow_shooter := ""   # 공격 + 감속(청사초롱)
 var smasher := ""        # 범위 한 방(도깨비)
+var strategy := "balanced"   # "balanced" | "wall"
 
 
 func _init(battle: BattleSim) -> void:
@@ -57,7 +65,62 @@ func step() -> void:
 			if _nearest_spirit_x(row) < AMAKKI_X:
 				sim.use_amakki(row)
 				break
-	_try_build()
+	if strategy == "wall" and wall != "":
+		_try_build_wall_spam()
+	else:
+		_try_build()
+
+
+## 장승 도배(사용자 전략). 순서: 잡귀 온 줄에 장승 → 걸개 5개 → 공격수 → 약해진 장승 앞에 또 장승.
+func _try_build_wall_spam() -> void:
+	if smasher != "" and _try_smash():
+		return
+	# 1) 잡귀가 있는데 버티는 장승이 없는 줄(담장에 가까운 줄부터)
+	for row in _rows_by_urgency():
+		if _spirits_in(row) == 0:
+			continue
+		var w := _strongest_wall(row)
+		if w == null or w.hp < w.max_hp * WALL_SPAM_RENEW_HP:
+			var col := WALL_SPAM_COL if w == null else int(w.col) - 1
+			# 잡귀가 이미 그 칸 가까이 왔으면 한 칸씩 뒤로
+			while col >= 1 and (sim.guardian_at(row, col) != null or _nearest_spirit_x(row) <= col + 1.0):
+				col -= 1
+			if col >= 1 and sim.place(wall, row, col):
+				return
+	# 2) 걸개 5개까지
+	if producer != "":
+		var n := 0
+		for row in sim.rows:
+			n += _count(row, producer)
+		if n < WALL_SPAM_PRODUCERS:
+			for row in [2, 1, 3, 0, 4]:
+				if sim.guardian_at(row, PRODUCER_COL) == null and _nearest_spirit_x(row) > PRODUCER_COL + 2.0:
+					if sim.place(producer, row, PRODUCER_COL):
+						return
+					break
+			return   # 걸개를 먼저 — 부적을 모음
+	# 3) 공격수: 잡귀가 많은 줄부터, 줄마다 3명까지
+	var best_row := -1
+	for row in sim.rows:
+		if _shooters(row) < SHOOTER_COLS.size():
+			if best_row < 0 or _spirits_in(row) > _spirits_in(best_row) or \
+					(_spirits_in(row) == _spirits_in(best_row) and _shooters(row) < _shooters(best_row)):
+				best_row = row
+	if best_row >= 0:
+		var card := shooter
+		if slow_shooter != "" and _shooters(best_row) >= 1 and _count(best_row, slow_shooter) == 0:
+			card = slow_shooter
+		_place_first(card, best_row, SHOOTER_COLS)
+
+
+## 이 줄에서 체력이 가장 많이 남은 장승(없으면 null).
+func _strongest_wall(row: int) -> BattleSim.Guardian:
+	var best: BattleSim.Guardian = null
+	for col in sim.cols:
+		var g := sim.guardian_at(row, col)
+		if g != null and g.def_id == wall and (best == null or g.hp > best.hp):
+			best = g
+	return best
 
 
 func _try_build() -> void:
@@ -219,8 +282,9 @@ func _nearest_spirit_x(row: int) -> float:
 
 
 ## 한 판을 끝까지 돌리고 기록용 결과를 돌려준다.
-static func play(battle: BattleSim, max_sec: float = 900.0) -> Dictionary:
+static func play(battle: BattleSim, max_sec: float = 900.0, strategy: String = "balanced") -> Dictionary:
 	var bot := StageBot.new(battle)
+	bot.strategy = strategy
 	var used := [0]
 	battle.amakki_used.connect(func(_r): used[0] += 1)
 	while battle.result == BattleSim.Result.PLAYING and battle.time_sec < max_sec:
@@ -232,4 +296,14 @@ static func play(battle: BattleSim, max_sec: float = 900.0) -> Dictionary:
 		"game_sec": snappedf(battle.time_sec, 0.1),
 		"amakki_used": used[0],
 		"talisman_left": battle.talisman,
+		"strategy": strategy,
 	}
+
+
+## 두 결과 중 더 잘한 쪽: 이김 > 액막이 적게 > 부적 많이.
+static func better(a: Dictionary, b: Dictionary) -> Dictionary:
+	if a["cleared"] != b["cleared"]:
+		return a if a["cleared"] else b
+	if a["amakki_used"] != b["amakki_used"]:
+		return a if a["amakki_used"] < b["amakki_used"] else b
+	return a if a["talisman_left"] >= b["talisman_left"] else b

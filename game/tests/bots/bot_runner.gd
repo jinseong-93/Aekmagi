@@ -9,12 +9,20 @@ const SEEDS := [-1, 11, 22]  # -1 = 스테이지 기본 시드
 static func run_stage(stage_id: String) -> Array:
 	var results := []
 	for seed_value in SEEDS:
-		var sim := SimFactory.make_stage(stage_id, seed_value)
-		var r := StageBot.play(sim)
+		var r := play_best(stage_id, seed_value)
 		r["seed"] = seed_value
 		record(r)
 		results.append(r)
 	return results
+
+
+## 두 전략(골고루·장승 도배)을 모두 돌려 더 잘한 쪽. 난이도는 "가장 쉬운 길"로 잰다.
+static func play_best(stage_id: String, seed_value: int) -> Dictionary:
+	var best := {}
+	for strategy in ["balanced", "wall"]:
+		var r := StageBot.play(SimFactory.make_stage(stage_id, seed_value), 900.0, strategy)
+		best = r if best.is_empty() else StageBot.better(best, r)
+	return best
 
 
 static func record(r: Dictionary) -> void:
