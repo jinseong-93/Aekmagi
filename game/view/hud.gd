@@ -7,6 +7,9 @@ signal card_pressed(card_id: String)
 signal retry_pressed
 signal next_pressed
 signal select_pressed
+signal menu_pressed      # 카드바 오른쪽 ≡ 버튼: 잠깐 멈춤 메뉴 열기
+signal resume_pressed
+signal main_pressed
 signal skip_requested   # 결과 연출 도중 탭: 연출을 바로 끝냄(battle.gd가 슬로모션도 끔)
 
 var sim: BattleSim
@@ -22,6 +25,8 @@ var _progress_w := 0.0
 var _selected := ""
 var _shown_talisman := 0
 var _count_tween: Tween
+var menu_button: Button
+var pause_menu: Control   # 열려 있을 때만(닫으면 null)
 
 
 func setup(battle: BattleSim, layout: BattleLayout) -> void:
@@ -100,9 +105,30 @@ func _build_bar() -> void:
 		card_pressed.emit(id))
 	add_child(_remove_button)
 
-	# 잡귀 진행 (오른쪽)
+	# 메뉴 버튼 (맨 오른쪽): 선 세 개 아이콘(글꼴에 ≡ 기호가 없어 직접 그림)
+	var mb := float(lay.L["menu_button_px"])
+	menu_button = Button.new()
+	menu_button.size = Vector2(mb, mb)
+	menu_button.position = Vector2(lay.viewport_size.x - mb - 24.0, (bar_h - mb) * 0.5)
+	menu_button.add_theme_stylebox_override("normal", UiStyle.box(Color("#241712"), UiStyle.BAR_LINE, 3, 14))
+	menu_button.add_theme_stylebox_override("hover", UiStyle.box(Color("#3a271d"), UiStyle.BAR_LINE, 3, 14))
+	menu_button.add_theme_stylebox_override("pressed", UiStyle.box(Color("#120b08"), UiStyle.BAR_LINE, 3, 14))
+	menu_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	for i in 3:
+		var line_bar := ColorRect.new()
+		line_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line_bar.color = UiStyle.TEXT
+		line_bar.size = Vector2(mb * 0.46, mb * 0.07)
+		line_bar.position = Vector2(mb * 0.27, mb * (0.3 + 0.18 * i))
+		menu_button.add_child(line_bar)
+	menu_button.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		menu_pressed.emit())
+	add_child(menu_button)
+
+	# 잡귀 진행 (메뉴 버튼 왼쪽)
 	_progress_w = 300.0
-	var px := lay.viewport_size.x - _progress_w - 40.0
+	var px := menu_button.position.x - _progress_w - 32.0
 	_progress_label = UiStyle.label("", 26, UiStyle.TEXT, 4)
 	_progress_label.size = Vector2(_progress_w, 40)
 	_progress_label.position = Vector2(px, bar_h * 0.5 - 44)
@@ -336,6 +362,56 @@ func show_result(won: bool, info: Dictionary) -> void:
 	t.tween_property(dim, "color:a", 0.45, 0.25)
 	t.parallel().tween_property(panel, "modulate:a", 1.0, 0.25)
 	t.parallel().tween_property(panel, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## 잠깐 멈춤 메뉴. 게임이 멈춘(tree.paused) 동안에도 눌리도록 WHEN_PAUSED.
+func show_pause_menu() -> void:
+	if pause_menu:
+		return
+	_hide_card_tip()
+	var dim := ColorRect.new()
+	dim.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.size = lay.viewport_size
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(dim)
+	pause_menu = dim
+	var items := [
+		["계속하기", UiStyle.GOLD, resume_pressed],
+		["다시 하기", Color("#e8dccb"), retry_pressed],
+		["마당 고르기", Color("#bfb3a6"), select_pressed],
+		["처음 화면", Color("#bfb3a6"), main_pressed],
+	]
+	var bw := 380.0
+	var bh := 88.0
+	var gap := 20.0
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel", UiStyle.box(Color("#2b1d17"), UiStyle.GOLD, 6, 24))
+	panel.size = Vector2(bw + 120.0, 140.0 + items.size() * (bh + gap) + 40.0)
+	panel.position = (lay.viewport_size - panel.size) * 0.5
+	dim.add_child(panel)
+	var title := UiStyle.label("잠깐 멈춤", 52, UiStyle.GOLD, 6)
+	title.size = Vector2(panel.size.x, 80)
+	title.position = Vector2(0, 36)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(title)
+	var y := 140.0
+	for it in items:
+		var b := make_button(it[0], it[1])
+		b.size = Vector2(bw, bh)
+		b.position = Vector2((panel.size.x - bw) * 0.5, y)
+		var sig: Signal = it[2]
+		b.pressed.connect(func():
+			Audio.play_sfx("ui_tap")
+			sig.emit())
+		panel.add_child(b)
+		y += bh + gap
+
+
+func hide_pause_menu() -> void:
+	if pause_menu:
+		pause_menu.queue_free()
+		pause_menu = null
 
 
 static func make_button(text: String, color: Color) -> Button:

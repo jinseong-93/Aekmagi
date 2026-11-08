@@ -38,10 +38,20 @@ func _ready() -> void:
 	hud.setup(sim, lay)
 	view.collect_target = hud.talisman_target()
 	hud.card_pressed.connect(_on_card_pressed)
-	hud.retry_pressed.connect(func(): get_tree().reload_current_scene())
+	hud.retry_pressed.connect(func():
+		get_tree().paused = false
+		get_tree().reload_current_scene())
 	hud.next_pressed.connect(_go_next)
 	hud.skip_requested.connect(_end_slowmo)
-	hud.select_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/stage_select.tscn"))
+	hud.select_pressed.connect(func(): _leave_to("res://scenes/stage_select.tscn"))
+	hud.main_pressed.connect(func(): _leave_to("res://scenes/main_menu.tscn"))
+	hud.menu_pressed.connect(open_menu)
+	hud.resume_pressed.connect(close_menu)
+	# Esc(PC)로 메뉴 열고 닫기 — 멈춘 동안에도 들어야 해서 따로 둔 노드가 받는다
+	var esc := EscCatcher.new()
+	esc.process_mode = Node.PROCESS_MODE_ALWAYS
+	esc.pressed.connect(func(): close_menu() if get_tree().paused else open_menu())
+	add_child(esc)
 	sim.battle_ended.connect(_on_battle_ended)
 	if TutorialView.should_show(stage_id, DataDB.tutorial):
 		tutorial = TutorialView.new()
@@ -134,8 +144,45 @@ func _end_slowmo() -> void:
 
 ## 슬로모션 도중 화면을 떠나도 게임 속도가 느린 채로 남지 않게.
 func _exit_tree() -> void:
+	if get_tree().paused:
+		get_tree().paused = false   # 멈춘 채로 다른 화면에 가면 그 화면이 얼어 버림
 	if _time_scale_before_slowmo >= 0.0:
 		Engine.time_scale = _time_scale_before_slowmo
+
+
+## 잠깐 멈춤: 판이 진행 중일 때만. 시뮬레이션·연출·안내가 모두 멈춘다(tree.paused).
+func open_menu() -> void:
+	if sim.result != BattleSim.Result.PLAYING or get_tree().paused:
+		return
+	_select("")
+	get_tree().paused = true
+	hud.show_pause_menu()
+
+
+func close_menu() -> void:
+	hud.hide_pause_menu()
+	get_tree().paused = false
+	_acc = 0.0   # 멈춘 동안 쌓인 시간 없음(혹시 모를 따라잡기 방지)
+
+
+## 폰에서 앱이 뒤로 가면(전화·알림) 자동으로 멈춤.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("mobile"):
+		open_menu()
+
+
+func _leave_to(scene_path: String) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(scene_path)
+
+
+class EscCatcher extends Node:
+	signal pressed
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_cancel"):
+			pressed.emit()
+			get_viewport().set_input_as_handled()
 
 
 func _go_next() -> void:

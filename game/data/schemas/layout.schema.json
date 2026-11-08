@@ -5,6 +5,7 @@
     "cell_px",
     "spawn_zone_px",
     "card_bar_px",
+    "menu_button_px",
     "bottom_margin_px",
     "unit_box_px",
     "drop_size_px",
@@ -35,6 +36,7 @@
       "type": "integer",
       "minimum": 0
     },
+    "menu_button_px": { "type": "integer", "minimum": 48 },
     "card_bar_px": {
       "type": "integer",
       "minimum": 0

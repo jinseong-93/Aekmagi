@@ -3,6 +3,7 @@
   "cell_px": 168,
   "spawn_zone_px": 264,
   "card_bar_px": 176,
+  "menu_button_px": 96,
   "bottom_margin_px": 64,
   "unit_box_px": 140,
   "drop_size_px": 72,
