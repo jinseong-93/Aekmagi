@@ -172,6 +172,34 @@ Lighting: warm orange sunset light on the left of the yard, slowly turning cool 
 Do not draw any guide lines, zone bands, frames or borders. No characters, no people, no animals, no text, no letters, no watermark. Not a grass lawn. Not Japanese style. Not resembling Plants vs. Zombies.
 ```
 
+
+## [앱 아이콘] → art_raw/icon/icon.png (2026-11-08, 사용자: "앱 아이콘 프롬프트 줘")
+> 원칙: 글자 없음(Gemini가 한글을 깨뜨림, 이름은 아이콘 아래에 따로 나옴) · 정사각형 꽉 찬 배경 · 둥근 모서리 그리지 않음(아이폰이 깎음) · 크고 단순한 그림 하나(홈 화면에선 손톱만 함). 해태 그림 첨부.
+> 받으면 AI가 1024×1024로 맞추고 작은 크기에서 알아보는지 확인 → game/icon.png·iOS 내보내기 설정에 넣음.
+
+A안(추천) — 해태 얼굴 크게:
+```
+Match the art style of the attached reference image exactly: the same ink line weight and brush variation, the same warm saturated colors, the same single-step shading. Use the same haetae character.
+
+A square mobile app icon, 1024 x 1024 pixels.
+Subject: a close-up of the cute haetae's head and chest, facing slightly to the right, brave and friendly expression, big eyes, the curly red and jade-green mane filling much of the frame, the gold bell visible at the chest. The head is large and centered, filling about 75% of the icon, with nothing important near the edges.
+Background: a simple, full-bleed sunset gradient from warm orange at the bottom-left to deep purple at the top-right, with one faint yellow talisman paper with red brush strokes floating behind the haetae. Keep the background simple and soft so the haetae stands out.
+The background must cover the whole square edge to edge. No rounded corners, no border, no frame, no drop shadow around the icon.
+No text, no letters, no numbers, no watermark. Not pixel art, not 3D, not photorealistic, not anime.
+```
+
+B안 — 부적 + 해태:
+```
+Match the art style of the attached reference image exactly: the same ink line weight and brush variation, the same warm saturated colors, the same single-step shading.
+
+A square mobile app icon, 1024 x 1024 pixels.
+Subject: a large traditional Korean talisman (bujeok): a tall yellow paper with a red double border and bold abstract red brush strokes (no readable letters or characters), with a red square seal stamp at the bottom, glowing softly, held up proudly in the mouth of the cute haetae from the reference image, whose head peeks in from the bottom-right corner looking up at it.
+The talisman and the haetae's head together fill about 75% of the icon, centered, with nothing important near the edges.
+Background: full-bleed deep purple dusk with faint drifting mist, darker at the edges.
+The background must cover the whole square edge to edge. No rounded corners, no border, no frame.
+No text, no letters, no numbers, no Chinese characters, no watermark. Not pixel art, not 3D, not photorealistic, not anime.
+```
+
 ---
 
 ## 결과가 아쉬울 때 덧붙일 문장
