@@ -21,66 +21,62 @@
     },
     {
       "time": 45.0,
-      "spirit": "egg_ghost"
+      "spirit": "egg_ghost",
+      "lane": 0
     },
     {
-      "time": 50.1,
-      "spirit": "honbul"
+      "time": 49.9,
+      "spirit": "honbul",
+      "lane": 1
     },
     {
-      "time": 55.3,
-      "spirit": "water_ghost"
+      "time": 54.8,
+      "spirit": "water_ghost",
+      "lane": 0
     },
     {
-      "time": 60.4,
-      "spirit": "honbul"
+      "time": 59.6,
+      "spirit": "honbul",
+      "lane": 4
     },
     {
-      "time": 65.5,
-      "spirit": "egg_ghost"
+      "time": 64.5,
+      "spirit": "egg_ghost",
+      "lane": 3
     },
     {
-      "time": 70.6,
-      "spirit": "honbul"
+      "time": 69.4,
+      "spirit": "honbul",
+      "lane": 3
     },
     {
-      "time": 75.8,
-      "spirit": "water_ghost"
+      "time": 74.3,
+      "spirit": "water_ghost",
+      "lane": 2
     },
     {
-      "time": 80.9,
-      "spirit": "honbul"
+      "time": 79.1,
+      "spirit": "honbul",
+      "lane": 2
     },
     {
-      "time": 86.0,
-      "spirit": "egg_ghost"
+      "time": 84.0,
+      "spirit": "egg_ghost",
+      "lane": 1
     },
     {
-      "time": 91.2,
-      "spirit": "honbul"
+      "time": 88.9,
+      "spirit": "honbul",
+      "lane": 1
     },
     {
-      "time": 96.3,
-      "spirit": "water_ghost"
+      "time": 93.8,
+      "spirit": "water_ghost",
+      "lane": 4
     },
     {
       "time": 110.0,
       "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 110.1,
-      "spirit": "water_ghost",
-      "lane": 1
-    },
-    {
-      "time": 110.1,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 110.1,
-      "spirit": "egg_ghost",
       "lane": 1
     },
     {
@@ -94,84 +90,108 @@
       "lane": 1
     },
     {
+      "time": 110.2,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.3,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
       "time": 110.3,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 114.6,
+      "time": 110.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 114.4,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 114.6,
+      "time": 114.5,
       "spirit": "water_ghost",
       "lane": 3
     },
     {
-      "time": 114.6,
+      "time": 114.5,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 114.6,
+      "time": 114.5,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
       "time": 150.0,
-      "spirit": "honbul"
+      "spirit": "honbul",
+      "lane": 4
     },
     {
-      "time": 152.6,
-      "spirit": "water_ghost"
+      "time": 152.4,
+      "spirit": "water_ghost",
+      "lane": 1
     },
     {
-      "time": 155.1,
-      "spirit": "honbul"
+      "time": 154.9,
+      "spirit": "honbul",
+      "lane": 4
     },
     {
-      "time": 157.7,
-      "spirit": "honbul"
+      "time": 157.3,
+      "spirit": "honbul",
+      "lane": 2
     },
     {
-      "time": 160.3,
-      "spirit": "water_ghost"
+      "time": 159.8,
+      "spirit": "water_ghost",
+      "lane": 1
     },
     {
-      "time": 162.8,
-      "spirit": "honbul"
+      "time": 162.2,
+      "spirit": "honbul",
+      "lane": 3
     },
     {
-      "time": 165.4,
-      "spirit": "honbul"
+      "time": 164.6,
+      "spirit": "honbul",
+      "lane": 4
     },
     {
-      "time": 167.9,
-      "spirit": "water_ghost"
+      "time": 167.1,
+      "spirit": "water_ghost",
+      "lane": 1
     },
     {
-      "time": 170.5,
-      "spirit": "honbul"
+      "time": 169.5,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 172.0,
+      "spirit": "honbul",
+      "lane": 3
     },
     {
       "time": 205.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 205.1,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
       "time": 205.1,
       "spirit": "water_ghost",
-      "lane": 0
-    },
-    {
-      "time": 205.1,
-      "spirit": "egg_ghost",
-      "lane": 0
-    },
-    {
-      "time": 205.2,
-      "spirit": "honbul",
       "lane": 0
     },
     {
@@ -181,116 +201,131 @@
     },
     {
       "time": 205.3,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 205.3,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 207.4,
-      "spirit": "egg_ghost",
+      "time": 207.2,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 207.3,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 207.3,
+      "spirit": "honbul",
       "lane": 1
     },
     {
       "time": 207.4,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 207.4,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
       "time": 207.5,
-      "spirit": "water_ghost",
+      "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 207.5,
+      "time": 209.4,
       "spirit": "honbul",
-      "lane": 1
+      "lane": 2
     },
     {
-      "time": 207.5,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 207.6,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 209.7,
+      "time": 209.5,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 209.7,
+      "time": 209.5,
       "spirit": "water_ghost",
       "lane": 2
     },
     {
-      "time": 209.7,
+      "time": 209.5,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 209.7,
+      "time": 209.6,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 209.8,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
-      "time": 209.8,
+      "time": 209.6,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 212.0,
+      "time": 211.6,
       "spirit": "water_ghost",
       "lane": 3
     },
     {
-      "time": 212.1,
+      "time": 211.7,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 212.1,
+      "time": 211.8,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 211.8,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 212.1,
+      "time": 211.8,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 212.1,
+      "time": 211.9,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 212.2,
-      "spirit": "water_ghost",
-      "lane": 3
-    },
-    {
-      "time": 214.3,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 214.4,
+      "time": 213.8,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 214.4,
+      "time": 213.9,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 213.9,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 213.9,
       "spirit": "water_ghost",
       "lane": 4
     },
     {
-      "time": 214.5,
+      "time": 214.0,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 214.0,
       "spirit": "honbul",
       "lane": 4
     }
