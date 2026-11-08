@@ -20,9 +20,21 @@ class ParseTest(unittest.TestCase):
         self.assertFalse(ok, "O에서 진 판이 있으면 목표 실패")
 
     def test_judge_passes_when_new_guardian_matters(self):
-        res = {"O": [(True, 0, 3.0, 100)] * 3, "X": [(True, 1, 0.0, 50), (False, 2, -0.0, 0), (True, 0, 3.0, 10)]}
+        # 2026-11-08 목표: O는 판마다 액막이 1번까지 허용, X는 지거나 액막이 2번이면 흔들림
+        res = {"O": [(True, 1, 0.5, 100), (True, 0, 3.0, 100), (True, 1, 0.8, 50)],
+               "X": [(True, 2, 0.0, 50), (False, 2, -0.0, 0), (True, 1, 3.0, 10)]}
         ok, _ = tune_stages.judge("stage_04", res)
         self.assertTrue(ok)
+
+    def test_x_using_one_amakki_is_not_shaken(self):
+        res = {"O": [(True, 0, 3.0, 100)] * 3, "X": [(True, 1, 0.0, 50), (False, 2, -0.0, 0), (True, 0, 3.0, 10)]}
+        ok, _ = tune_stages.judge("stage_04", res)
+        self.assertFalse(ok, "X가 1판만 흔들림(액막이 1번은 O에도 허용되는 수준)")
+
+    def test_learning_stages_allow_no_amakki(self):
+        res = {"O": [(True, 1, 0.5, 100)] * 3, "X": [(False, 2, -0.0, 0)] * 3}
+        ok, _ = tune_stages.judge("stage_02", res)
+        self.assertFalse(ok, "배우는 판은 O도 액막이 없이 깨야 함")
 
 
 if __name__ == "__main__":
