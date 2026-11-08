@@ -180,8 +180,9 @@ func attack() -> void:
 
 
 ## 잡귀가 수호물을 무는 중: bite_interval_sec마다 앞으로 덥석(매 프레임 불려도 됨).
-func bite() -> void:
-	if _dying or _t - _last_bite < float(_anim_cfg["bite_interval_sec"]):
+## rate: 무는 빠르기(감속된 잡귀는 slow_factor만큼 느리게 물어서 피해도 그만큼 적다 — 눈으로도 보이게).
+func bite(rate: float = 1.0) -> void:
+	if _dying or _t - _last_bite < float(_anim_cfg["bite_interval_sec"]) / maxf(rate, 0.05):
 		return
 	_last_bite = _t
 	var fwd := -1.0 if is_spirit else 1.0

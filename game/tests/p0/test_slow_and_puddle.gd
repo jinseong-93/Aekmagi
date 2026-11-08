@@ -16,6 +16,25 @@ func test_lantern_projectile_slows_spirit() -> void:
 	assert_eq(s.slow_factor, sim.guardian_defs["cheongsachorong"]["abilities"][1]["factor"])
 
 
+## 감속은 걷기만이 아니라 물기도 느리게 한다(장승을 오래 버티게 하는 것이 청사초롱의 몫). 2026-11-08
+func test_slowed_spirit_bites_weaker() -> void:
+	var sim := SimFactory.make([], ["jangseung"])
+	sim.talisman = 1000
+	assert_true(sim.place("jangseung", 2, 1))
+	var wall := sim.guardian_at(2, 1)
+	var s := SimFactory.put_spirit(sim, "egg_ghost", 2, wall.center_x() + 0.8)
+	SimFactory.run_seconds(sim, 0.5)
+	assert_true(s.attacking)
+	var hp0 := wall.hp
+	SimFactory.run_seconds(sim, 1.0)
+	var normal := hp0 - wall.hp
+	var factor: float = sim.guardian_defs["cheongsachorong"]["abilities"][1]["factor"]
+	sim.apply_slow(s, factor, 10.0)
+	hp0 = wall.hp
+	SimFactory.run_seconds(sim, 1.0)
+	assert_almost_eq(hp0 - wall.hp, normal * factor, 0.5, "감속되면 무는 피해도 그만큼 줄어듦")
+
+
 func test_haetae_projectile_does_not_slow() -> void:
 	var sim := _make()
 	assert_true(sim.place("haetae", 1, 0))

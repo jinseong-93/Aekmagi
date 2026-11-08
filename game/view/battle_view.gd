@@ -274,7 +274,7 @@ func _process(_delta: float) -> void:
 			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
 			v.scale = Vector2.ONE * spirit_visual_scale(float(display_scale.get(s.def_id, 1.0)), s.size_factor, lay.L, lay.cell)
 			if s.attacking:
-				v.bite()   # 막혀서 무는 중: 간격 두고 덥석
+				v.bite(s.slow_factor)   # 막혀서 무는 중: 간격 두고 덥석(감속되면 느리게)
 	for p in sim.projectiles:
 		var v: Node2D = _views.get(p.uid)
 		if v:

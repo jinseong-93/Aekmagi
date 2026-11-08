@@ -38,8 +38,8 @@
     {
       "id": "jangseung",
       "name": "장승",
-      "cost": 25,
-      "cooldown_sec": 20.0,
+      "cost": 50,
+      "cooldown_sec": 30.0,
       "hp": 1000,
       "unlock_stage": 2,
       "abilities": [],
@@ -67,7 +67,7 @@
           "duration_sec": 6.0
         }
       ],
-      "desc": "푸른 빛으로 잡귀를 느리게 해요. 느려진 물귀신은 웅덩이를 못 남겨요."
+      "desc": "푸른 빛을 맞은 잡귀는 걷기도 물기도 느려져요. 느려진 물귀신은 웅덩이를 못 남겨요."
     },
     {
       "id": "dokkaebi",

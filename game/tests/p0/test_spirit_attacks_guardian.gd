@@ -7,7 +7,7 @@ func test_spirit_attacks_guardian() -> void:
 	assert_true(sim.place("talisman_stand", 2, 3))
 	var g := sim.guardian_at(2, 3)
 	var s := SimFactory.put_spirit(sim, "egg_ghost", 2, g.center_x() + 2.0)
-	SimFactory.run_seconds(sim, 30.0)  # 걸어와서 붙을 시간
+	SimFactory.run_seconds(sim, 8.0)  # 걸어와서 붙을 시간(1.2칸 ÷ 0.2칸/초 = 6초) — 길면 수호물이 먼저 부서짐
 	assert_true(s.attacking, "수호물 앞에서 공격 중")
 	var x_at_contact := s.x
 	var hp_before := g.hp
