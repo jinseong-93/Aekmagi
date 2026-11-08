@@ -173,9 +173,9 @@ var _info_is_spirit := false
 func show_card_info(card_id: String) -> void:
 	var def: Dictionary = sim.guardian_defs[card_id]
 	var speed := float(sim.balance["game_speed"])
-	var line := "부적 %d · 다시 놓기 %.1f초" % [int(def["cost"]), float(def["cooldown_sec"]) / speed]   # 실제 시간으로
+	var line := "부적 %d · 다시 놓기 %.1f초 · 체력 %d" % [int(def["cost"]), float(def["cooldown_sec"]) / speed, int(def["hp"])]   # 실제 시간으로
 	var r := card_rect(card_id)
-	var stats := stat_line(def, false, speed) + " · 체력 %d" % int(def["hp"])
+	var stats := stat_line(def, false, speed)
 	_build_info(def["name"], line, def["desc"], Vector2(r.position.x, float(lay.L["card_bar_px"]) + 8.0), stats)
 	info_unit = null
 
