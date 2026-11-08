@@ -35,3 +35,25 @@ func test_start_button_visible_and_texts_fit() -> void:
 	for l in menu.find_children("*", "Label", true, false):
 		if l.is_visible_in_tree() and l.text != "":
 			assert_lte(l.get_minimum_size().x, maxf(l.size.x, vp.x), "%s 글자가 화면 폭 안" % l.text)
+
+
+## 배경은 비율 그대로, 왼쪽이 비지 않고, 오른쪽 끝 워터마크(✦) 자리는 화면 밖(2026-11-08 긴 폰에서 보였음).
+func test_background_hides_watermark() -> void:
+	var vp := menu.get_viewport_rect().size
+	var usable := float(DataDB.layout["scene"]["bg_usable_width_frac"])
+	var bg: TextureRect = menu.bg
+	assert_lte(bg.position.x, 0.0, "왼쪽이 비지 않음")
+	assert_gte(bg.position.x + bg.size.x * usable, vp.x - 0.5, "워터마크 자리는 화면 밖")
+	assert_gte(bg.size.y, vp.y - 0.5, "아래가 비지 않음")
+	var t: Texture2D = bg.texture
+	assert_almost_eq(bg.size.x / bg.size.y, t.get_width() / float(t.get_height()), 0.001, "찌그러지지 않음")
+
+
+## 시작 버튼이 캐릭터를 가리지 않는다(2026-11-08 도깨비 방망이와 겹쳤음).
+func test_start_button_clear_of_characters() -> void:
+	var b: Rect2 = menu.start_button.get_global_rect()
+	for u in menu.units:
+		var h: float = u.box_px * u.scale.y
+		var w: float = h * 0.9
+		var r := Rect2(u.position.x - w * 0.5, u.position.y - h, w, h)
+		assert_false(b.intersects(r), "버튼이 %s와 겹침" % u.name)

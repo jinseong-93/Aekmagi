@@ -5,6 +5,7 @@ extends Control
 var start_button: Button
 var title: Label
 var units: Array[UnitView] = []
+var bg: TextureRect
 
 
 func _ready() -> void:
@@ -49,7 +50,7 @@ func _ready() -> void:
 	start_button = Hud.make_button("마당 지키러 가기", UiStyle.GOLD)
 	start_button.size = Vector2(520, 116)
 	start_button.add_theme_font_size_override("font_size", 44)
-	start_button.position = Vector2((vp.x - start_button.size.x) * 0.5, vp.y * 0.66)
+	start_button.position = Vector2((vp.x - start_button.size.x) * 0.5, vp.y * 0.53)   # 제목과 캐릭터 사이(캐릭터 머리 위)
 	start_button.pivot_offset = start_button.size * 0.5
 	start_button.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
@@ -68,13 +69,17 @@ func _unit(parent: Node, id: String, display_name: String, spirit: bool, px: flo
 
 ## 배경: 전투와 같은 마당 그림(비율 유지하며 화면을 덮음) + 오른쪽 보라 안개 + 아래쪽을 조금 어둡게(글자·캐릭터가 잘 보이게).
 func _build_background(cfg: Dictionary, vp: Vector2) -> void:
-	var bg := TextureRect.new()
+	bg = TextureRect.new()
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if ResourceLoader.exists(BattleView.BG_PATH):
 		bg.texture = load(BattleView.BG_PATH)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.size = vp
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_SCALE
+		# 전투와 같은 배치 규칙: 비율 유지, 오른쪽 끝(Gemini 워터마크 ✦)은 화면 밖. 대문 쪽이 오른쪽에 오도록 최대한 오른쪽으로
+		var sc: Dictionary = DataDB.layout["scene"]
+		var r := BattleView.bg_rect(bg.texture.get_size(), vp, vp.x, float(sc["bg_gate_center_frac"]), float(sc["bg_usable_width_frac"]))
+		bg.position = r.position
+		bg.size = r.size
 	add_child(bg)
 	var mist := Polygon2D.new()
 	var mc := Color(Color.html(cfg["mist_color"]), float(cfg["mist_alpha"]))
