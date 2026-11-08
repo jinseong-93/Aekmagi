@@ -25,24 +25,29 @@
       "lane": 1
     },
     {
-      "time": 62.2,
+      "time": 61.3,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 69.5,
+      "time": 67.6,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 76.7,
+      "time": 73.9,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 83.9,
+      "time": 80.3,
       "spirit": "egg_ghost",
       "lane": 0
+    },
+    {
+      "time": 86.6,
+      "spirit": "egg_ghost",
+      "lane": 4
     },
     {
       "time": 105.0,
@@ -60,22 +65,32 @@
       "lane": 1
     },
     {
-      "time": 126.8,
+      "time": 124.0,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 126.8,
+      "time": 124.1,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 126.9,
+      "time": 124.2,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 148.6,
+      "time": 143.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 143.1,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 143.1,
       "spirit": "egg_ghost",
       "lane": 0
     },
@@ -100,47 +115,57 @@
       "lane": 2
     },
     {
-      "time": 193.3,
+      "time": 192.3,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 193.3,
+      "time": 192.4,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 193.4,
+      "time": 192.5,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 193.4,
+      "time": 192.5,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 200.6,
+      "time": 198.7,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 200.7,
+      "time": 198.8,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 200.7,
+      "time": 198.9,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 200.7,
+      "time": 198.9,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 207.9,
+      "time": 205.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 205.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 205.2,
       "spirit": "egg_ghost",
       "lane": 1
     }

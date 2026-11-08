@@ -25,8 +25,28 @@
       "lane": 0
     },
     {
-      "time": 70.0,
+      "time": 56.4,
       "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 67.9,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 79.3,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 90.7,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 110.2,
+      "spirit": "egg_ghost",
       "lane": 1
     },
     {
@@ -38,6 +58,16 @@
       "time": 110.3,
       "spirit": "honbul",
       "lane": 1
+    },
+    {
+      "time": 110.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 115.8,
+      "spirit": "water_ghost",
+      "lane": 3
     },
     {
       "time": 150.0,
@@ -45,9 +75,19 @@
       "lane": 4
     },
     {
-      "time": 162.5,
+      "time": 155.7,
       "spirit": "water_ghost",
       "lane": 1
+    },
+    {
+      "time": 161.4,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 167.1,
+      "spirit": "honbul",
+      "lane": 2
     },
     {
       "time": 205.0,
@@ -65,19 +105,54 @@
       "lane": 0
     },
     {
-      "time": 205.2,
+      "time": 207.7,
       "spirit": "honbul",
-      "lane": 0
+      "lane": 1
     },
     {
-      "time": 205.3,
+      "time": 207.9,
       "spirit": "egg_ghost",
-      "lane": 0
+      "lane": 1
     },
     {
-      "time": 205.3,
+      "time": 207.9,
       "spirit": "honbul",
-      "lane": 0
+      "lane": 1
+    },
+    {
+      "time": 210.2,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 210.4,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 210.4,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 212.7,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 212.8,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 212.9,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 215.4,
+      "spirit": "egg_ghost",
+      "lane": 4
     }
   ]
 }
