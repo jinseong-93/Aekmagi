@@ -21,4 +21,4 @@
 
 ## 아이콘·이름
 - 앱 이름: 지금 "Aekmagi"(project.godot), Windows 제품명 "액막이". 바꾸려면 project.godot `config/name`
-- 아이콘: 아직 없음(기본 Godot 아이콘). Gemini로 1024×1024 그림을 뽑아 넣어야 함
+- 아이콘: game/icon.png(2026-11-08 A안 해태 얼굴, 원본 art_raw/icon/icon.png → `python3 tools/import_art.py icon`). project.godot의 config/icon으로 지정 — Windows exe·iOS 앱 모두 이 그림을 씀. 내보낸 뒤 실제 exe·홈 화면 아이콘이 바뀌었는지 눈으로 확인

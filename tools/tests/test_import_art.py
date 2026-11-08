@@ -47,6 +47,18 @@ class ImportArtTest(unittest.TestCase):
     def out(self, name):
         return np.asarray(Image.open(self.game / "assets/chars" / f"{name}.png"))
 
+    def test_icon_cropped_square_opaque(self):
+        """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
+        (self.raw / "icon").mkdir(parents=True)
+        img = Image.new("RGB", (1024, 1024), (200, 120, 60))
+        img.putpixel((950, 950), (255, 255, 255))   # 워터마크 자리 흉내
+        img.save(self.raw / "icon/icon.png")
+        self.run_tool("icon")
+        out = Image.open(self.game / "icon.png")
+        self.assertEqual(out.size, (1024, 1024))
+        self.assertEqual(out.mode, "RGB")
+        self.assertNotEqual(out.getpixel((1000, 1000)), (255, 255, 255), "crop으로 오른쪽 아래(워터마크)가 빠짐")
+
     def test_white_body_on_white_background_survives(self):
         ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
         self.run_tool()

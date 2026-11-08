@@ -13,6 +13,7 @@ config_version=5
 config/name="Aekmagi"
 config/description="한국 요괴 레인 디펜스 (가칭: 액막이)"
 run/main_scene="res://scenes/main_menu.tscn"
+config/icon="res://icon.png"
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]

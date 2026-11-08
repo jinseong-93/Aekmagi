@@ -3,6 +3,7 @@
 
   art_raw/chars/<id>.png  → 배경 제거 → 투명 여백 자르기 → 발끝(아래 가운데) 기준 → 높이 맞춤 → game/assets/chars/<id>.png
   art_raw/bg/<name>.png   → 높이 맞춤                                              → game/assets/bg/<name>.png
+  art_raw/icon/icon.png   → (옵션의 crop으로 잘라) 1024×1024 정사각형, 불투명        → game/icon.png (앱 아이콘)
   art_raw/_anchor/*.png   → 확인용 시트에 "기준 그림"으로만 나란히 놓는다(게임에는 안 들어감)
 
 결과를 한 장에 모은 확인용 시트: tools/out/contact_sheet.png → 사람이 눈으로 확인.
@@ -316,6 +317,35 @@ def import_bg(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
     return report
 
 
+ICON_PX = 1024
+
+
+def import_icon(src: Path, dst: Path, args) -> Report:
+    """앱 아이콘: 옵션의 crop(워터마크 피하기 등)으로 잘라 정사각형 1024로. 아이폰 아이콘은 투명하면 안 되므로 RGB로."""
+    report = Report("icon")
+    img = Image.open(src).convert("RGB")
+    report.src_size = img.size
+    crop = char_options("icon").get("crop")
+    if crop:
+        img = img.crop(tuple(crop))
+        report.method = f"잘라냄 {crop}"
+    else:
+        report.method = "그대로"
+    if img.width != img.height:
+        report.warnings.append(f"정사각형이 아님({img.width}x{img.height}) — 가운데로 잘라 맞춤")
+        side = min(img.size)
+        left, top = (img.width - side) // 2, (img.height - side) // 2
+        img = img.crop((left, top, left + side, top + side))
+    if img.width < ICON_PX:
+        report.warnings.append(f"{img.width}px → {ICON_PX}px로 늘림(조금 흐려질 수 있음). 더 큰 원본 권장")
+    out = img.resize((ICON_PX, ICON_PX), Image.LANCZOS)
+    report.out_size = out.size
+    if not args.dry_run:
+        out.save(dst, optimize=True)
+        report.out_path = dst
+    return report
+
+
 # ---------------------------------------------------------------------------
 # 확인용 시트
 # ---------------------------------------------------------------------------
@@ -434,6 +464,10 @@ def run(argv: list[str] | None = None, raw: Path = RAW, game: Path = GAME, out_d
         if args.ids and src.stem not in args.ids:
             continue
         reports.append(import_bg(src, game / "assets/bg", cfg, args))
+
+    icon_src = raw / "icon/icon.png"
+    if icon_src.exists() and (not args.ids or "icon" in args.ids):
+        reports.append(import_icon(icon_src, game / "icon.png", args))
 
     anchor = None
     anchor_path = raw / "_anchor/haetae.png"
