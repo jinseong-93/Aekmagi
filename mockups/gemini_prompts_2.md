@@ -138,6 +138,38 @@ Lighting: warm orange sunset light on the left of the yard, slowly turning cool 
 No characters, no people, no animals, no text, no letters, no watermark. Not a grass lawn. Not Japanese style. Not resembling Plants vs. Zombies.
 ```
 
+
+## [배경 v2 — 민속촌 마당] `yard` → `art_raw/bg/yard.png` (2026-11-08, 사용자: "민속촌분위기가 덜나는것 같아")
+> v1이 아쉬웠던 이유: 한국적인 요소(기와 뒷담·대문)가 화면에서 가려지는 자리에 있었고, 화면 85%가 빈 모래 바닥. 기와담·대문은 양반집 느낌.
+> 지금 게임 배치(배치 손보기 후)에서 그림이 실제로 보이는 곳:
+>  - 위쪽 띠(높이 약 16%): 카드바가 반투명이라 카드 사이·오른쪽 빈 곳으로 비친다 → 초가지붕·돌담·감나무·장독대를 여기에.
+>  - 왼쪽 세로 띠(폭 약 6%): 비상 부적 뒤로 옅게 비친다 → 돌담.
+>  - 대문: 16:9 화면에서 대문 구역은 폭 264px뿐(v1 대문은 440px라 반이 잘림) → **좁은 사립문**. 위치는 대략만 맞으면 됨(받은 뒤 AI가 재서 data/layout.json scene.bg_gate_center_frac에 넣음).
+>  - 오른쪽 끝 5%는 화면에 안 나옴(Gemini 워터마크 자리).
+>  - 가운데 넓은 마당은 칸·캐릭터가 올라가므로 지금처럼 차분하게.
+> v1 교훈: 퍼센트 숫자를 많이 쓰면 그림 위에 구역 띠를 그려 버림 → 숫자는 최소로, "가이드 선 그리지 말 것".
+
+해태 그림을 첨부해서 아래 블록만 쓴다.
+
+```
+Match the art style of the attached reference image (ink line weight, brush variation, warm saturated colors, one step of shading), but draw a background scene with no characters at all.
+
+A very wide 20:9 background for a 2D side-view lane-defense game, cartoon illustration with Korean folk painting (minhwa) flavor, high resolution.
+The place: the front yard of a humble farmhouse in a traditional Korean folk village, at sunset.
+IMPORTANT camera: a flat, straight-on front view like a theater stage, with almost no perspective. All horizontal lines are perfectly horizontal; nothing converges or tilts. No side walls going into the distance.
+
+Along the very top of the image, as one thin horizontal band: a low dry-stone wall (doldam) made of round field stones, and behind it the rounded golden rice-straw thatched roofs (choga) of village houses, a persimmon tree with bare branches and bright orange persimmons, and a row of brown onggi earthenware jars on a stone platform (jangdokdae). Sunset sky above them, orange on the left turning purple on the right. Keep this band thin; the rest of the image is the yard.
+
+On the far left edge, from top to bottom: a narrow vertical band of the same dry-stone wall with a small straw cap on top, like the left border of the yard.
+
+About three quarters of the way to the right: a small, narrow, rustic brushwood gate (sarimun) made of woven twigs between two plain wooden posts, standing open, with purple evening mist flowing out of it toward the left. The gate is narrow, much narrower than a house door, and it stands in the top part of the image, at the back wall.
+To the right of the gate: dark purple misty dusk outside the village, fading into fog.
+
+The yard: one wide, flat, calm area of packed earth in soft sandy beige, very low contrast, with only a few tiny pebbles and a few faint wisps of straw. Nothing stands in the yard: no trees, no rocks, no jars, no paths, no grid, no shadows of buildings.
+Lighting: warm orange sunset light on the left of the yard, slowly turning cool purple near the gate on the right.
+Do not draw any guide lines, zone bands, frames or borders. No characters, no people, no animals, no text, no letters, no watermark. Not a grass lawn. Not Japanese style. Not resembling Plants vs. Zombies.
+```
+
 ---
 
 ## 결과가 아쉬울 때 덧붙일 문장
