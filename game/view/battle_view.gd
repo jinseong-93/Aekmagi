@@ -175,17 +175,9 @@ static func stone_jitter(r: int, c: int) -> float:
 func _build_emergency_marks() -> void:
 	var w := lay.wall_rect()
 	for r in lay.rows:
-		var mark := Panel.new()
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.GOLD, UiStyle.RED, 4, 6))
-		mark.size = Vector2(64, 104)
-		mark.pivot_offset = mark.size * 0.5
+		var mark := EmergencyTalismanView.new()
+		mark.setup(lay.L["emergency_mark"])
 		mark.position = Vector2(w.position.x + (w.size.x - 14 - mark.size.x) * 0.5, lay.row_center_y(r) - mark.size.y * 0.5)
-		var l := UiStyle.label("비상", 22, UiStyle.RED)
-		l.size = mark.size
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		mark.add_child(l)
 		add_child(mark)
 		_emergency_marks.append(mark)
 
@@ -505,13 +497,41 @@ func _on_smashed(row: int, col: int, radius: int) -> void:
 	Audio.play_sfx("smash")
 
 
+## 비상 부적이 터진 줄 옆에 무슨 일인지 글자로: 이 판의 첫 번째는 설명을 길게, 그 뒤는 짧게.
+var _emergency_count := 0
+var emergency_note: Label   # 마지막으로 띄운 글자(테스트용)
+
+
+func _emergency_note(row: int) -> void:
+	var em: Dictionary = lay.L["emergency_mark"]
+	_emergency_count += 1
+	var text: String = em["text_first"] if _emergency_count == 1 else em["text_again"]
+	var l := UiStyle.label(text, int(em["text_size"]), Color.WHITE, 10)
+	l.add_theme_color_override("font_outline_color", Color(0.35, 0.05, 0.03))
+	var g := lay.grid_rect()
+	l.position = Vector2(g.position.x + 16.0, lay.row_center_y(row) - l.get_minimum_size().y * 0.5)
+	l.size = l.get_minimum_size()
+	l.pivot_offset = Vector2(0, l.size.y * 0.5)
+	l.scale = Vector2(0.7, 0.7)
+	_fx.add_child(l)
+	emergency_note = l
+	var sec := float(em["text_sec"])
+	var t := create_tween().set_parallel()
+	t.tween_property(l, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "position:y", l.position.y - 24.0, sec).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "modulate:a", 0.0, sec * 0.3).set_delay(sec * 0.7)
+	t.chain().tween_callback(l.queue_free)
+
+
 func _on_emergency_fired(row: int) -> void:
 	# 중요 사건: 비상 부적이 터지며 줄 전체를 한 번 훑는다.
 	var mark := _emergency_marks[row]
 	var t := create_tween()
 	t.tween_property(mark, "scale", Vector2(1.5, 1.5), 0.12).set_ease(Tween.EASE_OUT)
 	t.tween_property(mark, "scale", Vector2.ONE, 0.2)
-	t.parallel().tween_property(mark, "modulate", Color(0.45, 0.45, 0.45, 0.35), 0.2)  # 쓴 비상 부적: 흐리게 남김
+	var em: Dictionary = lay.L["emergency_mark"]
+	t.parallel().tween_property(mark, "modulate", Color(Color.html(em["used_tint"]), float(em["used_alpha"])), 0.2)  # 쓴 비상 부적: 흐리게 남김
+	_emergency_note(row)
 	var sweep := ColorRect.new()
 	sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sweep.color = Color(1.0, 0.9, 0.5, 0.75)
