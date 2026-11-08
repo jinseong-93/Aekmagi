@@ -281,3 +281,38 @@ Warm colors only: tan-orange skin, deep red vest, gold trim, warm brown club.
 Pose: winding up for a big swing, the club raised high over its shoulder with both hands, body twisted back, facing RIGHT, ready to smash.
 Mood: playful, strong and a little cheeky, not scary.
 ```
+
+
+> 도깨비 시도 기록: ① 사람 아이(원시인)에 뿔 — 요괴로 안 보임 ② 귀면와 얼굴 요괴 — 좋지만 노랑·곱슬 갈기라 해태와 헷갈림 ③ 그림 첨부 후 "색만 바꿔" — Gemini가 원래 색을 붙잡고 무시 ④ 새 대화에서 처음부터 "밤색 피부, 검은 덥수룩 머리, 해태와 다른 색" → 채택. 교훈: 색을 바꿀 땐 수정 요청보다 처음부터 다시 뽑기.
+
+---
+
+## [그슨대] `geuseundae` — 해태 그림 첨부 (`{BG}` = 흰 배경) — 10스테이지 보스
+> 민담: 쳐다볼수록 커지는 그림자 귀신. 게임: 시간이 갈수록 커지고, 체력 절반에서 작은 그림자 4개로 갈라짐.
+> 한국 표시: 찢어진 검은 갓. 빛번짐 금지(노란 눈은 단색으로), 가장자리는 반투명 연기 대신 또렷한 외곽선.
+
+```
+Match the line style of the attached reference image exactly: the same ink line weight and brush variation, the same single-step shading, the same chunky cute proportions and the same amount of detail. Use dark cold colors instead of the reference's warm colors. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown small in the game, so it must read clearly: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no cast shadow, no scenery.
+The character is fully opaque with a clean, closed ink outline. No glow, no smoke clouds, no transparent wisps around it.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime. Not a Japanese yokai, not a grim reaper. Original design, not resembling Plants vs. Zombies.
+
+Character: Geuseundae, a Korean shadow ghost that grows taller the more you look at it — the boss. A tall, looming, chubby shadow figure made of deep purple-black darkness, shaped like a big hooded blob with a long flowing robe that ends in a few ragged pointed tails at the bottom instead of feet.
+On its head, a big tattered black Korean gat (wide-brimmed traditional horsehair hat), slightly tilted.
+A big face area of pure shadow with two large round flat yellow eyes (no glow) and a wide sly crescent grin.
+Two long shadowy arms with wide spread hands reaching forward.
+Cold dark colors only: deep purple-black, indigo, a little dark violet shading, flat yellow eyes.
+Pose: looming forward over its prey toward the LEFT, arms spread wide.
+Mood: big, eerie and a little menacing, but still cute, not horror.
+```
+
+## [작은 그림자] `shadow_small` — 그슨대 그림 첨부 (`{BG}` = 흰 배경)
+> 그슨대가 갈라져 나온 작은 녀석 4마리. 그슨대를 줄인 꼬마판으로 보여야 함.
+
+```
+Match the attached reference character exactly in style, colors and design, but draw a tiny, cute baby version of it: a small round shadow blob with the same deep purple-black body, the same flat yellow round eyes and sly grin, wearing a tiny tattered black gat. Short stubby shadow arms, ragged tail at the bottom. Scurrying quickly toward the LEFT.
+Full body with wide empty space around it; plain flat pure white background; no glow, no smoke, no shadow, no text, no watermark. Clean closed ink outline.
+```
