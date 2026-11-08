@@ -21,7 +21,9 @@
     "glow",
     "haptic_ms",
     "place_reject_text",
-    "scene"
+    "scene",
+    "spirit_growth_visual_ratio",
+    "spirit_max_height_cells"
   ],
   "additionalProperties": false,
   "properties": {
@@ -538,6 +540,14 @@
           }
         }
       }
+    },
+    "spirit_growth_visual_ratio": {
+      "type": "number",
+      "minimum": 0
+    },
+    "spirit_max_height_cells": {
+      "type": "number",
+      "exclusiveMinimum": 0
     }
   }
 }

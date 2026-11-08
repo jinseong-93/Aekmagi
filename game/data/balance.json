@@ -13,7 +13,7 @@
     "spawn_x_cells": 10.0,
     "targetable_max_x_cells": 9.5,
     "projectile_despawn_x_cells": 10.8,
-    "spirit_contact_cells": 0.55,
+    "spirit_contact_cells": 0.8,
     "spirit_radius_cells": 0.3
   },
   "emergency_talisman_per_lane": 1

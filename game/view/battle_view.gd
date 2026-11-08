@@ -206,7 +206,7 @@ func _process(_delta: float) -> void:
 				hop = sin(PI * (sx - floor(sx))) * float(lay.L["anim"]["leap_height_px"])
 			v.position = Vector2(lay.x_to_px(sx), lay.row_feet_y(s.row) - hop)
 			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
-			v.scale = Vector2.ONE * float(display_scale.get(s.def_id, 1.0)) * s.size_factor
+			v.scale = Vector2.ONE * spirit_visual_scale(float(display_scale.get(s.def_id, 1.0)), s.size_factor, lay.L, lay.cell)
 			if s.attacking:
 				v.bite()   # 막혀서 무는 중: 간격 두고 덥석
 	for p in sim.projectiles:
@@ -220,6 +220,14 @@ func _process(_delta: float) -> void:
 			v.position = _drop_pos(d, now)
 			var left := d.expire_time - now
 			v.modulate.a = 1.0 if left > 2.0 else (0.35 + 0.65 * absf(sin(now * 9.0)))
+
+
+## 잡귀 화면 크기: 그림별 기본 배율 × (커진 만큼의 일부만) — 그리고 키가 줄 높이의 몇 배를 넘지 않게.
+## 그슨대가 2배까지 커지면 줄 두 개를 덮어 어느 줄 적인지 헷갈렸음(2026-11-08). 판정상 크기(체력·공격)는 그대로.
+static func spirit_visual_scale(display: float, size_factor: float, L: Dictionary, cell: float) -> float:
+	var grown := display * (1.0 + (size_factor - 1.0) * float(L["spirit_growth_visual_ratio"]))
+	var cap := float(L["spirit_max_height_cells"]) * cell / float(L["unit_box_px"])
+	return minf(grown, cap)
 
 
 func _drop_pos(d: BattleSim.Drop, now: float) -> Vector2:
