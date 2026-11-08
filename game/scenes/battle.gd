@@ -59,13 +59,18 @@ func _ready() -> void:
 		tutorial.setup(sim, lay, hud, DataDB.tutorial)
 
 
+var sim_usec_last_frame := 0   # 성능 측정용: 이번 프레임에 시뮬레이션 계산에 쓴 시간(µs)
+
+
 func _process(delta: float) -> void:
 	_acc += delta
 	var n := 0
+	var t0 := Time.get_ticks_usec()
 	while _acc >= sim.dt and n < MAX_TICKS_PER_FRAME:
 		sim.tick()
 		_acc -= sim.dt
 		n += 1
+	sim_usec_last_frame = Time.get_ticks_usec() - t0
 	if n == MAX_TICKS_PER_FRAME:
 		_acc = minf(_acc, sim.dt)
 	view.alpha = clampf(_acc / sim.dt, 0.0, 1.0)
