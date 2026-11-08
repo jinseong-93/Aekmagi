@@ -1,21 +1,75 @@
 {
   "type": "object",
-  "required": ["sfx_bus_db", "max_players", "sfx"],
+  "required": [
+    "sfx_bus_db",
+    "max_players",
+    "sfx",
+    "music"
+  ],
   "additionalProperties": false,
   "properties": {
-    "sfx_bus_db": { "type": "number" },
-    "max_players": { "type": "integer", "minimum": 1 },
+    "sfx_bus_db": {
+      "type": "number"
+    },
+    "max_players": {
+      "type": "integer",
+      "minimum": 1
+    },
     "sfx": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["volume_db", "min_interval_sec", "max_voices", "pitch_jitter"],
+        "required": [
+          "volume_db",
+          "min_interval_sec",
+          "max_voices",
+          "pitch_jitter"
+        ],
         "additionalProperties": false,
         "properties": {
-          "volume_db": { "type": "number" },
-          "min_interval_sec": { "type": "number", "minimum": 0 },
-          "max_voices": { "type": "integer", "minimum": 1 },
-          "pitch_jitter": { "type": "number", "minimum": 0 }
+          "volume_db": {
+            "type": "number"
+          },
+          "min_interval_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_voices": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pitch_jitter": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "object",
+      "required": [
+        "autoplay",
+        "tracks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "autoplay": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "volume_db"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "volume_db": {
+                "type": "number"
+              }
+            }
+          }
         }
       }
     }

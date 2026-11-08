@@ -44,6 +44,7 @@ func test_old_save_gets_default_settings() -> void:
 	SaveManager.load_save()
 	assert_false(SaveManager.get_setting("sfx"), "있던 값은 유지")
 	assert_true(SaveManager.get_setting("haptics"), "없던 값은 기본(켜짐)")
+	assert_true(SaveManager.get_setting("music"), "배경음이 생기기 전 저장도 켜짐")
 	assert_true(SaveManager.is_cleared("stage_01"), "진행은 그대로")
 
 
@@ -54,6 +55,11 @@ func test_sfx_off_mutes_and_haptics_off_blocks() -> void:
 	assert_false(Audio.is_muted())
 	SaveManager.set_setting("haptics", false)
 	assert_false(Haptics.enabled(), "진동 끄기")
+	SaveManager.set_setting("music", false)
+	assert_true(Audio.is_music_muted(), "배경음 끄기 = 음악 채널 음소거")
+	assert_false(Audio.is_muted(), "효과음은 그대로")
+	SaveManager.set_setting("music", true)
+	assert_false(Audio.is_music_muted())
 
 
 func test_panel_toggles() -> void:

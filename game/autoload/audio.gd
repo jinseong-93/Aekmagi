@@ -1,4 +1,5 @@
 extends Node
+## 효과음·배경음 재생 창구. 배경음은 assets/music/<이름>.ogg 한 곡을 화면이 바뀌어도 끊지 않고 반복한다(이 노드가 계속 살아 있으므로).
 ## 효과음 재생 창구. 소리는 assets/sfx/<이름>.ogg 또는 .wav — 파일만 바꿔 넣으면 소리가 바뀐다.
 ## 이름별 음량·최소 간격·동시 재생 수·음높이 흔들림은 data/audio.json.
 ## 자주 나는 소리(쏘기·명중)가 쌓여 시끄럽지 않게 간격과 동시 재생 수를 제한한다.
@@ -6,12 +7,16 @@ extends Node
 
 const SFX_DIR := "res://assets/sfx"
 const BUS := "SFX"
+const MUSIC_DIR := "res://assets/music"
+const MUSIC_BUS := "Music"
 
 var _cfg: Dictionary = {}
 var _streams: Dictionary = {}       # 이름 → AudioStream (없으면 null)
 var _last_play: Dictionary = {}     # 이름 → 마지막 재생 시각(초, 실제 시간)
 var _players: Array[AudioStreamPlayer] = []
 var _rng := RandomNumberGenerator.new()   # 화면·소리 전용(게임 결과와 무관)
+var music_player: AudioStreamPlayer
+var music_name := ""
 
 
 func _ready() -> void:
@@ -22,13 +27,47 @@ func _ready() -> void:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, BUS)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS), float(_cfg.get("sfx_bus_db", 0.0)))
+	if AudioServer.get_bus_index(MUSIC_BUS) < 0:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, MUSIC_BUS)
+	music_player = AudioStreamPlayer.new()
+	music_player.bus = MUSIC_BUS
+	music_player.process_mode = Node.PROCESS_MODE_ALWAYS   # 잠깐 멈춤 메뉴에서도 음악은 흐름
+	add_child(music_player)
 	# 설정(효과음 끄기): 채널째 음소거 → 울리던 소리도 바로 멈춤
 	apply_settings()
 	SaveManager.settings_changed.connect(apply_settings)
+	# 시작하자마자 기본 곡(data/audio.json music.autoplay). 파일이 없으면 조용히 넘어감
+	var m: Dictionary = _cfg.get("music", {})
+	if m.get("autoplay", "") != "":
+		play_music(m["autoplay"])
 
 
 func apply_settings() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS), not SaveManager.get_setting("sfx"))
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(MUSIC_BUS), not SaveManager.get_setting("music"))
+
+
+## 배경음 틀기(이미 그 곡이면 그대로 — 화면이 바뀌어도 처음부터 다시 안 함). 반복 재생.
+func play_music(track: String) -> bool:
+	if track == music_name and music_player.playing:
+		return true
+	var c: Dictionary = _cfg.get("music", {}).get("tracks", {}).get(track, {})
+	var path := MUSIC_DIR.path_join(track + ".ogg")
+	if c.is_empty() or not ResourceLoader.exists(path):
+		return false
+	var s: AudioStream = load(path)
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	music_player.stream = s
+	music_player.volume_db = float(c["volume_db"])
+	music_player.play()
+	music_name = track
+	return true
+
+
+func is_music_muted() -> bool:
+	return AudioServer.is_bus_mute(AudioServer.get_bus_index(MUSIC_BUS))
 
 
 func is_muted() -> bool:

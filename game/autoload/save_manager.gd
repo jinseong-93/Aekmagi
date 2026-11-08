@@ -19,9 +19,9 @@ func default_data() -> Dictionary:
 	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings()}
 
 
-## 설정 기본값(효과음·진동 모두 켜짐). 예전 저장 파일에 없거나 일부만 있으면 이 값으로 채운다.
+## 설정 기본값(배경음·효과음·진동 모두 켜짐). 예전 저장 파일에 없거나 일부만 있으면 이 값으로 채운다.
 static func default_settings() -> Dictionary:
-	return {"sfx": true, "haptics": true}
+	return {"music": true, "sfx": true, "haptics": true}
 
 
 func get_setting(key: String) -> bool:

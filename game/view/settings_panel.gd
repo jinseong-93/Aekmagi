@@ -1,12 +1,12 @@
 class_name SettingsPanel
 extends ColorRect
-## 설정 창: 효과음·진동 켜기/끄기(저장됨). 첫 화면과 잠깐 멈춤 메뉴에서 연다.
+## 설정 창: 배경음·효과음·진동 켜기/끄기(저장됨). 첫 화면과 잠깐 멈춤 메뉴에서 연다.
 ## 게임이 멈춘 동안에도 눌리게 PROCESS_MODE_ALWAYS. 화면 전체를 어둡게 덮고 다른 UI보다 위(z_index).
 ## (2026-11-08 사용자: "1번 설정부터 진행해줘" — 소리를 끌 방법이 없었음)
 
 signal closed
 
-const ROWS := [["sfx", "효과음"], ["haptics", "진동"]]
+const ROWS := [["music", "배경음"], ["sfx", "효과음"], ["haptics", "진동"]]
 const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
 

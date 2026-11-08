@@ -1,6 +1,7 @@
 {
   "sfx_bus_db": 0.0,
   "max_players": 16,
+  "music": { "autoplay": "yard", "tracks": { "yard": { "volume_db": -14 } } },
   "sfx": {
     "ui_tap":       { "volume_db": -10, "min_interval_sec": 0.03, "max_voices": 2, "pitch_jitter": 0.05 },
     "place":        { "volume_db": -6,  "min_interval_sec": 0.05, "max_voices": 2, "pitch_jitter": 0.05 },
