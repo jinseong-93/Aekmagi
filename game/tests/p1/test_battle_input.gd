@@ -126,6 +126,26 @@ func test_tap_placed_guardian_shows_live_hp() -> void:
 	assert_null(battle.hud._tip, "빈 곳을 누르면 닫힘")
 
 
+## 2026-11-08 사용자: "각 건물을 눌럿을때 데미지도 표시해줬으면 좋겠어" — 카드·놓인 수호물·잡귀 모두 공격 수치 줄.
+func test_info_shows_damage() -> void:
+	var speed := float(DataDB.balance["game_speed"])
+	var shoot: Dictionary = DataDB.guardians["haetae"]["abilities"][0]
+	battle.hud.show_card_info("haetae")
+	assert_not_null(battle.hud._stat_line, "카드 정보에 공격 줄")
+	assert_string_contains(battle.hud._stat_line.text, "피해 %d" % int(shoot["damage"]))
+	assert_string_contains(battle.hud._stat_line.text, "%.1f초마다" % (float(shoot["interval_sec"]) / speed), "시간은 실제 초")
+	assert_true(battle.sim.place("haetae", 1, 2))
+	await wait_process_frames(1)
+	await _tap(battle.lay.cell_rect(1, 2).get_center())
+	assert_string_contains(battle.hud._stat_line.text, "피해 %d" % int(shoot["damage"]), "놓인 수호물도")
+	var s: BattleSim.Spirit = battle.sim._spawn_spirit("egg_ghost", 3, 6.5)
+	await wait_process_frames(2)
+	await _tap(battle.view.unit_rect(s.uid).get_center())
+	assert_string_contains(battle.hud._stat_line.text, "무는 힘", "잡귀는 무는 힘")
+	for id in DataDB.guardians:
+		assert_ne(Hud.stat_line(DataDB.guardians[id], false, speed), "", "%s 공격 줄 있음" % id)
+
+
 func test_tap_spirit_shows_info_and_closes_when_it_dies() -> void:
 	var sim: BattleSim = battle.sim
 	var s := sim._spawn_spirit("egg_ghost", 3, 6.5)

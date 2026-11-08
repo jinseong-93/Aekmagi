@@ -166,6 +166,7 @@ func _build_bar() -> void:
 ## 놓인 것·잡귀는 체력이 실시간으로 바뀌고, 사라지면 창도 닫힘.
 var info_unit = null          # 보고 있는 BattleSim.Guardian / Spirit (카드면 null)
 var _info_line: Label
+var _stat_line: Label
 var _info_is_spirit := false
 
 
@@ -174,14 +175,15 @@ func show_card_info(card_id: String) -> void:
 	var speed := float(sim.balance["game_speed"])
 	var line := "부적 %d · 다시 놓기 %.1f초" % [int(def["cost"]), float(def["cooldown_sec"]) / speed]   # 실제 시간으로
 	var r := card_rect(card_id)
-	_build_info(def["name"], line, def["desc"], Vector2(r.position.x, float(lay.L["card_bar_px"]) + 8.0))
+	var stats := stat_line(def, false, speed) + " · 체력 %d" % int(def["hp"])
+	_build_info(def["name"], line, def["desc"], Vector2(r.position.x, float(lay.L["card_bar_px"]) + 8.0), stats)
 	info_unit = null
 
 
 ## unit_rect: 그 유닛이 화면에서 차지하는 영역(창을 그 위나 아래에 띄움).
 func show_unit_info(unit, is_spirit: bool, unit_rect: Rect2) -> void:
 	var def: Dictionary = sim.spirit_defs[unit.def_id] if is_spirit else sim.guardian_defs[unit.def_id]
-	_build_info(def["name"], _hp_line(unit), def["desc"], Vector2.ZERO)
+	_build_info(def["name"], _hp_line(unit), def["desc"], Vector2.ZERO, stat_line(def, is_spirit, float(sim.balance["game_speed"])))
 	info_unit = unit
 	_info_is_spirit = is_spirit
 	# 유닛 위에 띄우고, 위가 모자라면(카드바와 겹치면) 아래에
@@ -200,11 +202,33 @@ func hide_info() -> void:
 	info_unit = null
 
 
+## 공격 수치 한 줄(2026-11-08 사용자: "각 건물을 눌럿을때 데미지도 표시해줬으면 좋겠어").
+## 데이터의 능력 조각에서 만든다 — 새 수호물도 데이터만 넣으면 나옴. 시간은 실제 초(게임 속도로 나눔).
+static func stat_line(def: Dictionary, is_spirit: bool, speed: float) -> String:
+	if is_spirit:
+		return "무는 힘 초당 %d" % roundi(float(def["attack_dps"]) * speed)
+	var parts: PackedStringArray = []
+	for a in def.get("abilities", []):
+		match a["type"]:
+			"shoot":
+				parts.append("피해 %d · %.1f초마다" % [int(a["damage"]), float(a["interval_sec"]) / speed])
+			"slow":
+				parts.append("맞으면 %.0f초간 %d%% 속도" % [float(a["duration_sec"]) / speed, roundi(float(a["factor"]) * 100.0)])
+			"smash":
+				var w := int(a["radius_cells"]) * 2 + 1
+				parts.append("피해 %d · 주변 %d×%d 한 번" % [int(a["damage"]), w, w])
+			"produce":
+				parts.append("부적 %d · %.1f초마다" % [int(a["amount"]), float(a["interval_sec"]) / speed])
+	if parts.is_empty():
+		return "공격 없음 · 버티기"
+	return " · ".join(parts)
+
+
 func _hp_line(unit) -> String:
 	return "체력 %d / %d" % [ceili(maxf(unit.hp, 0.0)), ceili(unit.max_hp)]
 
 
-func _build_info(title: String, line: String, desc_src: String, pos: Vector2) -> void:
+func _build_info(title: String, line: String, desc_src: String, pos: Vector2, stats: String = "") -> void:
 	hide_info()
 	_tip = Panel.new()
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -218,10 +242,20 @@ func _build_info(title: String, line: String, desc_src: String, pos: Vector2) ->
 	_info_line.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	_info_line.position = Vector2(18, 52)
 	_tip.add_child(_info_line)
+	var desc_y := 84.0
+	_stat_line = null
+	if stats != "":
+		# 청사초롱처럼 능력이 여럿이면 길어짐 → 창 폭에서 줄바꿈하고 그 높이만큼 설명을 내림
+		var stat_text := UiStyle.wrap_words(stats, UiStyle.FONT_REGULAR, 22, _tip.size.x - 36)
+		_stat_line = UiStyle.label(stat_text, 22, Color("#ffcf8a"), 0)
+		_stat_line.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+		_stat_line.position = Vector2(18, 80)
+		_tip.add_child(_stat_line)
+		desc_y = 84.0 + UiStyle.FONT_REGULAR.get_multiline_string_size(stat_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).y
 	var desc_text := UiStyle.wrap_words(desc_src, UiStyle.FONT_REGULAR, 24, _tip.size.x - 36)
 	var desc := UiStyle.label(desc_text, 24, UiStyle.TEXT, 0)
 	desc.add_theme_font_override("font", UiStyle.FONT_REGULAR)
-	desc.position = Vector2(18, 84)
+	desc.position = Vector2(18, desc_y)
 	_tip.add_child(desc)
 	# 설명이 이 폭에서 몇 줄인지 글꼴로 직접 재서 창 높이를 정함(글자가 창 밖으로 넘치지 않게 — QA ui_text_no_overflow).
 	# Label의 줄 수는 화면에 그려지기 전엔 1줄로 나와서 쓰지 않는다(2026-11-08 확인).
