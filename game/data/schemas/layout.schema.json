@@ -24,7 +24,8 @@
     "scene",
     "spirit_growth_visual_ratio",
     "spirit_max_height_cells",
-    "emergency_mark"
+    "emergency_mark",
+    "main_menu"
   ],
   "additionalProperties": false,
   "properties": {
@@ -600,6 +601,52 @@
         "text_sec": {
           "type": "number",
           "exclusiveMinimum": 0
+        }
+      }
+    },
+    "main_menu": {
+      "type": "object",
+      "required": [
+        "tagline",
+        "guardians",
+        "spirits",
+        "unit_px",
+        "mist_color",
+        "mist_alpha"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tagline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guardians": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "spirits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "unit_px": {
+          "type": "number",
+          "minimum": 40
+        },
+        "mist_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "mist_alpha": {
+          "type": "number",
+          "minimum": 0
         }
       }
     }

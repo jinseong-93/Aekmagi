@@ -1,35 +1,109 @@
 extends Control
-## 첫 화면(임시). 꾸미기는 M4에서.
+## 첫 화면: 민속촌 마당 배경 + 제목 + 수호물(왼쪽)·잡귀(오른쪽)가 마주 선 모습 + 시작 버튼.
+## 2026-11-08 "(가칭) 그레이박스" 상태였던 것을 M4 메뉴 다듬기로 바꿈. 문구·등장 캐릭터는 layout.json "main_menu".
+
+var start_button: Button
+var title: Label
+var units: Array[UnitView] = []
 
 
 func _ready() -> void:
-	var title := UiStyle.label("액막이", 120, UiStyle.TEXT, 14)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.size = Vector2(900, 170)
-	title.position = Vector2((size.x - title.size.x) * 0.5, 250)
-	add_child(title)
-	var sub := UiStyle.label("(가칭) 그레이박스", 32, UiStyle.TEXT_DIM, 0)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.size = Vector2(900, 50)
-	sub.position = Vector2((size.x - sub.size.x) * 0.5, 420)
-	add_child(sub)
+	var cfg: Dictionary = DataDB.layout["main_menu"]
+	var vp := get_viewport_rect().size   # 처음 _ready 때는 Control 크기가 아직 0일 수 있음
+	_build_background(cfg, vp)
 
-	var b := Button.new()
-	b.text = "마당 지키러 가기"
-	b.size = Vector2(520, 120)
-	b.position = Vector2((size.x - b.size.x) * 0.5, 600)
-	b.add_theme_font_override("font", UiStyle.FONT)
-	b.add_theme_font_size_override("font_size", 44)
-	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(state, Color("#2b1d17"))
-	b.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.GOLD, UiStyle.GOLD.darkened(0.4), 5, 22))
-	b.add_theme_stylebox_override("hover", UiStyle.box(UiStyle.GOLD.lightened(0.1), UiStyle.GOLD.darkened(0.4), 5, 22))
-	b.add_theme_stylebox_override("pressed", UiStyle.box(UiStyle.GOLD.darkened(0.15), UiStyle.GOLD.darkened(0.5), 5, 22))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(func():
+	var ground_y := vp.y * 0.86
+	var px := float(cfg["unit_px"])
+	var anim: Dictionary = DataDB.layout["anim"]
+	var stage := Node2D.new()
+	add_child(stage)
+	# 수호물: 왼쪽에서 오른쪽을 보며 한 줄로(앞줄이 조금 아래), 잡귀: 오른쪽에서 왼쪽을 보며
+	var g_ids: Array = cfg["guardians"]
+	for i in g_ids.size():
+		var id: String = g_ids[i]
+		var x := vp.x * (0.06 + 0.075 * i)
+		units.append(_unit(stage, id, DataDB.guardians[id]["name"], false, px, Vector2(x, ground_y + (i % 2) * 26.0), anim))
+	var s_ids: Array = cfg["spirits"]
+	var disp: Dictionary = DataDB.layout["spirit_display_scale"]
+	for i in s_ids.size():
+		var id: String = s_ids[i]
+		var x := vp.x * (0.94 - 0.085 * i)
+		var u := _unit(stage, id, DataDB.spirits[id]["name"], true, px, Vector2(x, ground_y + (i % 2) * 26.0), anim)
+		u.scale = Vector2.ONE * float(disp.get(id, 1.0))
+		units.append(u)
+
+	title = UiStyle.label("액막이", 150, Color("#fff1d0"), 18)
+	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size = Vector2(vp.x, 200)
+	title.position = Vector2(0, vp.y * 0.3)
+	title.pivot_offset = title.size * 0.5
+	add_child(title)
+	var tag := UiStyle.label(cfg["tagline"], 46, UiStyle.GOLD, 10)
+	tag.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.size = Vector2(vp.x, 70)
+	tag.position = Vector2(0, title.position.y + 190)
+	add_child(tag)
+
+	start_button = Hud.make_button("마당 지키러 가기", UiStyle.GOLD)
+	start_button.size = Vector2(520, 116)
+	start_button.add_theme_font_size_override("font_size", 44)
+	start_button.position = Vector2((vp.x - start_button.size.x) * 0.5, vp.y * 0.66)
+	start_button.pivot_offset = start_button.size * 0.5
+	start_button.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
 		_start())
-	add_child(b)
+	add_child(start_button)
+	_intro(tag)
+
+
+func _unit(parent: Node, id: String, display_name: String, spirit: bool, px: float, pos: Vector2, anim: Dictionary) -> UnitView:
+	var v := UnitView.new()
+	v.setup(id, display_name, Color.html(DataDB.layout["placeholder_colors"].get(id, "#888888")), px, spirit, anim)
+	v.position = pos
+	parent.add_child(v)
+	return v
+
+
+## 배경: 전투와 같은 마당 그림(비율 유지하며 화면을 덮음) + 오른쪽 보라 안개 + 아래쪽을 조금 어둡게(글자·캐릭터가 잘 보이게).
+func _build_background(cfg: Dictionary, vp: Vector2) -> void:
+	var bg := TextureRect.new()
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(BattleView.BG_PATH):
+		bg.texture = load(BattleView.BG_PATH)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.size = vp
+	add_child(bg)
+	var mist := Polygon2D.new()
+	var mc := Color(Color.html(cfg["mist_color"]), float(cfg["mist_alpha"]))
+	mist.polygon = PackedVector2Array([Vector2(vp.x * 0.55, 0), Vector2(vp.x, 0), Vector2(vp.x, vp.y), Vector2(vp.x * 0.55, vp.y)])
+	mist.vertex_colors = PackedColorArray([Color(mc, 0.0), mc, mc, Color(mc, 0.0)])
+	add_child(mist)
+	var shade := Polygon2D.new()
+	var dark := Color(0.08, 0.04, 0.03, 0.55)
+	shade.polygon = PackedVector2Array([Vector2(0, vp.y * 0.45), Vector2(vp.x, vp.y * 0.45), Vector2(vp.x, vp.y), Vector2(0, vp.y)])
+	shade.vertex_colors = PackedColorArray([Color(dark, 0.0), Color(dark, 0.0), dark, dark])
+	add_child(shade)
+
+
+## 등장: 제목이 툭 떨어지고 → 캐릭터들이 차례로 → 버튼. 1초 남짓.
+func _intro(tag: Label) -> void:
+	title.scale = Vector2(1.3, 1.3)
+	title.modulate.a = 0.0
+	tag.modulate.a = 0.0
+	start_button.modulate.a = 0.0
+	var t := create_tween().set_parallel()
+	t.tween_property(title, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(title, "modulate:a", 1.0, 0.2)
+	t.tween_property(tag, "modulate:a", 1.0, 0.25).set_delay(0.25)
+	for i in units.size():
+		var u := units[i]
+		u.modulate.a = 0.0
+		t.tween_property(u, "modulate:a", 1.0, 0.15).set_delay(0.3 + 0.06 * i)
+		t.tween_callback(u.pop_in).set_delay(0.3 + 0.06 * i)
+	t.tween_property(start_button, "modulate:a", 1.0, 0.25).set_delay(0.8)
 
 
 func _start() -> void:

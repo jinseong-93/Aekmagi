@@ -1,17 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scenes/main_menu.gd" id="1"]
-
-[sub_resource type="Gradient" id="Gradient_dusk"]
-offsets = PackedFloat32Array(0, 1)
-colors = PackedColorArray(0.93, 0.55, 0.33, 1, 0.33, 0.24, 0.45, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_dusk"]
-gradient = SubResource("Gradient_dusk")
-width = 64
-height = 64
-fill_from = Vector2(0, 0.5)
-fill_to = Vector2(1, 0.5)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -21,14 +10,3 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
-
-[node name="Background" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = SubResource("GradientTexture2D_dusk")
-expand_mode = 1
-stretch_mode = 0

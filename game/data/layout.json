@@ -107,6 +107,14 @@
     "boss_zoom_hold_sec": 0.9,
     "boss_zoom_out_sec": 0.6
   },
+  "main_menu": {
+    "tagline": "잡귀야 물렀거라!",
+    "guardians": ["talisman_stand", "jangseung", "haetae", "cheongsachorong", "dokkaebi"],
+    "spirits": ["honbul", "egg_ghost", "water_ghost", "geuseundae"],
+    "unit_px": 150,
+    "mist_color": "#6f52b0",
+    "mist_alpha": 0.5
+  },
   "emergency_mark": {
     "w": 64,
     "h": 108,
