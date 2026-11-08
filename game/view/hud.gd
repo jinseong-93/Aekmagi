@@ -15,6 +15,7 @@ var _talisman_label: Label
 var _talisman_box: Panel
 var _cards: Array[CardView] = []
 var _remove_button: CardView
+var _tip: Panel
 var _progress_label: Label
 var _progress_fill: ColorRect
 var _progress_w := 0.0
@@ -81,6 +82,9 @@ func _build_bar() -> void:
 		c.pressed.connect(func(id):
 			Audio.play_sfx("ui_tap")
 			card_pressed.emit(id))
+		c.longpress_sec = float(lay.L["anim"]["longpress_sec"])
+		c.long_pressed.connect(_show_card_tip)
+		c.released.connect(func(_id): _hide_card_tip())
 		add_child(c)
 		_cards.append(c)
 		x += card_size.x + 16.0
@@ -115,6 +119,44 @@ func _build_bar() -> void:
 	_progress_fill.color = Color("#9a86d8")
 	_progress_fill.size = Vector2(0, 16)
 	back.add_child(_progress_fill)
+
+
+## 카드 설명(길게 누름): 이름·설명·비용·재사용 대기. 카드바 바로 아래에.
+func _show_card_tip(card_id: String) -> void:
+	_hide_card_tip()
+	var def: Dictionary = sim.guardian_defs[card_id]
+	var card: CardView = null
+	for c in _cards:
+		if c.card_id == card_id:
+			card = c
+	_tip = Panel.new()
+	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tip.add_theme_stylebox_override("panel", UiStyle.box(Color(0.12, 0.08, 0.06, 0.95), UiStyle.GOLD, 3, 14))
+	_tip.size = Vector2(460, 150)
+	var x := clampf(card.position.x, 16.0, lay.viewport_size.x - _tip.size.x - 16.0)
+	_tip.position = Vector2(x, float(lay.L["card_bar_px"]) + 8.0)
+	var name := UiStyle.label(def["name"], 32, UiStyle.GOLD, 0)
+	name.position = Vector2(18, 10)
+	_tip.add_child(name)
+	var info := UiStyle.label("부적 %d · 다시 놓기 %.1f초" % [int(def["cost"]), float(def["cooldown_sec"])], 22, UiStyle.TEXT_DIM, 0)
+	info.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	info.position = Vector2(18, 52)
+	_tip.add_child(info)
+	var desc := UiStyle.label(def["desc"], 24, UiStyle.TEXT, 0)
+	desc.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.position = Vector2(18, 84)
+	desc.size = Vector2(_tip.size.x - 36, 60)
+	_tip.add_child(desc)
+	add_child(_tip)
+	_tip.modulate.a = 0.0
+	create_tween().tween_property(_tip, "modulate:a", 1.0, 0.12)
+
+
+func _hide_card_tip() -> void:
+	if _tip and is_instance_valid(_tip):
+		_tip.queue_free()
+	_tip = null
 
 
 ## 부적 카운터 위치(주운 부적이 날아갈 곳).

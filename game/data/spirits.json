@@ -61,7 +61,8 @@
           ]
         }
       ],
-      "spawn_sfx": "boss_appear"
+      "spawn_sfx": "boss_appear",
+      "boss": true
     },
     {
       "id": "shadow_small",

@@ -22,6 +22,12 @@ func _ready() -> void:
 
 	view = BattleView.new()
 	add_child(view)
+	# 카메라: 평소엔 화면 가운데(카메라 없는 것과 똑같이 보임). 보스 등장 때만 살짝 당김. HUD는 CanvasLayer라 안 움직임.
+	var cam := Camera2D.new()
+	cam.position = vp * 0.5
+	add_child(cam)
+	cam.make_current()
+	view.camera = cam
 	view.setup(sim, lay)
 
 	var ui := CanvasLayer.new()

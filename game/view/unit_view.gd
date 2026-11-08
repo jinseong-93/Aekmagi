@@ -228,6 +228,37 @@ func pop_in() -> void:
 	t.tween_property(_body, "position:y", 0.0, 0.14).set_ease(Tween.EASE_IN)
 
 
+## 수호물 파괴(중요 사건): 조각이 튀어 떨어지며 퇴장. 거두기는 가벼운 먼지만(dust=true).
+func shatter(dust: bool = false) -> void:
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = int(_anim_cfg["debris_count"]) if not dust else 8
+	p.lifetime = 0.6
+	p.position = Vector2(0, -box_px * (0.45 if not dust else 0.15))
+	p.direction = Vector2(0, -1)
+	p.spread = 70.0 if not dust else 90.0
+	p.gravity = Vector2(0, 900) if not dust else Vector2(0, -30)
+	p.initial_velocity_min = 150.0 if not dust else 20.0
+	p.initial_velocity_max = 320.0 if not dust else 60.0
+	p.angular_velocity_min = -360.0
+	p.angular_velocity_max = 360.0
+	p.scale_amount_min = 4.0 if not dust else 0.8
+	p.scale_amount_max = 9.0 if not dust else 1.4
+	if dust:
+		p.texture = _soft_dot()
+		var ramp := Gradient.new()
+		var c := Color.html(_anim_cfg["dust_color"])
+		ramp.set_color(0, Color(c, 0.7))
+		ramp.set_color(1, Color(c, 0.0))
+		p.color_ramp = ramp
+	else:
+		p.color = Color.html(_anim_cfg["debris_color"])   # 사각 조각(텍스처 없음 = 작은 네모)
+	add_child(p)
+	p.emitting = true
+	vanish()
+
+
 ## 수호물 퇴장(파괴·거두기): 줄어들며 흐려진 뒤 스스로 지운다.
 func vanish() -> void:
 	_dying = true
@@ -235,7 +266,15 @@ func vanish() -> void:
 	var t := create_tween().set_parallel()
 	t.tween_property(self, "modulate:a", 0.0, 0.25)
 	t.tween_property(_body, "scale", Vector2(0.6, 1.25) if is_spirit else Vector2(1.2, 0.5), 0.25)
-	t.chain().tween_callback(queue_free)
+	t.chain().tween_interval(0.5 if _has_particles() else 0.0)   # 파편·먼지가 다 떨어질 때까지
+	t.tween_callback(queue_free)
+
+
+func _has_particles() -> bool:
+	for c in get_children():
+		if c is CPUParticles2D:
+			return true
+	return false
 
 
 ## 잡귀 소멸(중요 사건): 셰이더로 조각조각 흩어지고 연기가 피어오른다.

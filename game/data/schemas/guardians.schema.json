@@ -17,7 +17,8 @@
           "cooldown_sec",
           "hp",
           "unlock_stage",
-          "abilities"
+          "abilities",
+          "desc"
         ],
         "additionalProperties": false,
         "properties": {
@@ -71,6 +72,10 @@
           },
           "blocks_leap": {
             "type": "boolean"
+          },
+          "desc": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

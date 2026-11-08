@@ -88,3 +88,36 @@ func test_tap_skips_result_animation() -> void:
 	await wait_process_frames(1)
 	var dim: ColorRect = battle.hud.get_child(battle.hud.get_child_count() - 1)
 	assert_almost_eq(dim.color.a, 0.45, 0.01, "탭하면 결과 연출이 바로 끝남")
+
+
+func test_long_press_card_shows_description() -> void:
+	var card := _card("haetae")
+	var pos: Vector2 = get_viewport().get_final_transform() * (card.global_position + card.size * 0.5)
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	down.position = pos
+	down.global_position = pos
+	get_viewport().push_input(down)
+	await wait_seconds(0.7)
+	assert_not_null(battle.hud._tip, "길게 누르면 설명이 뜸")
+	assert_eq(battle.selected_card, "haetae", "카드는 선택된 상태")
+	var up := down.duplicate()
+	up.pressed = false
+	get_viewport().push_input(up)
+	await wait_process_frames(2)
+	assert_null(battle.hud._tip, "손을 떼면 설명이 사라짐")
+
+
+func test_short_tap_does_not_show_description() -> void:
+	var card := _card("haetae")
+	await _tap(card.global_position + card.size * 0.5)
+	await wait_seconds(0.6)
+	assert_null(battle.hud._tip, "짧게 누르면 설명 없음")
+
+
+func test_camera_at_rest_matches_no_camera() -> void:
+	var cam: Camera2D = battle.view.camera
+	assert_not_null(cam)
+	assert_eq(cam.position, battle.lay.viewport_size * 0.5, "평소엔 화면 가운데")
+	assert_eq(cam.zoom, Vector2.ONE)

@@ -14,7 +14,8 @@
           "interval_sec": 24.0,
           "first_delay_sec": 6.0
         }
-      ]
+      ],
+      "desc": "부적을 만들어요. 떨어진 부적을 눌러 주우세요."
     },
     {
       "id": "haetae",
@@ -31,7 +32,8 @@
           "range_cells": 9.0,
           "projectile_speed_cells": 6.0
         }
-      ]
+      ],
+      "desc": "자기 줄 앞으로 불꽃을 쏴요."
     },
     {
       "id": "jangseung",
@@ -41,7 +43,8 @@
       "hp": 1000,
       "unlock_stage": 2,
       "abilities": [],
-      "blocks_leap": true
+      "blocks_leap": true,
+      "desc": "튼튼한 벽이에요. 혼불은 장승을 못 뛰어넘어요."
     },
     {
       "id": "cheongsachorong",
@@ -63,7 +66,8 @@
           "factor": 0.5,
           "duration_sec": 4.0
         }
-      ]
+      ],
+      "desc": "푸른 빛으로 잡귀를 느리게 해요. 느려진 물귀신은 웅덩이를 못 남겨요."
     },
     {
       "id": "dokkaebi",
@@ -81,7 +85,8 @@
           "repeat_sec": 0.0
         }
       ],
-      "can_place_on_spirit": true
+      "can_place_on_spirit": true,
+      "desc": "놓으면 주변 3×3 칸을 한 번 크게 후려치고 떠나요."
     }
   ]
 }

@@ -46,3 +46,15 @@ func test_unit_view_vanish_frees_itself() -> void:
 	await wait_seconds(0.5)
 	assert_false(is_instance_valid(v), "퇴장 연출이 끝나면 스스로 지워짐")
 	assert_no_new_orphans()
+
+
+func test_unit_view_shatter_frees_itself() -> void:
+	var defs := DataLoader.load_all()
+	for dust in [false, true]:
+		var v := UnitView.new()
+		add_child(v)
+		v.setup("jangseung", "장승", Color.BROWN, 140.0, false, defs["layout"]["anim"])
+		v.shatter(dust)
+		await wait_seconds(1.0)
+		assert_false(is_instance_valid(v), "파편·먼지까지 끝나면 스스로 지워짐")
+	assert_no_new_orphans()

@@ -3,6 +3,11 @@ extends Control
 ## 수호물 카드 한 장. 탭하면 pressed. 상태(대기·부족·선택)는 바깥이 refresh()로 알려 준다.
 
 signal pressed(card_id: String)
+signal long_pressed(card_id: String)   # 길게 누름: 설명 보이기
+signal released(card_id: String)       # 손을 뗌: 설명 숨기기
+
+var longpress_sec := 0.45   # HUD가 layout.json 값으로 바꿔 줌
+var _press_id := 0
 
 var card_id: String
 var _bg: Panel
@@ -118,9 +123,19 @@ func set_base_y(y: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	accept_event()
+	if event.pressed:
 		var t := create_tween()
 		scale = Vector2(0.92, 0.92)
 		t.tween_property(self, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		pressed.emit(card_id)
+		pressed.emit(card_id)   # 누르자마자 선택(빠른 반응)
+		_press_id += 1
+		var my_id := _press_id
+		await get_tree().create_timer(longpress_sec).timeout
+		if my_id == _press_id and is_inside_tree():   # 그동안 손을 떼지 않았으면 길게 누름
+			long_pressed.emit(card_id)
+	else:
+		_press_id += 1
+		released.emit(card_id)

@@ -6,7 +6,8 @@ extends Node2D
 
 var sim: BattleSim
 var lay: BattleLayout
-var alpha := 0.0   # 바깥(battle.gd)이 매 프레임 넣어 준다: 다음 틱까지 진행 비율
+var alpha := 0.0
+var camera: Camera2D   # battle.gd가 넣어 줌(없으면 화면 당기기 생략)   # 바깥(battle.gd)이 매 프레임 넣어 준다: 다음 틱까지 진행 비율
 
 var _units: Node2D
 var _shots: Node2D
@@ -36,9 +37,9 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 
 	sim.guardian_placed.connect(_on_guardian_placed)
 	sim.guardian_hit.connect(_on_guardian_hit)
-	sim.guardian_died.connect(_on_guardian_died)
-	sim.guardian_removed.connect(_on_guardian_died)   # 거둔 것도 같은 퇴장 연출
-	sim.guardian_spent.connect(_on_guardian_died)     # 능력을 다 쓰고 떠난 것도
+	sim.guardian_died.connect(func(g): _on_guardian_died(g, "shatter"))    # 부서짐: 파편 + 약한 흔들림
+	sim.guardian_removed.connect(func(g): _on_guardian_died(g, "dust"))    # 거두기: 가벼운 먼지
+	sim.guardian_spent.connect(func(g): _on_guardian_died(g, "fade"))      # 능력을 다 쓰고 떠남
 	sim.guardian_died.connect(func(_g): Audio.play_sfx("guardian_die"))   # 소리는 부서질 때만
 	sim.smash_windup_started.connect(_on_smash_windup)
 	sim.smashed.connect(_on_smashed)
@@ -215,15 +216,24 @@ func _on_guardian_hit(g: BattleSim.Guardian) -> void:
 		v.chomp()  # 먹히는 중임을 보여 줌(간격 두고)
 
 
-func _on_guardian_died(g: BattleSim.Guardian) -> void:
+func _on_guardian_died(g: BattleSim.Guardian, how: String = "fade") -> void:
 	var v: UnitView = _views.get(g.uid)
 	_views.erase(g.uid)
 	if v:
-		v.vanish()
+		match how:
+			"shatter":
+				v.shatter()
+				_shake(float(lay.L["anim"]["destroy_shake_px"]), 0.15)
+			"dust":
+				v.shatter(true)
+			_:
+				v.vanish()
 	queue_redraw()
 
 
 func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
+	if sim.spirit_defs[s.def_id].get("boss", false):
+		_camera_punch(Vector2(lay.x_to_px(minf(s.x, lay.cols)), lay.row_center_y(s.row)))
 	if sim.spirit_defs[s.def_id].has("spawn_sfx"):
 		Audio.play_sfx(sim.spirit_defs[s.def_id]["spawn_sfx"])
 	var v := UnitView.new()
@@ -429,6 +439,25 @@ func _on_emergency_fired(row: int) -> void:
 
 func _on_battle_ended(_won: bool, _row: int) -> void:
 	queue_redraw()
+
+
+## 보스 등장(중요 사건): 화면이 보스 쪽으로 살짝 당겨졌다 돌아옴.
+func _camera_punch(target: Vector2) -> void:
+	if camera == null:
+		return
+	var anim: Dictionary = lay.L["anim"]
+	var home := camera.position
+	var z := float(anim["boss_zoom"])
+	# 확대해도 화면 밖이 드러나지 않게, 가운데에서 보스 쪽으로 조금만 이동
+	var toward := home.lerp(target, 0.35)
+	var t := create_tween()
+	t.set_parallel()
+	t.tween_property(camera, "zoom", Vector2(z, z), anim["boss_zoom_in_sec"]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(camera, "position", toward, anim["boss_zoom_in_sec"]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.chain().tween_interval(anim["boss_zoom_hold_sec"])
+	t.chain().set_parallel()
+	t.tween_property(camera, "zoom", Vector2.ONE, anim["boss_zoom_out_sec"]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(camera, "position", home, anim["boss_zoom_out_sec"]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _shake(strength: float, duration: float) -> void:

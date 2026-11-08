@@ -60,7 +60,16 @@
     "big_wave_fog_alpha": 0.45,
     "big_wave_fog_in_sec": 1.0,
     "big_wave_fog_hold_sec": 5.0,
-    "big_wave_fog_out_sec": 2.5
+    "big_wave_fog_out_sec": 2.5,
+    "longpress_sec": 0.45,
+    "debris_count": 10,
+    "debris_color": "#8a5a3c",
+    "destroy_shake_px": 5,
+    "dust_color": "#d8c8a8",
+    "boss_zoom": 1.08,
+    "boss_zoom_in_sec": 0.35,
+    "boss_zoom_hold_sec": 0.9,
+    "boss_zoom_out_sec": 0.6
   },
   "spirit_display_scale": {
     "geuseundae": 1.3,
