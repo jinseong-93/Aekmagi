@@ -32,7 +32,7 @@ func test_occupied_and_cooldown_block_place() -> void:
 
 func test_collect_drop_adds_talisman() -> void:
 	var sim := SimFactory.make()
-	sim.spawn_drop(BattleSim.DropKind.SKY, 25, 0, 0.5)
+	sim.spawn_drop(BattleSim.DropKind.PRODUCED, 25, 0, 0.5)
 	var d: BattleSim.Drop = sim.drops[0]
 	var before := sim.talisman
 	assert_true(sim.collect_drop(d.uid))

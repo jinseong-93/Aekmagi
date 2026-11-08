@@ -293,15 +293,10 @@ static func spirit_visual_scale(display: float, size_factor: float, L: Dictionar
 
 
 func _drop_pos(d: BattleSim.Drop, now: float) -> Vector2:
-	var land := Vector2(lay.x_to_px(d.x), lay.row_center_y(d.row) + lay.cell * 0.18)
-	if d.kind == BattleSim.DropKind.PRODUCED:
-		land += Vector2(lay.cell * 0.22, -lay.cell * 0.25)
-		var k := clampf((now - d.spawn_time) / 0.3, 0.0, 1.0)
-		return land + Vector2(0, -40.0 * sin(k * PI))
-	var fall := maxf(d.land_time - d.spawn_time, 0.001)
-	var t := clampf((now - d.spawn_time) / fall, 0.0, 1.0)
-	var start := Vector2(land.x, lay.grid_top() - lay.cell * 0.3)
-	return start.lerp(land, t)
+	# 부적 걸개가 만든 부적: 걸개 옆에서 톡 튀어 오름
+	var land := Vector2(lay.x_to_px(d.x), lay.row_center_y(d.row) + lay.cell * 0.18) + Vector2(lay.cell * 0.22, -lay.cell * 0.25)
+	var k := clampf((now - d.spawn_time) / 0.3, 0.0, 1.0)
+	return land + Vector2(0, -40.0 * sin(k * PI))
 
 
 ## 화면 위치에서 가장 가까운 부적 uid (없으면 -1). 입력 매핑용.

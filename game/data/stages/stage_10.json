@@ -4,7 +4,7 @@
   "seed": 10010,
   "big_waves": [
     {
-      "time": 55,
+      "time": 125,
       "label": "그슨대가 나타났다!"
     },
     {
@@ -24,59 +24,9 @@
       "lane": 1
     },
     {
-      "time": 60,
+      "time": 130,
       "spirit": "geuseundae",
       "lane": 2
-    },
-    {
-      "time": 75.0,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
-      "time": 78.8,
-      "spirit": "egg_ghost",
-      "lane": 4
-    },
-    {
-      "time": 82.6,
-      "spirit": "water_ghost",
-      "lane": 2
-    },
-    {
-      "time": 86.4,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 90.2,
-      "spirit": "egg_ghost",
-      "lane": 0
-    },
-    {
-      "time": 94.0,
-      "spirit": "water_ghost",
-      "lane": 2
-    },
-    {
-      "time": 97.9,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 101.7,
-      "spirit": "egg_ghost",
-      "lane": 4
-    },
-    {
-      "time": 105.5,
-      "spirit": "water_ghost",
-      "lane": 1
-    },
-    {
-      "time": 109.3,
-      "spirit": "honbul",
-      "lane": 1
     },
     {
       "time": 130.0,
@@ -104,29 +54,29 @@
       "lane": 0
     },
     {
-      "time": 132.4,
+      "time": 145.0,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 152.5,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 132.6,
+      "time": 160.1,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 167.6,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 132.6,
+      "time": 175.2,
       "spirit": "egg_ghost",
-      "lane": 4
-    },
-    {
-      "time": 132.6,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 132.7,
-      "spirit": "honbul",
-      "lane": 4
+      "lane": 0
     },
     {
       "time": 205.1,
@@ -144,114 +94,54 @@
       "lane": 0
     },
     {
-      "time": 206.2,
+      "time": 207.3,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 206.2,
+      "time": 207.3,
       "spirit": "honbul",
       "lane": 1
-    },
-    {
-      "time": 206.4,
-      "spirit": "water_ghost",
-      "lane": 1
-    },
-    {
-      "time": 207.4,
-      "spirit": "egg_ghost",
-      "lane": 3
-    },
-    {
-      "time": 207.4,
-      "spirit": "honbul",
-      "lane": 3
     },
     {
       "time": 207.5,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 208.4,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 208.6,
-      "spirit": "egg_ghost",
-      "lane": 4
-    },
-    {
-      "time": 208.7,
       "spirit": "water_ghost",
-      "lane": 4
+      "lane": 1
     },
     {
       "time": 209.6,
-      "spirit": "water_ghost",
-      "lane": 2
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 209.6,
+      "spirit": "honbul",
+      "lane": 3
     },
     {
       "time": 209.7,
       "spirit": "honbul",
-      "lane": 2
+      "lane": 3
     },
     {
-      "time": 209.8,
+      "time": 211.8,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 211.9,
       "spirit": "egg_ghost",
-      "lane": 2
-    },
-    {
-      "time": 210.8,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 210.8,
-      "spirit": "water_ghost",
-      "lane": 0
-    },
-    {
-      "time": 211.0,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 212.0,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 212.0,
-      "spirit": "honbul",
-      "lane": 1
+      "lane": 4
     },
     {
       "time": 212.1,
-      "spirit": "egg_ghost",
-      "lane": 1
-    },
-    {
-      "time": 213.0,
-      "spirit": "egg_ghost",
-      "lane": 3
-    },
-    {
-      "time": 213.2,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 213.3,
       "spirit": "water_ghost",
-      "lane": 3
+      "lane": 4
     },
     {
-      "time": 214.2,
+      "time": 214.1,
       "spirit": "honbul",
-      "lane": 4
+      "lane": 2
     }
   ]
 }

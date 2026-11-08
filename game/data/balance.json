@@ -4,10 +4,6 @@
   "grid": { "rows": 5, "cols": 9 },
   "economy": {
     "start_talisman": 150,
-    "sky_drop_amount": 25,
-    "sky_drop_interval_sec": 8.0,
-    "sky_drop_first_sec": 4.0,
-    "drop_fall_sec": 2.5,
     "drop_lifetime_sec": 10.0
   },
   "lane": {
@@ -17,5 +13,5 @@
     "spirit_contact_cells": 0.8,
     "spirit_radius_cells": 0.3
   },
-  "amakki": { "charges": 2, "damage": 1000 }
+  "amakki": { "charges": 1, "damage": 1000 }
 }

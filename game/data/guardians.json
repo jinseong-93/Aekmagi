@@ -11,7 +11,7 @@
         {
           "type": "produce",
           "amount": 25,
-          "interval_sec": 24.0,
+          "interval_sec": 12.0,
           "first_delay_sec": 6.0
         }
       ],

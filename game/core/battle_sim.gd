@@ -30,7 +30,7 @@ signal amakki_used(row: int)   # 플레이어가 액막이를 쓴 줄
 signal battle_ended(won: bool, breached_row: int)
 
 enum Result { PLAYING, WON, LOST }
-enum DropKind { SKY, PRODUCED }
+enum DropKind { PRODUCED }   # 부적은 부적 걸개가 만든 것뿐(2026-11-08 하늘 부적 없앰)
 enum PlaceError { OK, UNKNOWN_CARD, OUT_OF_GRID, OCCUPIED, SPIRIT_IN_CELL, NOT_ENOUGH_TALISMAN, COOLDOWN, BATTLE_OVER }
 
 
@@ -113,6 +113,7 @@ var spirits: Array[Spirit] = []
 var projectiles: Array[Projectile] = []
 var drops: Array[Drop] = []
 var card_cooldowns: Dictionary = {}   # card_id → 남은 초
+var seed_used := 0   # 이 판의 시드(봇이 "다른 사람처럼" 굴 때 씀)
 var amakki_left := 0                  # 이 판에 남은 액막이(플레이어가 줄을 골라 씀)
 var puddles: Dictionary = {}          # Vector2i(row, col) → {expire, factor}
 var spirits_defeated := 0             # 퇴치한 잡귀 수(분열은 퇴치 아님)
@@ -124,7 +125,6 @@ var _spawn_index := 0
 var _spawns: Array = []
 var _big_wave_index := 0
 var _big_waves: Array = []
-var _next_sky_drop := 0.0
 
 
 ## defs: DataLoader.load_all() 결과. seed_value를 생략하면 스테이지 시드를 쓴다.
@@ -137,9 +137,9 @@ func _init(defs: Dictionary, stage_def: Dictionary, seed_value: int = -1) -> voi
 	cols = int(balance["grid"]["cols"])
 	dt = 1.0 / float(balance["tick_hz"])
 	_rng.seed = seed_value if seed_value >= 0 else int(stage["seed"])
+	seed_used = _rng.seed
 
 	talisman = int(balance["economy"]["start_talisman"])
-	_next_sky_drop = balance["economy"]["sky_drop_first_sec"]
 	for r in rows:
 		var line := []
 		line.resize(cols)
@@ -373,7 +373,7 @@ func spawn_drop(kind: DropKind, amount: int, row: int, x: float) -> void:
 	d.row = row
 	d.x = x
 	d.spawn_time = time_sec
-	d.land_time = time_sec + (econ["drop_fall_sec"] if kind == DropKind.SKY else 0.0)
+	d.land_time = time_sec
 	d.expire_time = d.land_time + econ["drop_lifetime_sec"]
 	drops.append(d)
 	drop_spawned.emit(d)
@@ -441,12 +441,7 @@ func split_spirit(s: Spirit, into_id: String, row_offsets: Array) -> void:
 
 
 func _tick_economy() -> void:
-	var econ: Dictionary = balance["economy"]
-	if time_sec >= _next_sky_drop:
-		_next_sky_drop += econ["sky_drop_interval_sec"]
-		var row := _rng.randi_range(0, rows - 1)
-		var col := _rng.randi_range(0, cols - 1)
-		spawn_drop(DropKind.SKY, int(econ["sky_drop_amount"]), row, col + 0.5)
+	# 하늘 부적 없음(2026-11-08 사용자: "액막이랑 하늘에서 떨어지는 부적 둘다 없애는 건어때" → 하늘 부적만 없앰). 남은 일: 안 주운 부적 사라지기
 	for d in drops.duplicate():
 		if time_sec >= d.expire_time:
 			d.alive = false

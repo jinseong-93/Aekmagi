@@ -7,7 +7,8 @@ extends RefCounted
 ##       생산을 col 0에 채움 → 공격수를 줄마다 3명까지 → 남는 부적으로 공격수 앞에 벽.
 ##       벽은 압박받는 줄에만 먼저 세운다(일찍 다 세우면 공격수 살 부적이 모자람).
 
-const REACTION_SEC := 0.6   # 사람처럼 부적이 땅에 닿고 조금 뒤에 줍는다
+const REACTION_MIN_SEC := 0.3   # 부적을 줍기까지 반응 시간: 판(시드)마다 이 사이에서 고정 — 사람마다 손 빠르기가 다르듯
+const REACTION_MAX_SEC := 1.2   # (2026-11-08 하늘 부적이 없어지고 줄이 파일에 고정되자 시드끼리 판이 똑같아져서 봇 쪽에 차이를 둠)
 const PRODUCER_COL := 0
 const SHOOTER_COLS := [1, 2, 3]
 const PRESSURE_SPIRITS := 2
@@ -17,6 +18,7 @@ const SPARE_TALISMAN_FOR_EXTRA_WALL := 200
 const AMAKKI_X := 1.2   # 잡귀가 담장에서 이만큼(칸) 안으로 오면 액막이
 
 var sim: BattleSim
+var reaction_sec := 0.6
 var producer := ""
 var shooter := ""
 var wall := ""
@@ -26,6 +28,9 @@ var smasher := ""        # 범위 한 방(도깨비)
 
 func _init(battle: BattleSim) -> void:
 	sim = battle
+	var rng := RandomNumberGenerator.new()
+	rng.seed = battle.seed_used
+	reaction_sec = rng.randf_range(REACTION_MIN_SEC, REACTION_MAX_SEC)
 	for id in sim.stage["cards"]:
 		var types: Array = []
 		for a in sim.guardian_defs[id]["abilities"]:
@@ -44,7 +49,7 @@ func _init(battle: BattleSim) -> void:
 
 func step() -> void:
 	for d in sim.drops.duplicate():
-		if sim.time_sec >= d.land_time + REACTION_SEC:
+		if sim.time_sec >= d.land_time + reaction_sec:
 			sim.collect_drop(d.uid)
 	# 액막이: 잡귀가 담장에 거의 닿은 줄에 쓴다(사람처럼 마지막 순간에)
 	if sim.amakki_left > 0:
