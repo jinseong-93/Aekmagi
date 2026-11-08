@@ -58,8 +58,9 @@ class ImportArtTest(unittest.TestCase):
         img.save(self.raw / "ui/test_logo.png")
         self.run_tool("test_logo")
         out = np.asarray(Image.open(self.game / "assets/ui/test_logo.png"))
-        self.assertEqual(out.shape[1], 300, "여백이 잘려 글자 폭만 남음")
-        self.assertEqual(out.shape[0], 80)
+        pad = import_art.TRIM_PAD_PX
+        self.assertEqual(out.shape[1], 300 + pad * 2, "여백이 잘려 글자 폭(+옆 여유)만 남음 — 워터마크까지 안 늘어남")
+        self.assertEqual(out.shape[0], 80 + pad, "위 여유만, 아래는 여백 없음")
         self.assertEqual(int((out[..., 3] > 10).sum()), 300 * 80, "초록·워터마크 없이 글자만")
 
     def test_icon_cropped_square_opaque(self):
