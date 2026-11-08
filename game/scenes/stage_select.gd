@@ -28,7 +28,7 @@ func _ready() -> void:
 	back.position = Vector2(vp.x - back.size.x - 80, 56)
 	back.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
-		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+		SceneFader.go_to("res://scenes/main_menu.tscn"))
 	add_child(back)
 
 	for id in DataDB.stage_order:
@@ -187,5 +187,7 @@ func _cleared_seal() -> Control:
 
 
 func _start(stage_id: String) -> void:
+	if SceneFader.busy:
+		return
 	GameState.start_stage(stage_id, PackedStringArray(DataDB.get_stage(stage_id)["cards"]))
-	get_tree().change_scene_to_file("res://scenes/battle.tscn")
+	SceneFader.go_to("res://scenes/battle.tscn")

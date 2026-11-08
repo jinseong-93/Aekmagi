@@ -22,6 +22,7 @@ DataDB="*res://autoload/data_db.gd"
 GameState="*res://autoload/game_state.gd"
 SaveManager="*res://autoload/save_manager.gd"
 Audio="*res://autoload/audio.gd"
+SceneFader="*res://autoload/scene_fader.gd"
 
 [display]
 

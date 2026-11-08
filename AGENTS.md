@@ -98,4 +98,5 @@
 - settings_persist_and_apply: 효과음·진동 설정이 저장되고, 효과음 끄기는 음소거·진동 끄기는 진동을 막으며, 설정 창은 멈춘 동안에도 눌린다.
 - export_includes_data: 내보내기 설정(iOS·Windows)마다 data/*.json을 넣고 테스트·테스트 도구는 뺀다.
 - app_icon_valid: 프로젝트 아이콘이 정해져 있고 1024×1024 정사각형·불투명이다.
+- scene_fade_blocks_and_completes: 화면 전환은 막이 덮인 뒤 장면을 한 번만 바꾸고, 전환 중엔 탭을 막으며, 멈춤·슬로모션 중에도 끝난다. 장면 바꾸기는 모두 SceneFader를 거친다.
 - (추가되는 대로 여기에)

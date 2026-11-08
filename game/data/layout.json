@@ -127,6 +127,7 @@
     "mist_color": "#6f52b0",
     "mist_alpha": 0.5
   },
+  "scene_fade": {"out_sec": 0.18, "in_sec": 0.28, "color": "#1a110d"},
   "amakki": {
     "w": 40,
     "h": 66,

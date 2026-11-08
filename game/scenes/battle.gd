@@ -38,9 +38,7 @@ func _ready() -> void:
 	hud.setup(sim, lay)
 	view.collect_target = hud.talisman_target()
 	hud.card_pressed.connect(_on_card_pressed)
-	hud.retry_pressed.connect(func():
-		get_tree().paused = false
-		get_tree().reload_current_scene())
+	hud.retry_pressed.connect(SceneFader.reload)
 	hud.next_pressed.connect(_go_next)
 	hud.skip_requested.connect(_end_slowmo)
 	hud.select_pressed.connect(func(): _leave_to("res://scenes/stage_select.tscn"))
@@ -190,8 +188,7 @@ func _notification(what: int) -> void:
 
 
 func _leave_to(scene_path: String) -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file(scene_path)
+	SceneFader.go_to(scene_path)   # 멈춤은 장면을 바꾸기 직전에 풀림
 
 
 class EscCatcher extends Node:
@@ -204,8 +201,10 @@ class EscCatcher extends Node:
 
 
 func _go_next() -> void:
+	if SceneFader.busy:
+		return
 	GameState.current_stage_id = DataDB.next_stage_id(stage_id)
-	get_tree().reload_current_scene()
+	SceneFader.reload()
 
 
 func _on_card_pressed(card_id: String) -> void:

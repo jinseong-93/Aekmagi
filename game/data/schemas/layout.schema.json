@@ -25,7 +25,8 @@
     "spirit_growth_visual_ratio",
     "spirit_max_height_cells",
     "main_menu",
-    "amakki"
+    "amakki",
+    "scene_fade"
   ],
   "additionalProperties": false,
   "properties": {
@@ -700,6 +701,29 @@
         "text_sec": {
           "type": "number",
           "exclusiveMinimum": 0
+        }
+      }
+    },
+    "scene_fade": {
+      "type": "object",
+      "required": [
+        "out_sec",
+        "in_sec",
+        "color"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "out_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "in_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
         }
       }
     }
