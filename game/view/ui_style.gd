@@ -67,3 +67,14 @@ static func wrap_words(text: String, font: Font, font_size: int, width: float) -
 				line = trial
 		lines.append(line)
 	return "\n".join(lines)
+
+
+## 왼쪽 노치(안전 영역 밖) 폭을 화면 좌표로. 모바일에서만(PC는 0). 가로로 든 아이폰의 노치에 글자·버튼이 가리지 않게.
+static func safe_left_px(vp: Vector2) -> float:
+	if not OS.has_feature("mobile"):
+		return 0.0
+	var safe := DisplayServer.get_display_safe_area()
+	var win := DisplayServer.window_get_size()
+	if win.x <= 0:
+		return 0.0
+	return safe.position.x * vp.x / float(win.x)

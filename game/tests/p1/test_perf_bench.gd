@@ -27,8 +27,9 @@ func test_bench_keeps_load() -> void:
 	add_child_autofree(b)
 	await wait_seconds(0.4)
 	var sim: BattleSim = b.battle.sim
+	b._process(0.0)   # 채우기 직후에 센다(프레임 사이엔 맞아서 줄어든 상태라 게임 속도에 따라 들쭉날쭉 — 2026-11-08 1.5배 뒤 흔들림)
 	assert_gte(sim.spirits.size(), b.spirit_count, "잡귀 수 유지")
-	assert_gte(sim.projectiles.size(), b.projectile_count - 5, "투사체 수 유지(이번 프레임에 맞아 사라진 몇 개 제외)")
+	assert_gte(sim.projectiles.size(), b.projectile_count, "투사체 수 유지")
 	assert_eq(sim.result, BattleSim.Result.PLAYING, "측정 중 판이 안 끝남")
 	await wait_seconds(0.3)
 	assert_true(b._done, "측정이 끝남")

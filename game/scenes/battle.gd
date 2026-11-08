@@ -232,12 +232,6 @@ func _show_info_at(pos: Vector2, cell: Vector2i) -> void:
 	hud.hide_info()
 
 
-## 왼쪽 노치(안전 영역 밖) 폭을 화면 좌표로. 모바일에서만.
+## 왼쪽 노치(안전 영역 밖) 폭을 화면 좌표로. 모바일에서만. (메뉴 화면들도 같이 씀)
 func _safe_left_px(vp: Vector2) -> float:
-	if not OS.has_feature("mobile"):
-		return 0.0
-	var safe := DisplayServer.get_display_safe_area()
-	var win := DisplayServer.window_get_size()
-	if win.x <= 0:
-		return 0.0
-	return safe.position.x * vp.x / float(win.x)
+	return UiStyle.safe_left_px(vp)

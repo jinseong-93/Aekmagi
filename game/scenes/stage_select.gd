@@ -21,7 +21,7 @@ func _ready() -> void:
 	_build_background(vp)
 	var title := UiStyle.label("마당 고르기", 64, Color("#fff1d0"), 12)
 	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
-	title.position = Vector2(80, 50)
+	title.position = Vector2(80.0 + UiStyle.safe_left_px(vp), 50)   # 노치 피함
 	add_child(title)
 	var back := Hud.make_button("처음으로", Color("#e8dccb"))
 	back.size = Vector2(240, 84)
@@ -36,7 +36,8 @@ func _ready() -> void:
 			next_stage = id
 			break
 	var total_w := COLS * SLOT.x + (COLS - 1) * GAP
-	var x0 := (vp.x - total_w) * 0.5
+	var safe := UiStyle.safe_left_px(vp)
+	var x0 := safe + (vp.x - safe - total_w) * 0.5
 	var rows := ceili(DataDB.stage_order.size() / float(COLS))
 	var y0 := maxf(190.0, (vp.y - rows * SLOT.y - (rows - 1) * GAP) * 0.5 + 60.0)
 	for i in DataDB.stage_order.size():

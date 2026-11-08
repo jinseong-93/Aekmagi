@@ -22,7 +22,7 @@ func _ready() -> void:
 	var g_ids: Array = cfg["guardians"]
 	for i in g_ids.size():
 		var id: String = g_ids[i]
-		var x := vp.x * (0.06 + 0.075 * i)
+		var x := UiStyle.safe_left_px(vp) + vp.x * (0.06 + 0.075 * i)   # 노치 피함
 		units.append(_unit(stage, id, DataDB.guardians[id]["name"], false, px, Vector2(x, ground_y + (i % 2) * 26.0), anim))
 	var s_ids: Array = cfg["spirits"]
 	var disp: Dictionary = DataDB.layout["spirit_display_scale"]
