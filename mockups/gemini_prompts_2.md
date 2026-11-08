@@ -217,3 +217,41 @@ A small friendly face on the red silk: round eyes and a gentle determined smile,
 Warm colors lead: deep red, gold trim, dark wood; the blue silk is only the upper band.
 Pose: standing upright, the lantern tilted slightly forward to the RIGHT as if shining its light at enemies.
 ```
+
+
+> 청사초롱 시도 기록: ① 받침대에 건 둥근 등 — 등이 작고 홍등 같음 ② 육각 등 — 틀이 얼굴을 가리고 가구 같음 ③ "등 모양 물건이 아니라 등불 캐릭터": 짧은 발, 얼굴 크게, 오른쪽으로 기울임 → 채택. 위 프롬프트 대신 아래를 쓴다.
+
+```
+(청사초롱 채택 프롬프트) ... Character: a cute lantern spirit based on the Korean cheongsachorong silk lantern — a living character, not an object.
+Its whole body is one chunky lantern: silk panels that are deep red on the lower two-thirds and blue on the top band, with gold cloud trim, and a thin dark-wood frame only along the edges (no bars across the front).
+A big, clearly visible face on the red silk: round bright eyes, determined eyebrows, a small brave smile.
+On top, the curved wooden handle and cap sit like a little hat. Short red tassels hang from the bottom like a skirt.
+Two short stubby wooden feet so it stands on its own. No pole, no stand.
+Warm colors lead: deep red, gold, dark wood; blue only on the top band.
+Pose: leaning forward toward the RIGHT, as if shining its light at enemies, lively and brave.
+```
+
+---
+
+## [물귀신] `water_ghost` — 해태 그림 첨부 (`{BG}` = 흰 배경)
+> 역할: 체력 4배의 튼튼한 잡귀, 지나간 칸에 물웅덩이. 묵직하고 둥근 실루엣.
+> 주의: "젖은 긴 머리로 얼굴을 가린 귀신"은 일본 유령(사다코) 이미지 → 쓰지 않는다. 연잎 모자 + 물풀 머리카락 + 물방울 몸으로 한국 물귀신 느낌.
+> 초록 배경은 청록색 몸과 섞이므로 흰 배경.
+
+```
+Match the line style of the attached reference image exactly: the same ink line weight and brush variation, the same single-step shading, the same chunky cute proportions and the same amount of detail. Use cold colors instead of the reference's warm colors. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no puddle, no cast shadow, no scenery.
+The character is fully opaque with a clean, closed ink outline. No glow, no splash effects around it.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime. Not a Japanese yurei, not Sadako: the face is NOT covered by long hair. Original design, not resembling Plants vs. Zombies.
+
+Character: a cute, slightly spooky Korean water ghost (mulgwisin), a big tough enemy. A heavy, round, chubby body made of deep teal water, like a big wobbly water drop, with a few drips running down its sides.
+On its head, a big round lotus leaf worn like a hat, with a few strands of dark seaweed hanging down behind it like hair (the face stays fully visible).
+A sleepy, gloomy face: two small round glowing pale eyes and a wide flat frowning mouth.
+Two short stubby arms reaching forward.
+Cold colors only: deep teal, dark blue-green, pale aqua highlights, dark seaweed green-black.
+Pose: trudging slowly and heavily toward the LEFT, leaning forward, water dripping behind it to the right.
+Mood: gloomy and stubborn, eerie but cute, not horror.
+```
