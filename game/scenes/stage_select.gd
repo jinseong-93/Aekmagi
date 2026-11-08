@@ -1,84 +1,202 @@
 extends Control
-## 마당(스테이지) 고르기. 앞 스테이지를 깨야 다음이 열린다. 칸마다 등장 잡귀·새 수호물을 보여 준다.
+## 마당(스테이지) 고르기. 앞 스테이지를 깨야 다음이 열린다.
+## 2026-11-08 다듬기: 첫 화면과 같은 마당 배경(어둡게) + 한지 카드(번호 도장·이름·나오는 잡귀 그림·새 수호물 그림),
+## 지킨 마당엔 붉은 "지킴" 도장, 다음에 할 마당은 금테가 은은히 빛남, 카드가 차례로 등장.
 
 const COLS := 5
 const SLOT := Vector2(300, 250)
 const GAP := 36.0
+const ICON_PX := 58.0
+const PAPER := Color("#f1e2bf")
+const INK := Color("#3a2418")
+const SEAL := Color("#b8322a")
+
+var slots := {}          # stage_id → Button
+var next_stage := ""     # 다음에 할(열렸고 아직 못 지킨 첫) 마당
+var bg: TextureRect
 
 
 func _ready() -> void:
-	var bg := ColorRect.new()
-	bg.color = Color("#2b1d17")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var title := UiStyle.label("마당 고르기", 64, UiStyle.TEXT, 8)
-	title.position = Vector2(80, 60)
+	var vp := get_viewport_rect().size
+	_build_background(vp)
+	var title := UiStyle.label("마당 고르기", 64, Color("#fff1d0"), 12)
+	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+	title.position = Vector2(80, 50)
 	add_child(title)
-	var back := Hud.make_button("처음으로", Color("#bfb3a6"))
-	back.position = Vector2(size.x - back.size.x - 80, 60)
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+	var back := Hud.make_button("처음으로", Color("#e8dccb"))
+	back.size = Vector2(240, 84)
+	back.position = Vector2(vp.x - back.size.x - 80, 56)
+	back.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
 	add_child(back)
 
+	for id in DataDB.stage_order:
+		if SaveManager.is_unlocked(id, DataDB.stage_order) and not SaveManager.is_cleared(id):
+			next_stage = id
+			break
 	var total_w := COLS * SLOT.x + (COLS - 1) * GAP
-	var x0 := (size.x - total_w) * 0.5
+	var x0 := (vp.x - total_w) * 0.5
+	var rows := ceili(DataDB.stage_order.size() / float(COLS))
+	var y0 := maxf(190.0, (vp.y - rows * SLOT.y - (rows - 1) * GAP) * 0.5 + 60.0)
 	for i in DataDB.stage_order.size():
 		var id: String = DataDB.stage_order[i]
-		var slot := _make_slot(id)
-		slot.position = Vector2(x0 + (i % COLS) * (SLOT.x + GAP), 230 + (i / COLS) * (SLOT.y + GAP))
+		var slot := _make_slot(id, i + 1)
+		slot.position = Vector2(x0 + (i % COLS) * (SLOT.x + GAP), y0 + (i / COLS) * (SLOT.y + GAP))
+		slot.pivot_offset = SLOT * 0.5
 		add_child(slot)
+		slots[id] = slot
+		# 등장: 차례로 톡
+		slot.scale = Vector2(0.85, 0.85)
+		slot.modulate.a = 0.0
+		var t := slot.create_tween().set_parallel()
+		t.tween_property(slot, "scale", Vector2.ONE, 0.22).set_delay(0.04 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(slot, "modulate:a", 1.0, 0.15).set_delay(0.04 * i)
 
 
-func _make_slot(stage_id: String) -> Control:
+## 첫 화면과 같은 마당 그림(워터마크 자리 숨김·비율 유지)을 어둡게 깔아 카드가 잘 보이게.
+func _build_background(vp: Vector2) -> void:
+	var base := ColorRect.new()
+	base.color = Color("#2b1d17")
+	base.size = vp
+	add_child(base)
+	bg = TextureRect.new()
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(BattleView.BG_PATH):
+		bg.texture = load(BattleView.BG_PATH)
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_SCALE
+		var sc: Dictionary = DataDB.layout["scene"]
+		var r := BattleView.bg_rect(bg.texture.get_size(), vp, vp.x, float(sc["bg_gate_center_frac"]), float(sc["bg_usable_width_frac"]))
+		bg.position = r.position
+		bg.size = r.size
+	add_child(bg)
+	var dim := ColorRect.new()
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.color = Color(0.08, 0.05, 0.04, 0.55)
+	dim.size = vp
+	add_child(dim)
+
+
+func _make_slot(stage_id: String, number: int) -> Button:
 	var stage := DataDB.get_stage(stage_id)
 	var open := SaveManager.is_unlocked(stage_id, DataDB.stage_order)
 	var cleared := SaveManager.is_cleared(stage_id)
+	var is_next := stage_id == next_stage
 	var b := Button.new()
 	b.size = SLOT
 	b.disabled = not open
-	var color := Color("#4a3427") if open else Color("#2f2520")
-	var border := UiStyle.GOLD if cleared else (Color(1, 1, 1, 0.25) if open else Color(1, 1, 1, 0.08))
-	b.add_theme_stylebox_override("normal", UiStyle.box(color, border, 4, 20))
-	b.add_theme_stylebox_override("hover", UiStyle.box(color.lightened(0.08), border, 4, 20))
-	b.add_theme_stylebox_override("pressed", UiStyle.box(color.darkened(0.15), border, 4, 20))
-	b.add_theme_stylebox_override("disabled", UiStyle.box(color, border, 4, 20))
+	var paper := PAPER if open else Color(0.16, 0.11, 0.09, 0.85)
+	var border := UiStyle.GOLD if is_next else (Color("#8a6a4a") if open else Color(1, 1, 1, 0.1))
+	var bw := 6 if is_next else 3
+	b.add_theme_stylebox_override("normal", UiStyle.box(paper, border, bw, 18))
+	b.add_theme_stylebox_override("hover", UiStyle.box(paper.lightened(0.06), border, bw, 18))
+	b.add_theme_stylebox_override("pressed", UiStyle.box(paper.darkened(0.1), border, bw, 18))
+	b.add_theme_stylebox_override("disabled", UiStyle.box(paper, border, bw, 18))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
 		_start(stage_id))
 
-	var name := UiStyle.label(stage.get("name", stage_id), 32, UiStyle.TEXT if open else UiStyle.TEXT_DIM, 0)
-	name.position = Vector2(24, 20)
-	name.size = Vector2(SLOT.x - 48, 50)
+	# 번호 도장(붉은 네모 + 종이색 숫자)
+	var stamp := Panel.new()
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stamp.add_theme_stylebox_override("panel", UiStyle.box(SEAL if open else Color(1, 1, 1, 0.12), Color.TRANSPARENT, 0, 8))
+	stamp.size = Vector2(52, 52)
+	stamp.position = Vector2(18, 18)
+	b.add_child(stamp)
+	var num := UiStyle.label(str(number), 30, PAPER if open else UiStyle.TEXT_DIM, 0)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	num.size = stamp.size
+	stamp.add_child(num)
+
+	# 이름("3. 혼불 나는 밤" → 번호는 도장에 있으므로 뒤만)
+	var full_name: String = stage.get("name", stage_id)
+	var short_name := full_name.get_slice(". ", 1) if full_name.contains(". ") else full_name
+	var name := UiStyle.label(short_name, 30, INK if open else UiStyle.TEXT_DIM, 0)
+	name.position = Vector2(82, 22)
+	name.size = Vector2(SLOT.x - 100, 44)
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_child(name)
 
+	if not open:
+		var lock := UiStyle.label("앞 마당을 지키면 열려요", 24, UiStyle.TEXT_DIM, 0)
+		lock.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+		lock.position = Vector2(20, 104)
+		lock.size = Vector2(SLOT.x - 40, 40)
+		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(lock)
+		return b
+
+	# 나오는 잡귀: 그림으로(처음 나오는 순서대로)
+	var cap := UiStyle.label("나오는 잡귀", 20, Color(INK, 0.65), 0)
+	cap.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	cap.position = Vector2(20, 80)
+	b.add_child(cap)
 	var spirits: Array = []
 	for ev in stage.get("spawns", []):
-		var n: String = DataDB.spirits[ev["spirit"]]["name"]
-		if not spirits.has(n):
-			spirits.append(n)
-	var info := UiStyle.label("잡귀: " + ", ".join(spirits) if open else "앞 마당을 지키면 열린다", 24, UiStyle.TEXT_DIM, 0)
-	info.add_theme_font_override("font", UiStyle.FONT_REGULAR)
-	info.position = Vector2(24, 86)
-	info.size = Vector2(SLOT.x - 48, 70)
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_child(info)
+		if not spirits.has(ev["spirit"]):
+			spirits.append(ev["spirit"])
+	for i in spirits.size():
+		b.add_child(_icon(spirits[i], Vector2(20 + i * (ICON_PX + 6), 108)))
 
-	var number := DataLoader.stage_number(stage_id)
+	# 새 수호물(이 마당에서 처음 쓰는 카드)
 	var new_cards: Array = []
 	for id in stage.get("cards", []):
 		if int(DataDB.guardians[id]["unlock_stage"]) == number and number > 1:
-			new_cards.append(DataDB.guardians[id]["name"])
-	if open and not new_cards.is_empty():
-		var nc := UiStyle.label("새 수호물: " + ", ".join(new_cards), 24, UiStyle.GOLD, 0)
-		nc.position = Vector2(24, SLOT.y - 56)
-		nc.size = Vector2(SLOT.x - 120, 36)
+			new_cards.append(id)
+	if not new_cards.is_empty():
+		var nc := UiStyle.label("새 수호물", 20, SEAL, 0)
+		nc.position = Vector2(20, 180)
 		b.add_child(nc)
+		for i in new_cards.size():
+			b.add_child(_icon(new_cards[i], Vector2(112 + i * (ICON_PX * 0.8 + 6), 172), ICON_PX * 0.8))
+
 	if cleared:
-		var mark := UiStyle.label("지킴", 26, UiStyle.GOLD, 4)
-		mark.position = Vector2(SLOT.x - 84, SLOT.y - 56)
-		b.add_child(mark)
+		b.add_child(_cleared_seal())
+	if is_next:
+		var t := b.create_tween().set_loops()
+		t.tween_property(b, "self_modulate", Color(1.12, 1.08, 0.95), 0.8).set_trans(Tween.TRANS_SINE)
+		t.tween_property(b, "self_modulate", Color.WHITE, 0.8).set_trans(Tween.TRANS_SINE)
 	return b
+
+
+## 캐릭터 작은 그림(그림이 없으면 색 네모 — 아트 규칙).
+func _icon(id: String, pos: Vector2, px: float = ICON_PX) -> Control:
+	var path := UnitView.CHAR_DIR.path_join(id + ".png")
+	if ResourceLoader.exists(path):
+		var tr := TextureRect.new()
+		tr.texture = load(path)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.size = Vector2(px, px)
+		tr.position = pos
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return tr
+	var box := ColorRect.new()
+	box.color = Color.html(DataDB.layout["placeholder_colors"].get(id, "#888888"))
+	box.size = Vector2(px, px)
+	box.position = pos
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return box
+
+
+## 지킨 마당: 오른쪽 아래에 비스듬한 붉은 "지킴" 도장.
+func _cleared_seal() -> Control:
+	var p := Panel.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", UiStyle.box(Color(SEAL, 0.12), SEAL, 4, 10))
+	p.size = Vector2(96, 58)
+	p.position = Vector2(SLOT.x - p.size.x - 18, SLOT.y - p.size.y - 18)
+	p.pivot_offset = p.size * 0.5
+	p.rotation = -0.18
+	var l := UiStyle.label("지킴", 28, SEAL, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size = p.size
+	p.add_child(l)
+	return p
 
 
 func _start(stage_id: String) -> void:
