@@ -19,6 +19,8 @@ var _anim: Node2D
 var _body: Node2D
 var _hp_back: ColorRect
 var _hp_fill: ColorRect
+var _hp_trail: ColorRect   # 깎인 만큼 잠깐 남았다 줄어드는 잔상
+var _trail_tween: Tween
 var _flash_tween: Tween
 var _push_tween: Tween
 var _tint := Color.WHITE   # 평소 색(감속되면 푸르게). 번쩍인 뒤 이 색으로 돌아온다.
@@ -119,6 +121,12 @@ func _make_hp_bar() -> void:
 	_hp_fill.size = Vector2(w - 4, 6)
 	_hp_fill.position = Vector2(2, 2)
 	_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hp_trail = ColorRect.new()
+	_hp_trail.color = Color(1, 0.95, 0.8, 0.85)
+	_hp_trail.size = _hp_fill.size
+	_hp_trail.position = _hp_fill.position
+	_hp_trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hp_back.add_child(_hp_trail)
 	_hp_back.add_child(_hp_fill)
 	_hp_back.visible = false
 	add_child(_hp_back)
@@ -126,7 +134,15 @@ func _make_hp_bar() -> void:
 
 func show_hp(ratio: float) -> void:
 	_hp_back.visible = ratio < 1.0
-	_hp_fill.size.x = (_hp_back.size.x - 4) * clampf(ratio, 0.0, 1.0)
+	var w := (_hp_back.size.x - 4) * clampf(ratio, 0.0, 1.0)
+	_hp_fill.size.x = w
+	if _hp_trail.size.x < w:  # 체력이 늘면(그슨대 커짐) 잔상도 바로
+		_hp_trail.size.x = w
+	elif not (_trail_tween and _trail_tween.is_running()):
+		_trail_tween = create_tween()
+		_trail_tween.tween_interval(_anim_cfg["hp_trail_delay_sec"])
+		_trail_tween.tween_property(_hp_trail, "size:x", w, _anim_cfg["hp_trail_sec"]).set_ease(Tween.EASE_OUT)
+		_trail_tween.tween_callback(func(): _hp_trail.size.x = _hp_fill.size.x)
 
 
 ## 일반 사건: 피격 번쩍 한 번(짧게).

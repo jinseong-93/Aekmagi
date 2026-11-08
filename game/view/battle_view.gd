@@ -51,7 +51,7 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.emergency_fired.connect(_on_emergency_fired)
 	sim.puddle_changed.connect(func(_r, _c, _on): queue_redraw())
 	sim.spirit_split.connect(_on_spirit_died)   # 분열해 사라질 때도 흩어지는 연출
-	sim.spirit_split.connect(func(_s): Haptics.buzz("split", lay.L))
+	sim.spirit_split.connect(_on_spirit_split)
 	sim.battle_ended.connect(_on_battle_ended)
 	queue_redraw()
 
@@ -334,6 +334,27 @@ func _on_drop_removed(d: BattleSim.Drop, collected: bool) -> void:
 	else:
 		t.tween_property(v, "modulate:a", 0.0, 0.2)
 		t.tween_callback(v.queue_free)
+
+
+## 보스 분열(중요 사건): 그림자가 터지듯 고리가 퍼지고 약한 흔들림 + 햅틱.
+func _on_spirit_split(s: BattleSim.Spirit) -> void:
+	var anim: Dictionary = lay.L["anim"]
+	var center := Vector2(lay.x_to_px(s.x), lay.row_feet_y(s.row) - lay.cell * 0.5)
+	var ring := Panel.new()
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.add_theme_stylebox_override("panel", UiStyle.box(Color(0.25, 0.15, 0.4, 0.35), Color("#b8a6ff"), 8, 999))
+	var size := Vector2.ONE * lay.cell * 1.2
+	ring.size = size
+	ring.position = center - size * 0.5
+	ring.pivot_offset = size * 0.5
+	ring.scale = Vector2(0.3, 0.3)
+	_fx.add_child(ring)
+	var t := create_tween().set_parallel()
+	t.tween_property(ring, "scale", Vector2(2.2, 2.2), 0.4).set_ease(Tween.EASE_OUT)
+	t.tween_property(ring, "modulate:a", 0.0, 0.45)
+	t.chain().tween_callback(ring.queue_free)
+	_shake(float(anim["split_shake_px"]), 0.25)
+	Haptics.buzz("split", lay.L)
 
 
 func _on_smash_windup(g: BattleSim.Guardian, sec: float) -> void:

@@ -33,6 +33,7 @@ func _ready() -> void:
 	hud.card_pressed.connect(_on_card_pressed)
 	hud.retry_pressed.connect(func(): get_tree().reload_current_scene())
 	hud.next_pressed.connect(_go_next)
+	hud.skip_requested.connect(_end_slowmo)
 	hud.select_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/stage_select.tscn"))
 	sim.battle_ended.connect(_on_battle_ended)
 
@@ -107,8 +108,15 @@ func _victory_slowmo() -> void:
 	_time_scale_before_slowmo = prev
 	Engine.time_scale = prev * float(anim["victory_slowmo_scale"])
 	await get_tree().create_timer(float(anim["victory_slowmo_sec"]), true, false, true).timeout
-	if is_inside_tree():
+	if is_inside_tree() and _time_scale_before_slowmo >= 0.0:
 		Engine.time_scale = prev
+		_time_scale_before_slowmo = -1.0
+
+
+## 결과 연출을 탭으로 넘기면 슬로모션도 바로 끝냄.
+func _end_slowmo() -> void:
+	if _time_scale_before_slowmo >= 0.0:
+		Engine.time_scale = _time_scale_before_slowmo
 		_time_scale_before_slowmo = -1.0
 
 

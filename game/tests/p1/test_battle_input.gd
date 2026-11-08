@@ -71,3 +71,20 @@ func test_victory_slowmo_restores_time_scale_on_leave() -> void:
 	battle.get_parent().remove_child(battle)  # 슬로모션 도중 화면을 떠남
 	assert_eq(Engine.time_scale, before, "떠나면 원래 속도로")
 	add_child(battle)
+
+
+func test_talisman_counter_counts_up_to_exact_value() -> void:
+	var sim: BattleSim = battle.sim
+	sim.spawn_drop(BattleSim.DropKind.PRODUCED, 25, 1, 4.5)
+	sim.collect_drop(sim.drops.back().uid)
+	await wait_seconds(0.6)
+	assert_eq(battle.hud._talisman_label.text, str(sim.talisman), "다 세고 나면 정확한 값")
+
+
+func test_tap_skips_result_animation() -> void:
+	battle.hud.show_result(true, {"has_next": true, "unlocked_names": []})
+	await wait_process_frames(2)
+	await _tap(Vector2(50, 600))
+	await wait_process_frames(1)
+	var dim: ColorRect = battle.hud.get_child(battle.hud.get_child_count() - 1)
+	assert_almost_eq(dim.color.a, 0.45, 0.01, "탭하면 결과 연출이 바로 끝남")

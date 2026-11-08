@@ -127,7 +127,15 @@
         "impact_sec",
         "reject_text_sec",
         "victory_slowmo_scale",
-        "victory_slowmo_sec"
+        "victory_slowmo_sec",
+        "count_up_sec",
+        "hp_trail_delay_sec",
+        "hp_trail_sec",
+        "split_shake_px",
+        "big_wave_fog_alpha",
+        "big_wave_fog_in_sec",
+        "big_wave_fog_hold_sec",
+        "big_wave_fog_out_sec"
       ],
       "properties": {
         "breath_amp": {
@@ -215,6 +223,38 @@
           "minimum": 0
         },
         "victory_slowmo_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "count_up_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hp_trail_delay_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hp_trail_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "split_shake_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "big_wave_fog_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "big_wave_fog_in_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "big_wave_fog_hold_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "big_wave_fog_out_sec": {
           "type": "number",
           "minimum": 0
         }

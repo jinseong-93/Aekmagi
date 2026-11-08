@@ -52,7 +52,15 @@
     "impact_sec": 0.18,
     "reject_text_sec": 0.9,
     "victory_slowmo_scale": 0.3,
-    "victory_slowmo_sec": 0.9
+    "victory_slowmo_sec": 0.9,
+    "count_up_sec": 0.3,
+    "hp_trail_delay_sec": 0.25,
+    "hp_trail_sec": 0.35,
+    "split_shake_px": 9,
+    "big_wave_fog_alpha": 0.45,
+    "big_wave_fog_in_sec": 1.0,
+    "big_wave_fog_hold_sec": 5.0,
+    "big_wave_fog_out_sec": 2.5
   },
   "spirit_display_scale": {
     "geuseundae": 1.3,

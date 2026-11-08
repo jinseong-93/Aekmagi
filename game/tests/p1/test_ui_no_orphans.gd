@@ -27,6 +27,8 @@ func test_unit_view_dissolve_frees_itself() -> void:
 	v.setup("egg_ghost", "달걀귀신", Color.GRAY, 140.0, true, defs["layout"]["anim"])
 	await wait_process_frames(2)
 	v.hit()
+	v.show_hp(0.5)
+	v.show_hp(0.2)
 	v.dissolve()
 	await wait_seconds(1.2)
 	assert_false(is_instance_valid(v), "소멸 연출이 끝나면 스스로 지워짐")

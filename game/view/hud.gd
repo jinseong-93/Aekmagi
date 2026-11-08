@@ -7,6 +7,7 @@ signal card_pressed(card_id: String)
 signal retry_pressed
 signal next_pressed
 signal select_pressed
+signal skip_requested   # 결과 연출 도중 탭: 연출을 바로 끝냄(battle.gd가 슬로모션도 끔)
 
 var sim: BattleSim
 var lay: BattleLayout
@@ -19,6 +20,7 @@ var _progress_fill: ColorRect
 var _progress_w := 0.0
 var _selected := ""
 var _shown_talisman := 0
+var _count_tween: Tween
 
 
 func setup(battle: BattleSim, layout: BattleLayout) -> void:
@@ -135,8 +137,14 @@ func _process(_delta: float) -> void:
 
 func _on_talisman_changed(amount: int) -> void:
 	var up := amount > _shown_talisman
+	var from := _shown_talisman
 	_shown_talisman = amount
-	_talisman_label.text = str(amount)
+	# 숫자가 바로 바뀌지 않고 세어 올라감(쓸 때는 빠르게 내려감)
+	if _count_tween and _count_tween.is_running():
+		_count_tween.kill()
+	_count_tween = create_tween()
+	var sec: float = float(lay.L["anim"]["count_up_sec"]) * (1.0 if up else 0.5)
+	_count_tween.tween_method(func(v: float): _talisman_label.text = str(int(round(v))), float(from), float(amount), sec)
 	if up:
 		var t := create_tween()
 		_talisman_box.scale = Vector2(1.08, 1.08)
@@ -155,6 +163,7 @@ func shake_talisman() -> void:
 
 func show_banner(text: String) -> void:
 	Haptics.buzz("big_wave", lay.L)
+	_thicken_gate_fog()
 	var band := ColorRect.new()
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.color = Color(0.08, 0.04, 0.12, 0.75)
@@ -175,6 +184,33 @@ func show_banner(text: String) -> void:
 	t.tween_interval(2.2)
 	t.tween_property(band, "modulate:a", 0.0, 0.4)
 	t.tween_callback(band.queue_free)
+
+
+## 큰 웨이브: 대문 쪽(그리드 오른쪽 끝부터 화면 끝까지) 보라 안개가 짙어졌다 걷힘.
+func _thicken_gate_fog() -> void:
+	var anim: Dictionary = lay.L["anim"]
+	var g := Gradient.new()
+	g.set_color(0, Color(0.35, 0.22, 0.55, 0.0))
+	g.set_color(1, Color(0.35, 0.22, 0.55, 1.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 64
+	tex.height = 4
+	var fog := TextureRect.new()
+	fog.texture = tex
+	fog.stretch_mode = TextureRect.STRETCH_SCALE
+	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var x0 := lay.grid_rect().position.x + lay.grid_rect().size.x * 0.55
+	fog.position = Vector2(x0, lay.grid_top())
+	fog.size = Vector2(lay.viewport_size.x - x0, lay.grid_rect().size.y)
+	fog.modulate.a = 0.0
+	add_child(fog)
+	move_child(fog, 0)  # 카드바·글자보다 뒤
+	var t := create_tween()
+	t.tween_property(fog, "modulate:a", anim["big_wave_fog_alpha"], anim["big_wave_fog_in_sec"])
+	t.tween_interval(anim["big_wave_fog_hold_sec"])
+	t.tween_property(fog, "modulate:a", 0.0, anim["big_wave_fog_out_sec"])
+	t.tween_callback(fog.queue_free)
 
 
 ## 결과 패널. info: { has_next: bool, unlocked_names: Array[String] } — battle.gd가 채워 준다.
@@ -233,6 +269,11 @@ func show_result(won: bool, info: Dictionary) -> void:
 	panel.modulate.a = 0.0
 	panel.scale = Vector2(0.85, 0.85)
 	var t := create_tween()
+	# 반복 플레이에서 지루하지 않게: 연출 도중 아무 데나 탭하면 바로 끝난 상태로
+	dim.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and t.is_valid() and t.is_running():
+			t.custom_step(10.0)
+			skip_requested.emit())
 	t.tween_interval(0.6 if not won else 0.4)
 	t.tween_property(dim, "color:a", 0.45, 0.25)
 	t.parallel().tween_property(panel, "modulate:a", 1.0, 0.25)
