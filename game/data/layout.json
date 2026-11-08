@@ -123,6 +123,7 @@
     "guardians": ["talisman_stand", "jangseung", "haetae", "cheongsachorong", "dokkaebi"],
     "spirits": ["honbul", "egg_ghost", "water_ghost", "geuseundae"],
     "unit_px": 150,
+    "logo_height_px": 230,
     "mist_color": "#6f52b0",
     "mist_alpha": 0.5
   },

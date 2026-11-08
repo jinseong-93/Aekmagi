@@ -4,7 +4,8 @@ extends Control
 
 var start_button: Button
 var settings_button: Button
-var title: Label
+var title: Control   # 로고 그림(assets/ui/title_logo.png)이 있으면 그림, 없으면 글자
+const LOGO_PATH := "res://assets/ui/title_logo.png"
 var units: Array[UnitView] = []
 var bg: TextureRect
 
@@ -34,18 +35,32 @@ func _ready() -> void:
 		u.scale = Vector2.ONE * float(disp.get(id, 1.0))
 		units.append(u)
 
-	title = UiStyle.label("액막이", 150, Color("#fff1d0"), 18)
-	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.size = Vector2(vp.x, 200)
-	title.position = Vector2(0, vp.y * 0.21)
+	if ResourceLoader.exists(LOGO_PATH):
+		# 붓글씨 로고(2026-11-08): 높이를 맞추고 가운데에
+		var logo := TextureRect.new()
+		logo.texture = load(LOGO_PATH)
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var lh := float(cfg["logo_height_px"])
+		logo.size = Vector2(lh * logo.texture.get_width() / float(logo.texture.get_height()), lh)
+		logo.position = Vector2((vp.x - logo.size.x) * 0.5, vp.y * 0.2)
+		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title = logo
+	else:
+		var l := UiStyle.label("액막이", 150, Color("#fff1d0"), 18)
+		l.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.size = Vector2(vp.x, 200)
+		l.position = Vector2(0, vp.y * 0.21)
+		l.size.y = l.get_minimum_size().y
+		title = l
 	title.pivot_offset = title.size * 0.5
 	add_child(title)
 	var tag := UiStyle.label(cfg["tagline"], 46, UiStyle.GOLD, 10)
 	tag.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.size = Vector2(vp.x, 70)
-	tag.position = Vector2(0, title.position.y + title.get_minimum_size().y)
+	tag.position = Vector2(0, title.position.y + title.size.y)
 	add_child(tag)
 
 	start_button = Hud.make_button("마당 지키러 가기", UiStyle.GOLD)

@@ -4,6 +4,7 @@
   art_raw/chars/<id>.png  → 배경 제거 → 투명 여백 자르기 → 발끝(아래 가운데) 기준 → 높이 맞춤 → game/assets/chars/<id>.png
   art_raw/bg/<name>.png   → 높이 맞춤                                              → game/assets/bg/<name>.png
   art_raw/icon/icon.png   → (옵션의 crop으로 잘라) 1024×1024 정사각형, 불투명        → game/icon.png (앱 아이콘)
+  art_raw/ui/<name>.png   → 배경 제거 → 작은 조각(워터마크) 제거 → 여백 자르기 → 옵션 height로 → game/assets/ui/<name>.png
   art_raw/_anchor/*.png   → 확인용 시트에 "기준 그림"으로만 나란히 놓는다(게임에는 안 들어감)
 
 결과를 한 장에 모은 확인용 시트: tools/out/contact_sheet.png → 사람이 눈으로 확인.
@@ -320,6 +321,29 @@ def import_bg(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
 ICON_PX = 1024
 
 
+def import_ui(src: Path, dst_dir: Path, args) -> Report:
+    """UI 그림(제목 로고 등): 단색 배경 제거 + 작은 조각 제거 + 여백 자르기 + 옵션의 height로 맞춤."""
+    report = Report(src.stem)
+    opts = char_options(src.stem)
+    img = Image.open(src)
+    img.load()
+    report.src_size = img.size
+    cut = img.convert("RGBA") if has_transparent_background(img) else \
+        remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report)
+    cut = remove_small_islands(cut, report)
+    cut = trim(cut, report)
+    h = int(opts.get("height", cut.height))
+    if cut.height < h:
+        report.warnings.append(f"원본 높이 {cut.height}px < {h}px — 늘려서 흐려짐")
+    out = resize_to_height(cut, h)
+    report.out_size = out.size
+    if not args.dry_run:
+        dst_dir.mkdir(parents=True, exist_ok=True)
+        report.out_path = dst_dir / f"{src.stem}.png"
+        out.save(report.out_path, optimize=True)
+    return report
+
+
 def import_icon(src: Path, dst: Path, args) -> Report:
     """앱 아이콘: 옵션의 crop(워터마크 피하기 등)으로 잘라 정사각형 1024로. 아이폰 아이콘은 투명하면 안 되므로 RGB로."""
     report = Report("icon")
@@ -465,6 +489,10 @@ def run(argv: list[str] | None = None, raw: Path = RAW, game: Path = GAME, out_d
             continue
         reports.append(import_bg(src, game / "assets/bg", cfg, args))
 
+    for src in sorted((raw / "ui").glob("*.png")):
+        if args.ids and src.stem not in args.ids:
+            continue
+        reports.append(import_ui(src, game / "assets/ui", args))
     icon_src = raw / "icon/icon.png"
     if icon_src.exists() and (not args.ids or "icon" in args.ids):
         reports.append(import_icon(icon_src, game / "icon.png", args))

@@ -47,6 +47,21 @@ class ImportArtTest(unittest.TestCase):
     def out(self, name):
         return np.asarray(Image.open(self.game / "assets/chars" / f"{name}.png"))
 
+    def test_ui_logo_green_removed_and_trimmed(self):
+        """UI 그림(제목 로고): 초록 배경·떨어진 작은 조각(워터마크) 지우고 여백 자르기. 2026-11-08"""
+        (self.raw / "ui").mkdir(parents=True)
+        img = Image.new("RGB", (600, 200), (20, 240, 20))
+        for x in range(150, 450):
+            for y in range(60, 140):
+                img.putpixel((x, y), (10, 10, 10))
+        img.putpixel((580, 190), (200, 230, 200))   # 워터마크 흉내
+        img.save(self.raw / "ui/test_logo.png")
+        self.run_tool("test_logo")
+        out = np.asarray(Image.open(self.game / "assets/ui/test_logo.png"))
+        self.assertEqual(out.shape[1], 300, "여백이 잘려 글자 폭만 남음")
+        self.assertEqual(out.shape[0], 80)
+        self.assertEqual(int((out[..., 3] > 10).sum()), 300 * 80, "초록·워터마크 없이 글자만")
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)

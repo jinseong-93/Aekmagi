@@ -14,7 +14,10 @@ func before_each() -> void:
 func test_no_placeholder_text() -> void:
 	for l in menu.find_children("*", "Label", true, false):
 		assert_false(l.text.contains("그레이박스"), "임시 문구 없음")
-	assert_eq(menu.title.text, "액막이")
+	if ResourceLoader.exists(menu.LOGO_PATH):
+		assert_true(menu.title is TextureRect, "로고 그림이 있으면 그림으로")
+	else:
+		assert_eq(menu.title.text, "액막이")
 
 
 func test_characters_inside_screen() -> void:
@@ -62,6 +65,8 @@ func test_start_button_clear_of_characters() -> void:
 ## 제목·문구·버튼이 서로 겹치지 않는다(2026-11-08 버튼을 올렸더니 문구와 붙었음).
 func test_title_tagline_button_do_not_overlap() -> void:
 	var rects := []
+	if menu.title is TextureRect:
+		rects.append(Rect2(menu.title.position, menu.title.size))
 	for l in menu.find_children("*", "Label", true, false):
 		if l.get_parent() == menu and l.text != "":
 			var sz: Vector2 = l.get_minimum_size()
@@ -70,3 +75,15 @@ func test_title_tagline_button_do_not_overlap() -> void:
 	for i in rects.size():
 		for j in range(i + 1, rects.size()):
 			assert_false(rects[i].intersects(rects[j]), "%d번과 %d번이 겹침" % [i, j])
+
+
+## 로고는 화면 폭 안, 비율 그대로(찌그러지지 않음).
+func test_logo_fits_and_keeps_aspect() -> void:
+	if not menu.title is TextureRect:
+		pass_test("로고 그림 없음 — 글자 제목")
+		return
+	var t: TextureRect = menu.title
+	var vp := menu.get_viewport_rect().size
+	assert_gte(t.position.x, 0.0)
+	assert_lte(t.position.x + t.size.x, vp.x)
+	assert_almost_eq(t.size.x / t.size.y, t.texture.get_width() / float(t.texture.get_height()), 0.01)

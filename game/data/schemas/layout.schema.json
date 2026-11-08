@@ -612,7 +612,8 @@
         "spirits",
         "unit_px",
         "mist_color",
-        "mist_alpha"
+        "mist_alpha",
+        "logo_height_px"
       ],
       "additionalProperties": false,
       "properties": {
@@ -647,6 +648,10 @@
         "mist_alpha": {
           "type": "number",
           "minimum": 0
+        },
+        "logo_height_px": {
+          "type": "number",
+          "minimum": 40
         }
       }
     },
