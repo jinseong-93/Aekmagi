@@ -142,16 +142,14 @@ func _show_card_tip(card_id: String) -> void:
 	info.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	info.position = Vector2(18, 52)
 	_tip.add_child(info)
-	var desc := UiStyle.label(def["desc"], 24, UiStyle.TEXT, 0)
+	var desc_text := UiStyle.wrap_words(def["desc"], UiStyle.FONT_REGULAR, 24, _tip.size.x - 36)
+	var desc := UiStyle.label(desc_text, 24, UiStyle.TEXT, 0)
 	desc.add_theme_font_override("font", UiStyle.FONT_REGULAR)
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.position = Vector2(18, 84)
-	desc.size = Vector2(_tip.size.x - 36, 0)
 	_tip.add_child(desc)
 	# 설명이 이 폭에서 몇 줄인지 글꼴로 직접 재서 창 높이를 정함(글자가 창 밖으로 넘치지 않게 — QA ui_text_no_overflow).
 	# Label의 줄 수는 화면에 그려지기 전엔 1줄로 나와서 쓰지 않는다(2026-11-08 확인).
-	var text_h := UiStyle.FONT_REGULAR.get_multiline_string_size(def["desc"], HORIZONTAL_ALIGNMENT_LEFT, desc.size.x, 24).y
-	desc.size.y = text_h
+	var text_h := UiStyle.FONT_REGULAR.get_multiline_string_size(desc_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).y
 	_tip.size.y = desc.position.y + text_h + 16.0
 	add_child(_tip)
 	_tip.modulate.a = 0.0

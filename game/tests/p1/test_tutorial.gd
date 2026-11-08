@@ -115,6 +115,7 @@ func test_every_step_text_fits_bubble_and_screen() -> void:
 		tut._go(i)
 		var bottom: float = tut._text.position.y + tut._text.size.y
 		assert_lte(bottom, tut._bubble.size.y, "%d단계 글자가 말풍선 안" % i)
+		assert_lte(tut._text.position.x + tut._text.get_minimum_size().x, tut._bubble.size.x, "%d단계 글자가 옆으로 안 넘침" % i)
 		assert_lte(tut._skip.position.y + tut._skip.size.y, battle.lay.grid_rect().end.y, "건너뛰기 버튼이 화면 안")
 		if not is_instance_valid(tut):
 			break

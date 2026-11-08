@@ -58,7 +58,7 @@ static func should_show(stage_id: String, config: Dictionary) -> bool:
 
 
 func current_text() -> String:
-	return _text.text if _text else ""
+	return _text.text.replace("\n", " ") if _text else ""   # 직접 넣은 줄바꿈은 빼고 원문으로
 
 
 func skip() -> void:
@@ -69,7 +69,7 @@ func _build() -> void:
 	var c := Color.html(cfg["highlight_color"])
 	_lane_band = ColorRect.new()
 	_lane_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lane_band.color = Color(c, 0.22)
+	_lane_band.color = Color(c, 0.32)
 	_lane_band.visible = false
 	add_child(_lane_band)
 
@@ -88,9 +88,8 @@ func _build() -> void:
 	add_child(_bubble)
 	_text = UiStyle.label("", int(cfg["text_size"]), UiStyle.TEXT, 0)
 	_text.add_theme_font_override("font", UiStyle.FONT_REGULAR)
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.position = Vector2(24, 16)
-	_text.size = Vector2(w - 48, 0)
+	_text.size = Vector2(w - 48, 0)   # 폭은 줄바꿈 기준으로만 씀
 	_bubble.add_child(_text)
 
 	_skip = Hud.make_button(cfg["skip_text"], Color("#5a4636"))
@@ -128,10 +127,10 @@ func _go(i: int) -> void:
 		_close(true, false)
 		return
 	var s: Dictionary = cfg["steps"][step]
-	_text.text = s["text"]
-	# 줄 수는 글꼴로 직접 잰다(Label은 그려지기 전엔 1줄로 나옴)
+	# 어절 단위로 직접 줄바꿈 + 높이도 글꼴로 잼(Label은 그려지기 전엔 1줄로 나옴)
 	var font_px := int(cfg["text_size"])
-	var text_h := UiStyle.FONT_REGULAR.get_multiline_string_size(s["text"], HORIZONTAL_ALIGNMENT_LEFT, _text.size.x, font_px).y
+	_text.text = UiStyle.wrap_words(s["text"], UiStyle.FONT_REGULAR, font_px, _text.size.x)
+	var text_h := UiStyle.FONT_REGULAR.get_multiline_string_size(_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).y
 	_text.size.y = text_h
 	_bubble.size.y = _text.position.y * 2.0 + text_h
 	_skip.position = Vector2(_bubble.position.x + _bubble.size.x - _skip.size.x, _bubble.position.y + _bubble.size.y + 10.0)

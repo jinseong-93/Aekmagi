@@ -154,3 +154,15 @@ func test_smash_windup_sound_ends_at_hit() -> void:
 	assert_gt(length, 0.0, "치켜드는 소리 파일이 있어야 함")
 	var end := BattleView.windup_sfx_delay(windup) + length
 	assert_almost_eq(end, maxf(windup, length), 0.02, "소리 끝 %.2f초 vs 강타 %.2f초" % [end, windup])
+
+
+## 한국어 줄바꿈은 어절 단위: 낱말 가운데서 끊지 않고("계/속" X), 각 줄은 폭 안에 든다.
+func test_wrap_words_breaks_only_at_spaces() -> void:
+	var text := "잘했어요! 부적을 모아 수호물을 더 놓으세요. 잡귀가 담장에 닿으면 비상 부적이 한 번 막아 줘요."
+	var width := 400.0
+	var wrapped := UiStyle.wrap_words(text, UiStyle.FONT_REGULAR, 30, width)
+	var lines := wrapped.split("\n")
+	assert_gt(lines.size(), 1, "이 폭이면 여러 줄")
+	assert_eq(" ".join(lines), text, "줄바꿈 자리가 원래 띄어쓰기 자리(낱말이 안 쪼개짐)")
+	for line in lines:
+		assert_lte(UiStyle.FONT_REGULAR.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, width, "줄이 폭 안: " + line)

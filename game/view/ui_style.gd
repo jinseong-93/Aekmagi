@@ -49,3 +49,21 @@ static func box(bg: Color, border: Color = Color.TRANSPARENT, border_w: int = 0,
 	sb.set_border_width_all(border_w)
 	sb.set_corner_radius_all(radius)
 	return sb
+
+
+## 한국어는 띄어쓰기(어절) 단위로 줄을 바꾼다. Godot 자동 줄바꿈은 낱말 가운데("계/속")에서도 끊어서 직접 나눈다.
+## 폭보다 긴 한 낱말은 그 줄에 혼자 둔다(넘침은 ui_text_no_overflow 테스트가 잡음).
+## Label에는 autowrap_mode = AUTOWRAP_OFF 로 넣는다.
+static func wrap_words(text: String, font: Font, font_size: int, width: float) -> String:
+	var lines: PackedStringArray = []
+	for para in text.split("\n"):
+		var line := ""
+		for word in para.split(" ", false):
+			var trial := word if line == "" else line + " " + word
+			if line != "" and font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+				lines.append(line)
+				line = word
+			else:
+				line = trial
+		lines.append(line)
+	return "\n".join(lines)
