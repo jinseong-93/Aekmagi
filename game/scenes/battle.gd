@@ -63,7 +63,9 @@ var sim_usec_last_frame := 0   # 성능 측정용: 이번 프레임에 시뮬레
 
 
 func _process(delta: float) -> void:
-	_acc += delta
+	# 실제 1초에 게임 시간이 game_speed초 흐름(모든 것이 같이 빨라져 밸런스는 그대로).
+	# 2026-11-08 사용자: "게임 진행이 너무 느린것같아" → 1.5배
+	_acc += delta * float(DataDB.balance["game_speed"])
 	var n := 0
 	var t0 := Time.get_ticks_usec()
 	while _acc >= sim.dt and n < MAX_TICKS_PER_FRAME:

@@ -5,7 +5,8 @@
     "grid",
     "economy",
     "lane",
-    "emergency_talisman_per_lane"
+    "emergency_talisman_per_lane",
+    "game_speed"
   ],
   "additionalProperties": false,
   "properties": {
@@ -105,6 +106,10 @@
           "exclusiveMinimum": 0
         }
       }
+    },
+    "game_speed": {
+      "type": "number",
+      "exclusiveMinimum": 0
     }
   }
 }

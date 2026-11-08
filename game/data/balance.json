@@ -1,5 +1,6 @@
 {
   "tick_hz": 30,
+  "game_speed": 1.5,
   "grid": { "rows": 5, "cols": 9 },
   "economy": {
     "start_talisman": 150,

@@ -197,3 +197,13 @@ func test_grid_sits_at_bottom_leaving_scenery_band() -> void:
 		assert_almost_eq(lay.grid_rect().end.y, vp.y - float(DataDB.layout["bottom_margin_px"]), 0.5, "%s: 아래 여백 위에 붙음" % vp)
 		assert_gte(lay.grid_top(), float(DataDB.layout["card_bar_px"]), "%s: 카드바와 안 겹침" % vp)
 		assert_lte(lay.grid_rect().end.x, vp.x, "%s: 마당이 화면 안" % vp)
+
+
+## 게임 속도: 실제 1초에 게임 시간이 balance.game_speed초 흐른다(판정은 같은 고정 틱이라 결과·봇은 그대로).
+func test_game_speed_scales_sim_time() -> void:
+	var sim: BattleSim = battle.sim
+	var t0: float = sim.time_sec
+	for i in 60:
+		battle._process(1.0 / 60.0)   # 실제 1초
+	var speed := float(DataDB.balance["game_speed"])
+	assert_almost_eq(sim.time_sec - t0, speed, sim.dt * 1.01, "실제 1초 = 게임 %.1f초" % speed)
