@@ -27,6 +27,7 @@ const DANGER := Color("#ff4a3a")
 
 ## 카드바의 거두기 도구 id. 수호물 id와 겹치지 않게 @로 시작한다.
 const REMOVE_TOOL := "@remove"
+const AMAKKI_TOOL := "@amakki"   # 액막이: 고른 줄의 잡귀를 한 번에(판마다 횟수 제한)
 
 
 static func label(text: String, size: int, color: Color = TEXT, outline: int = 0) -> Label:

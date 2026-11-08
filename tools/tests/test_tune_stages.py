@@ -10,8 +10,8 @@ import tune_stages  # noqa: E402
 class ParseTest(unittest.TestCase):
     def test_lost_runs_with_negative_zero_are_kept(self):
         """담장을 넘은 판은 거리가 -0.0으로 찍힌다. 이걸 빠뜨리면 진 판이 사라져 판정이 틀린다(2026-11-07 실제 버그)."""
-        out = ("stage_05 청사초롱O:  [패 비상3 최근접-0.0 부적0]  [승 비상0 최근접2.0 부적75]  [패 비상5 최근접-0.0 부적0]\n"
-               "stage_05 청사초롱X:  [패 비상5 최근접-0.0 부적75]  [패 비상5 최근접-0.0 부적25]  [승 비상1 최근접0.0 부적0]\n")
+        out = ("stage_05 청사초롱O:  [패 액막이3 최근접-0.0 부적0]  [승 액막이0 최근접2.0 부적75]  [패 액막이5 최근접-0.0 부적0]\n"
+               "stage_05 청사초롱X:  [패 액막이5 최근접-0.0 부적75]  [패 액막이5 최근접-0.0 부적25]  [승 액막이1 최근접0.0 부적0]\n")
         res = tune_stages.parse("stage_05", out)
         self.assertEqual(len(res["O"]), 3)
         self.assertEqual(len(res["X"]), 3)

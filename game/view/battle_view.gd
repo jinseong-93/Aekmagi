@@ -14,7 +14,6 @@ var _shots: Node2D
 var _drops: Node2D
 var _fx: Node2D
 var _views := {}            # uid → Node2D
-var _emergency_marks: Array[Control] = []
 var _selected_card := ""
 var _bg_texture: Texture2D
 
@@ -34,7 +33,6 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	_build_gate_mist()   # 캐릭터보다 뒤
 	for n in [_units, _shots, _drops, _fx]:
 		add_child(n)
-	_build_emergency_marks()
 
 	sim.guardian_placed.connect(_on_guardian_placed)
 	sim.guardian_hit.connect(_on_guardian_hit)
@@ -52,7 +50,7 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.projectile_removed.connect(_on_projectile_removed)
 	sim.drop_spawned.connect(_on_drop_spawned)
 	sim.drop_removed.connect(_on_drop_removed)
-	sim.emergency_fired.connect(_on_emergency_fired)
+	sim.amakki_used.connect(_on_amakki_used)
 	sim.puddle_changed.connect(func(_r, _c, _on): queue_redraw())
 	sim.spirit_split.connect(_on_spirit_died)   # 분열해 사라질 때도 흩어지는 연출
 	sim.spirit_split.connect(_on_spirit_split)
@@ -93,7 +91,10 @@ func _draw() -> void:
 		for c in lay.cols:
 			var rect := lay.cell_rect(r, c).grow(-float(sc["cell_gap_px"]))
 			var fill := Color(stone, float(sc["cell_fill_alpha"]) + float(sc["cell_fill_jitter"]) * stone_jitter(r, c))
-			if _selected_card == UiStyle.REMOVE_TOOL:
+			if _selected_card == UiStyle.AMAKKI_TOOL:
+				var lane_a := float(lay.L["amakki"]["lane_alpha"])
+				fill = Color(UiStyle.GOLD, lane_a * (1.6 if _row_has_spirit(r) else 0.6))
+			elif _selected_card == UiStyle.REMOVE_TOOL:
 				if sim.guardian_at(r, c) != null:
 					fill = Color(UiStyle.DANGER, 0.28)   # 거둘 수 있는 칸
 			elif _selected_card != "" and sim.can_place(_selected_card, r, c) == BattleSim.PlaceError.OK:
@@ -172,16 +173,6 @@ static func stone_jitter(r: int, c: int) -> float:
 	return float((r * 7 + c * 13 + r * c * 5) % 9) / 4.0 - 1.0
 
 
-func _build_emergency_marks() -> void:
-	var w := lay.wall_rect()
-	for r in lay.rows:
-		var mark := EmergencyTalismanView.new()
-		mark.setup(lay.L["emergency_mark"])
-		mark.position = Vector2(w.position.x + (w.size.x - 14 - mark.size.x) * 0.5, lay.row_center_y(r) - mark.size.y * 0.5)
-		add_child(mark)
-		_emergency_marks.append(mark)
-
-
 # ---------------------------------------------------------
 # 매 프레임 위치 갱신 (읽기만)
 # ---------------------------------------------------------
@@ -235,6 +226,13 @@ func _drop_pos(d: BattleSim.Drop, now: float) -> Vector2:
 
 
 ## 화면 위치에서 가장 가까운 부적 uid (없으면 -1). 입력 매핑용.
+func _row_has_spirit(row: int) -> bool:
+	for s in sim.spirits:
+		if s.row == row:
+			return true
+	return false
+
+
 ## 누른 곳의 잡귀(그림 영역 안, 여럿이면 누른 점과 가장 가까운 것). 없으면 null.
 func spirit_at(pos: Vector2) -> BattleSim.Spirit:
 	var best: BattleSim.Spirit = null
@@ -523,51 +521,35 @@ func _on_smashed(row: int, col: int, radius: int) -> void:
 	Audio.play_sfx("smash")
 
 
-## 비상 부적이 터진 줄 옆에 무슨 일인지 글자로: 이 판의 첫 번째는 설명을 길게, 그 뒤는 짧게.
-var _emergency_count := 0
-var emergency_note: Label   # 마지막으로 띄운 글자(테스트용)
+## 액막이(중요 사건): 고른 줄을 금빛이 한 번 훑고, 줄 가운데에 "액막이!" 글자가 크게 떴다 사라짐.
+var amakki_note: Label   # 마지막으로 띄운 글자(테스트용)
 
 
-func _emergency_note(row: int) -> void:
-	var em: Dictionary = lay.L["emergency_mark"]
-	_emergency_count += 1
-	var text: String = em["text_first"] if _emergency_count == 1 else em["text_again"]
-	var l := UiStyle.label(text, int(em["text_size"]), Color.WHITE, 10)
-	l.add_theme_color_override("font_outline_color", Color(0.35, 0.05, 0.03))
-	var g := lay.grid_rect()
-	l.position = Vector2(g.position.x + 16.0, lay.row_center_y(row) - l.get_minimum_size().y * 0.5)
-	l.size = l.get_minimum_size()
-	l.pivot_offset = Vector2(0, l.size.y * 0.5)
-	l.scale = Vector2(0.7, 0.7)
-	_fx.add_child(l)
-	emergency_note = l
-	var sec := float(em["text_sec"])
-	var t := create_tween().set_parallel()
-	t.tween_property(l, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(l, "position:y", l.position.y - 24.0, sec).set_ease(Tween.EASE_OUT)
-	t.tween_property(l, "modulate:a", 0.0, sec * 0.3).set_delay(sec * 0.7)
-	t.chain().tween_callback(l.queue_free)
-
-
-func _on_emergency_fired(row: int) -> void:
-	# 중요 사건: 비상 부적이 터지며 줄 전체를 한 번 훑는다.
-	var mark := _emergency_marks[row]
-	var t := create_tween()
-	t.tween_property(mark, "scale", Vector2(1.5, 1.5), 0.12).set_ease(Tween.EASE_OUT)
-	t.tween_property(mark, "scale", Vector2.ONE, 0.2)
-	var em: Dictionary = lay.L["emergency_mark"]
-	t.parallel().tween_property(mark, "modulate", Color(Color.html(em["used_tint"]), float(em["used_alpha"])), 0.2)  # 쓴 비상 부적: 흐리게 남김
-	_emergency_note(row)
+func _on_amakki_used(row: int) -> void:
+	var cfg: Dictionary = lay.L["amakki"]
 	var sweep := ColorRect.new()
 	sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sweep.color = Color(1.0, 0.9, 0.5, 0.75)
 	var w := lay.wall_rect()
 	sweep.position = Vector2(w.position.x, lay.grid_top() + row * lay.cell)
-	sweep.size = Vector2(lay.grid_rect().end.x - w.position.x + float(lay.L["spawn_zone_px"]), lay.cell)
+	sweep.size = Vector2(lay.viewport_size.x - w.position.x, lay.cell)
 	_fx.add_child(sweep)
 	var s := create_tween()
 	s.tween_property(sweep, "color:a", 0.0, 0.45)
 	s.tween_callback(sweep.queue_free)
+	var l := UiStyle.label(cfg["text"], int(cfg["text_size"]), Color("#fff1d0"), 12)
+	l.add_theme_color_override("font_outline_color", Color(0.45, 0.08, 0.04))
+	l.size = l.get_minimum_size()
+	l.position = Vector2(lay.grid_rect().get_center().x - l.size.x * 0.5, lay.row_center_y(row) - l.size.y * 0.5)
+	l.pivot_offset = l.size * 0.5
+	l.scale = Vector2(1.6, 1.6)
+	_fx.add_child(l)
+	amakki_note = l
+	var sec := float(cfg["text_sec"])
+	var t := create_tween().set_parallel()
+	t.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "modulate:a", 0.0, sec * 0.4).set_delay(sec * 0.6)
+	t.chain().tween_callback(l.queue_free)
 	_shake(10.0, 0.25)
 	Haptics.buzz("emergency", lay.L)
 	Audio.play_sfx("emergency")

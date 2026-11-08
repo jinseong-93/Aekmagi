@@ -115,17 +115,15 @@
     "mist_color": "#6f52b0",
     "mist_alpha": 0.5
   },
-  "emergency_mark": {
-    "w": 64,
-    "h": 108,
+  "amakki": {
+    "w": 40,
+    "h": 66,
     "paper": "#f0cf5a",
     "ink": "#b8322a",
-    "used_tint": "#737373",
-    "used_alpha": 0.4,
-    "text_first": "비상 부적이 이 줄을 지켰어요!\n이 줄이 또 뚫리면 져요",
-    "text_again": "비상 부적 사용! 또 뚫리면 패배",
-    "text_size": 34,
-    "text_sec": 2.4
+    "lane_alpha": 0.22,
+    "text": "액막이!",
+    "text_size": 56,
+    "text_sec": 1.2
   },
   "spirit_growth_visual_ratio": 0.5,
   "spirit_max_height_cells": 1.4,

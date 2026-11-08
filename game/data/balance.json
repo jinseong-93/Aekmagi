@@ -17,5 +17,5 @@
     "spirit_contact_cells": 0.8,
     "spirit_radius_cells": 0.3
   },
-  "emergency_talisman_per_lane": 1
+  "amakki": { "charges": 2, "damage": 1000 }
 }

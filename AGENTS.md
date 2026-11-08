@@ -76,7 +76,8 @@
 - place_guardian_costs_talisman: 배치하면 비용만큼 부적이 줄고, 부족하면 배치되지 않는다.
 - projectile_hits_same_lane_only: 투사체는 자기 줄의 잡귀만 맞힌다.
 - spirit_attacks_guardian: 잡귀는 수호물 앞에서 멈추고 초당 피해를 준다.
-- lane_breach_fires_emergency_talisman: 담장 도달 시 비상 부적 1회 발동, 두 번째는 패배.
+- lane_breach_loses: 잡귀가 담장에 닿으면 바로 패배한다(자동 비상 부적 없음).
+- amakki_sweeps_lane: 액막이는 고른 줄의 잡귀에게만 큰 피해를 주고, 판마다 정해진 횟수만 쓸 수 있다.
 - art_size_valid: game/assets/chars의 모든 PNG가 투명 배경이고 정해진 크기 범위 안이다.
 - ui_text_no_overflow: UI 글자가 칸을 넘치지 않는다.
 - bot_stage_XX_clearable: 플레이어 조작만 쓰는 봇이 스테이지를 깰 수 있다.

@@ -18,6 +18,7 @@ var _talisman_label: Label
 var _talisman_box: Panel
 var _cards: Array[CardView] = []
 var _remove_button: CardView
+var amakki_button: CardView
 var _tip: Panel
 var _progress_label: Label
 var _progress_fill: ColorRect
@@ -102,6 +103,19 @@ func _build_bar() -> void:
 		Audio.play_sfx("ui_tap")
 		card_pressed.emit(id))
 	add_child(_remove_button)
+
+	# 액막이(거두기 옆): 부적 그림 + 남은 횟수. 누르고 줄을 고르면 그 줄의 잡귀를 한 번에
+	x += card_size.x + 16.0
+	var amakki_icon := TalismanIconView.new()
+	amakki_icon.setup(lay.L["amakki"])
+	amakki_button = CardView.new()
+	amakki_button.setup_tool(UiStyle.AMAKKI_TOOL, _amakki_text(), card_size, amakki_icon)
+	amakki_button.position.x = x
+	amakki_button.set_base_y(top)
+	amakki_button.pressed.connect(func(id):
+		Audio.play_sfx("ui_tap")
+		card_pressed.emit(id))
+	add_child(amakki_button)
 
 	# 메뉴 버튼 (맨 오른쪽): 선 세 개 아이콘(글꼴에 ≡ 기호가 없어 직접 그림)
 	var mb := float(lay.L["menu_button_px"])
@@ -249,11 +263,17 @@ func _process(_delta: float) -> void:
 		var ratio := cd / float(def["cooldown_sec"]) if float(def["cooldown_sec"]) > 0.0 else 0.0
 		c.refresh(ratio, sim.talisman >= int(def["cost"]), c.card_id == _selected)
 	_remove_button.refresh(0.0, true, _selected == UiStyle.REMOVE_TOOL)
+	amakki_button.set_tool_text(_amakki_text())
+	amakki_button.refresh(0.0, sim.amakki_left > 0, _selected == UiStyle.AMAKKI_TOOL)
 	var total := sim.spirits_total_known()
 	var gone := sim.spirits_defeated
 	_progress_label.text = "물리친 잡귀 %d / %d" % [gone, total]
 	_progress_fill.size.x = _progress_w * float(gone) / maxf(total, 1)
 	_update_info()
+
+
+func _amakki_text() -> String:
+	return "액막이 %d" % sim.amakki_left
 
 
 func _on_talisman_changed(amount: int) -> void:
@@ -337,7 +357,7 @@ func _thicken_gate_fog() -> void:
 
 ## 결과 패널(한지 + 도장). info: { has_next: bool, unlocked_ids: Array[String] } — battle.gd가 채워 준다.
 ## 2026-11-08 다듬기: 마당 고르기와 같은 한지 카드, 이기면 붉은 "지킴" 도장이 쾅, 지면 먹색 "뚫림" 도장.
-## 물리친 잡귀·남은 비상 부적, 새 수호물은 그림과 이름으로.
+## 물리친 잡귀·남은 액막이, 새 수호물은 그림과 이름으로.
 var result_panel: Panel   # 테스트·확인용
 
 
@@ -371,11 +391,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 	sub.position = Vector2(0, 132)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(sub)
-	var em_total := sim.rows * int(sim.balance["emergency_talisman_per_lane"])
-	var em_left := 0
-	for n in sim.emergency_left:
-		em_left += n
-	var stats := UiStyle.label("물리친 잡귀 %d  ·  남은 비상 부적 %d / %d" % [sim.spirits_defeated, em_left, em_total], 26, Color(ink, 0.65), 0)
+	var stats := UiStyle.label("물리친 잡귀 %d  ·  남은 액막이 %d / %d" % [sim.spirits_defeated, sim.amakki_left, int(sim.balance["amakki"]["charges"])], 26, Color(ink, 0.65), 0)
 	stats.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	stats.size = Vector2(panel.size.x, 40)
 	stats.position = Vector2(0, 180)

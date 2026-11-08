@@ -6,10 +6,10 @@ uid="uid://bm41wi2k7o6ny"
 
 [deps]
 
-files=["res://tests/bots/results.stage.translation", "res://tests/bots/results.seed.translation", "res://tests/bots/results.cleared.translation", "res://tests/bots/results.game.translation", "res://tests/bots/results.emergency.translation", "res://tests/bots/results.talisman.translation"]
+files=["res://tests/bots/results.stage.translation", "res://tests/bots/results.seed.translation", "res://tests/bots/results.cleared.translation", "res://tests/bots/results.game.translation", "res://tests/bots/results.amakki.translation", "res://tests/bots/results.talisman.translation"]
 
 source_file="res://tests/bots/results.csv"
-dest_files=["res://tests/bots/results.stage.translation", "res://tests/bots/results.seed.translation", "res://tests/bots/results.cleared.translation", "res://tests/bots/results.game.translation", "res://tests/bots/results.emergency.translation", "res://tests/bots/results.talisman.translation"]
+dest_files=["res://tests/bots/results.stage.translation", "res://tests/bots/results.seed.translation", "res://tests/bots/results.cleared.translation", "res://tests/bots/results.game.translation", "res://tests/bots/results.amakki.translation", "res://tests/bots/results.talisman.translation"]
 
 [params]
 

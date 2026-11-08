@@ -23,7 +23,7 @@ static func record(r: Dictionary) -> void:
 	if f == null:
 		return
 	if is_new:
-		f.store_line("date,stage,seed,cleared,game_sec,emergency_used,talisman_left")
+		f.store_line("date,stage,seed,cleared,game_sec,amakki_used,talisman_left")
 	f.seek_end()
 	f.store_line("%s,%s,%d,%s,%.1f,%d,%d" % [Time.get_date_string_from_system(), r["stage"], r["seed"],
-		r["cleared"], r["game_sec"], r["emergency_used"], r["talisman_left"]])
+		r["cleared"], r["game_sec"], r["amakki_used"], r["talisman_left"]])

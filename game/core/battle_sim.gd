@@ -26,7 +26,7 @@ signal projectile_removed(p: Projectile)
 signal drop_spawned(d: Drop)
 signal drop_removed(d: Drop, collected: bool)
 signal big_wave_warning(label: String)
-signal emergency_fired(row: int)
+signal amakki_used(row: int)   # 플레이어가 액막이를 쓴 줄
 signal battle_ended(won: bool, breached_row: int)
 
 enum Result { PLAYING, WON, LOST }
@@ -113,7 +113,7 @@ var spirits: Array[Spirit] = []
 var projectiles: Array[Projectile] = []
 var drops: Array[Drop] = []
 var card_cooldowns: Dictionary = {}   # card_id → 남은 초
-var emergency_left: Array[int] = []   # 줄별 남은 비상 부적
+var amakki_left := 0                  # 이 판에 남은 액막이(플레이어가 줄을 골라 씀)
 var puddles: Dictionary = {}          # Vector2i(row, col) → {expire, factor}
 var spirits_defeated := 0             # 퇴치한 잡귀 수(분열은 퇴치 아님)
 var extra_spawned := 0                # 웨이브 밖에서 생긴 잡귀(분열 등)
@@ -144,9 +144,9 @@ func _init(defs: Dictionary, stage_def: Dictionary, seed_value: int = -1) -> voi
 		var line := []
 		line.resize(cols)
 		grid.append(line)
-		emergency_left.append(int(balance["emergency_talisman_per_lane"]))
 	for card_id in stage["cards"]:
 		card_cooldowns[card_id] = 0.0
+	amakki_left = int(balance["amakki"]["charges"])
 
 	_spawns = stage["spawns"].duplicate()
 	_spawns.sort_custom(func(a, b): return a["time"] < b["time"])
@@ -595,15 +595,22 @@ func _kill_guardian(g: Guardian) -> void:
 	guardian_died.emit(g)
 
 
+## 잡귀가 담장에 닿으면 바로 패배(2026-11-08: 자동 비상 부적 대신 플레이어가 쓰는 액막이).
 func _breach(row: int) -> void:
-	if emergency_left[row] > 0:
-		emergency_left[row] -= 1
-		emergency_fired.emit(row)
-		for s in spirits.duplicate():
-			if s.row == row:
-				_kill_spirit(s)
-	else:
-		_end(false, row)
+	_end(false, row)
+
+
+## 플레이어 조작: 액막이 — 고른 줄의 모든 잡귀에게 큰 피해(보통 잡귀는 사라지고 우두머리는 크게 다침). 판마다 횟수 제한.
+func use_amakki(row: int) -> bool:
+	if result != Result.PLAYING or amakki_left <= 0 or row < 0 or row >= rows:
+		return false
+	amakki_left -= 1
+	amakki_used.emit(row)
+	var dmg := float(balance["amakki"]["damage"])
+	for s in spirits.duplicate():
+		if s.alive and s.row == row:
+			_damage_spirit(s, dmg)
+	return true
 
 
 func _end(won: bool, row: int) -> void:

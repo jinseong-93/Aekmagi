@@ -14,6 +14,7 @@ const PRESSURE_SPIRITS := 2
 const CLUMP_MIN := 4          # 도깨비를 쓸 만한 무더기 크기
 const PRESSURE_DISTANCE := 3.0
 const SPARE_TALISMAN_FOR_EXTRA_WALL := 200
+const AMAKKI_X := 1.2   # 잡귀가 담장에서 이만큼(칸) 안으로 오면 액막이
 
 var sim: BattleSim
 var producer := ""
@@ -45,6 +46,12 @@ func step() -> void:
 	for d in sim.drops.duplicate():
 		if sim.time_sec >= d.land_time + REACTION_SEC:
 			sim.collect_drop(d.uid)
+	# 액막이: 잡귀가 담장에 거의 닿은 줄에 쓴다(사람처럼 마지막 순간에)
+	if sim.amakki_left > 0:
+		for row in sim.rows:
+			if _nearest_spirit_x(row) < AMAKKI_X:
+				sim.use_amakki(row)
+				break
 	_try_build()
 
 
@@ -66,7 +73,10 @@ func _try_build() -> void:
 			if urgent < 0 or _nearest_spirit_x(row) < _nearest_spirit_x(urgent):
 				urgent = row
 	if urgent >= 0:
-		_place_first(shooter, urgent, SHOOTER_COLS)
+		# 공격수 자리(1~3열)가 벽·잡귀로 막혔으면 생산 칸(0열)이라도 — 벽 뒤에 공격수가 없으면 영원히 벽만 다시 세우는 판이 됨
+		# (2026-11-08 stage_09 시드 -1: 혼불이 장승만 물고 900초 동안 안 끝남)
+		if not _place_first(shooter, urgent, SHOOTER_COLS) and _nearest_spirit_x(urgent) > PRODUCER_COL + 1.0:
+			_place_first(shooter, urgent, [PRODUCER_COL])
 		return
 	# 2) 압박받는 줄(잡귀 2마리 이상, 또는 공격수 3칸 안까지 옴)에만 벽 — 공격수 바로 앞 칸
 	if wall != "":
@@ -206,8 +216,8 @@ func _nearest_spirit_x(row: int) -> float:
 ## 한 판을 끝까지 돌리고 기록용 결과를 돌려준다.
 static func play(battle: BattleSim, max_sec: float = 900.0) -> Dictionary:
 	var bot := StageBot.new(battle)
-	var emergencies := [0]
-	battle.emergency_fired.connect(func(_r): emergencies[0] += 1)
+	var used := [0]
+	battle.amakki_used.connect(func(_r): used[0] += 1)
 	while battle.result == BattleSim.Result.PLAYING and battle.time_sec < max_sec:
 		bot.step()
 		battle.tick()
@@ -215,6 +225,6 @@ static func play(battle: BattleSim, max_sec: float = 900.0) -> Dictionary:
 		"stage": battle.stage["id"],
 		"cleared": battle.result == BattleSim.Result.WON,
 		"game_sec": snappedf(battle.time_sec, 0.1),
-		"emergency_used": emergencies[0],
+		"amakki_used": used[0],
 		"talisman_left": battle.talisman,
 	}

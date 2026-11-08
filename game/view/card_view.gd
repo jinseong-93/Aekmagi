@@ -74,7 +74,7 @@ func setup(id: String, def: Dictionary, color: Color, card_size: Vector2) -> voi
 
 
 ## 비용·대기가 없는 도구 카드(거두기). 글자만 크게.
-func setup_tool(id: String, text: String, card_size: Vector2) -> void:
+func setup_tool(id: String, text: String, card_size: Vector2, icon: Control = null) -> void:
 	card_id = id
 	custom_minimum_size = card_size
 	size = card_size
@@ -84,10 +84,15 @@ func setup_tool(id: String, text: String, card_size: Vector2) -> void:
 	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bg.size = card_size
 	add_child(_bg)
-	_name = UiStyle.label(text, 30, UiStyle.TEXT, 6)
+	_name = UiStyle.label(text, 30 if icon == null else 26, UiStyle.TEXT, 6)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_name.size = card_size
+	_name.size = card_size if icon == null else Vector2(card_size.x, 44)
+	if icon:
+		# 그림은 위, 글자는 아래(액막이 버튼)
+		icon.position = Vector2((card_size.x - icon.size.x) * 0.5, 12)
+		add_child(icon)
+		_name.position.y = card_size.y - 52
 	add_child(_name)
 	# refresh()가 쓰는 비용·대기 표시는 도구 카드에선 숨긴 채로 둔다(트리에 붙여야 메모리가 안 샘).
 	_cost = UiStyle.label("", 1)
@@ -97,6 +102,11 @@ func setup_tool(id: String, text: String, card_size: Vector2) -> void:
 	_cool.visible = false
 	add_child(_cool)
 	_apply_style()
+
+
+func set_tool_text(text: String) -> void:
+	if _name.text != text:
+		_name.text = text
 
 
 func refresh(cooldown_ratio: float, affordable: bool, selected: bool) -> void:

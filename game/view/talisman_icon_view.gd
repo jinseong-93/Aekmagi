@@ -1,8 +1,8 @@
-class_name EmergencyTalismanView
+class_name TalismanIconView
 extends Control
-## 담장의 비상 부적(줄마다 1장). 글자 대신 진짜 부적처럼: 노란 종이 + 붉은 이중 테두리 + 붓 획 + 아래 붉은 도장.
-## 2026-11-08 사용자가 "왼쪽 끝에 비상은 뭐야?" — "비상" 글자 네모로는 무엇인지 안 읽혀서 바꿈.
-## 크기·색은 layout.json "emergency_mark". 쓴 뒤 흐려지는 건 battle_view가 modulate로.
+## 부적 그림(코드로 그림): 노란 종이 + 붉은 이중 테두리 + 붓 획 + 아래 붉은 도장. 글자 없음.
+## 처음엔 담장의 비상 부적이었고(2026-11-08), 비상 부적을 없앤 뒤 카드바 "액막이" 버튼 그림으로 씀.
+## 크기·색은 layout.json "amakki".
 
 var cfg: Dictionary
 

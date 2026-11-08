@@ -5,8 +5,8 @@
     "grid",
     "economy",
     "lane",
-    "emergency_talisman_per_lane",
-    "game_speed"
+    "game_speed",
+    "amakki"
   ],
   "additionalProperties": false,
   "properties": {
@@ -70,10 +70,6 @@
         }
       }
     },
-    "emergency_talisman_per_lane": {
-      "type": "integer",
-      "minimum": 0
-    },
     "lane": {
       "type": "object",
       "additionalProperties": false,
@@ -110,6 +106,24 @@
     "game_speed": {
       "type": "number",
       "exclusiveMinimum": 0
+    },
+    "amakki": {
+      "type": "object",
+      "required": [
+        "charges",
+        "damage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "charges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "damage": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
     }
   }
 }

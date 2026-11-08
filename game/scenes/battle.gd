@@ -90,6 +90,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var cell := lay.px_to_cell(pos)
+	if selected_card == UiStyle.AMAKKI_TOOL:
+		# 줄만 맞으면 됨(담장 칸·오른쪽 안개 쪽을 눌러도 그 줄)
+		var g := lay.grid_rect()
+		if pos.y >= g.position.y and pos.y < g.end.y:
+			sim.use_amakki(int((pos.y - g.position.y) / lay.cell))
+		_select("")
+		get_viewport().set_input_as_handled()
+		return
 	if selected_card == "":
 		_show_info_at(pos, cell)   # 카드 없이 누르면: 잡귀·수호물 정보(빈 곳이면 닫기)
 		return
@@ -202,8 +210,10 @@ func _go_next() -> void:
 func _on_card_pressed(card_id: String) -> void:
 	if sim.result != BattleSim.Result.PLAYING:
 		return
+	if card_id == UiStyle.AMAKKI_TOOL and sim.amakki_left <= 0 and selected_card != card_id:
+		return   # 다 쓴 액막이는 골라지지 않음
 	_select("" if selected_card == card_id else card_id)
-	if selected_card != "" and selected_card != UiStyle.REMOVE_TOOL and sim.talisman < int(sim.guardian_defs[card_id]["cost"]):
+	if selected_card != "" and not selected_card.begins_with("@") and sim.talisman < int(sim.guardian_defs[card_id]["cost"]):
 		hud.shake_talisman()
 
 
@@ -211,7 +221,7 @@ func _select(card_id: String) -> void:
 	selected_card = card_id
 	hud.set_selected(card_id)
 	view.set_selected_card(card_id)
-	if card_id != "" and card_id != UiStyle.REMOVE_TOOL:
+	if card_id != "" and not card_id.begins_with("@"):   # 도구(거두기·액막이)는 정보 창 없음
 		hud.show_card_info(card_id)   # 고르는 순간 그 수호물 정보
 	else:
 		hud.hide_info()

@@ -22,14 +22,14 @@ func _initialize() -> void:
 						if bot.get(role) == target:
 							bot.set(role, "")
 				var em := [0]
-				sim.emergency_fired.connect(func(_r): em[0] += 1)
+				sim.amakki_used.connect(func(_r): em[0] += 1)
 				var closest := 99.0
 				while sim.result == BattleSim.Result.PLAYING and sim.time_sec < 900.0:
 					bot.step()
 					sim.tick()
 					for s in sim.spirits:
 						closest = minf(closest, s.x)
-				line += "  [%s 비상%d 최근접%.1f 부적%d]" % ["승" if sim.result == BattleSim.Result.WON else "패", em[0], closest, sim.talisman]
+				line += "  [%s 액막이%d 최근접%.1f 부적%d]" % ["승" if sim.result == BattleSim.Result.WON else "패", em[0], closest, sim.talisman]
 			print(line)
 	quit()
 

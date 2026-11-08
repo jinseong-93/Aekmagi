@@ -24,8 +24,8 @@
     "scene",
     "spirit_growth_visual_ratio",
     "spirit_max_height_cells",
-    "emergency_mark",
-    "main_menu"
+    "main_menu",
+    "amakki"
   ],
   "additionalProperties": false,
   "properties": {
@@ -546,64 +546,6 @@
       "type": "number",
       "exclusiveMinimum": 0
     },
-    "emergency_mark": {
-      "type": "object",
-      "required": [
-        "w",
-        "h",
-        "paper",
-        "ink",
-        "used_tint",
-        "used_alpha",
-        "text_first",
-        "text_again",
-        "text_size",
-        "text_sec"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "w": {
-          "type": "number",
-          "minimum": 0
-        },
-        "h": {
-          "type": "number",
-          "minimum": 0
-        },
-        "paper": {
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}$"
-        },
-        "ink": {
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}$"
-        },
-        "used_tint": {
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}$"
-        },
-        "used_alpha": {
-          "type": "number",
-          "minimum": 0
-        },
-        "text_first": {
-          "type": "string",
-          "minLength": 1
-        },
-        "text_again": {
-          "type": "string",
-          "minLength": 1
-        },
-        "text_size": {
-          "type": "integer",
-          "minimum": 12
-        },
-        "text_sec": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        }
-      }
-    },
     "main_menu": {
       "type": "object",
       "required": [
@@ -647,6 +589,54 @@
         "mist_alpha": {
           "type": "number",
           "minimum": 0
+        }
+      }
+    },
+    "amakki": {
+      "type": "object",
+      "required": [
+        "w",
+        "h",
+        "paper",
+        "ink",
+        "lane_alpha",
+        "text",
+        "text_size",
+        "text_sec"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "w": {
+          "type": "number",
+          "minimum": 0
+        },
+        "h": {
+          "type": "number",
+          "minimum": 0
+        },
+        "paper": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "lane_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_size": {
+          "type": "integer",
+          "minimum": 12
+        },
+        "text_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     }

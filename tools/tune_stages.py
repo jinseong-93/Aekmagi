@@ -3,8 +3,8 @@
 봇 비교(tests/bots/tune_report.gd)로 목표를 만족하는 가장 센 k를 찾는다.
 
 목표(STATUS "최근 결정" 2026-11-07, 사용자 선택 "새 수호물이 꼭 필요하게"):
-  - 새 수호물 O: 시드 3개 모두 승리, 비상 부적 0
-  - 새 수호물 X: 시드 3개 중 2개 이상에서 비상 부적을 쓰거나 패배
+  - 새 수호물 O: 시드 3개 모두 승리, 액막이 0
+  - 새 수호물 X: 시드 3개 중 2개 이상에서 액막이를 쓰거나 패배
   - 1스테이지(비교 대상 없음): 승리·비상 0, 2스테이지(배우는 판): X는 1개 이상만 흔들리면 됨
 
   GODOT=/path/to/godot python3 tools/tune_stages.py stage_04 --ks 0.8 1.0 1.2 1.4
@@ -24,7 +24,7 @@ import stage_gen  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GODOT = os.environ.get("GODOT", "/opt/godot/Godot_v4.7.2-stable_linux.x86_64")
-RUN = re.compile(r"\[(승|패) 비상(\d+) 최근접(-?[\d.]+) 부적(-?\d+)\]")  # 담장을 넘으면 거리가 -0.0
+RUN = re.compile(r"\[(승|패) 액막이(\d+) 최근접(-?[\d.]+) 부적(-?\d+)\]")  # 담장을 넘으면 거리가 -0.0
 
 
 def parse(stage_id: str, out: str) -> dict[str, list[tuple[bool, int, float, int]]]:
@@ -64,7 +64,7 @@ def main() -> None:
     p.add_argument("--ks", type=float, nargs="+", default=[0.8, 1.0, 1.2, 1.4, 1.6])
     a = p.parse_args()
     best = None
-    fallback = None  # 목표는 못 맞췄지만 "새 수호물 O"는 비상 부적 없이 깨는 가장 센 k
+    fallback = None  # 목표는 못 맞췄지만 "새 수호물 O"는 액막이 없이 깨는 가장 센 k
     for k in a.ks:
         stage_gen.write(a.stage, k)
         res = report(a.stage)
@@ -78,7 +78,7 @@ def main() -> None:
     if best is not None:
         final, why = best, "목표 만족"
     elif fallback is not None:
-        final, why = fallback, "목표 못 맞춤 → O가 비상 부적 없이 깨는 가장 센 값"
+        final, why = fallback, "목표 못 맞춤 → O가 액막이 없이 깨는 가장 센 값"
     else:
         final, why = stage_gen.STAGE_K.get(a.stage, 1.0), "못 찾음(원래 값 유지)"
     stage_gen.write(a.stage, final)

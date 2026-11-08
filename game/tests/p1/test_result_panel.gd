@@ -59,13 +59,13 @@ func test_win_with_unlock() -> void:
 	assert_has(texts, "다음 마당")
 	assert_has(texts, DataDB.guardians["jangseung"]["name"], "새 수호물 이름")
 	assert_gt(p.find_children("*", "TextureRect", true, false).size(), 0, "새 수호물 그림")
-	var em: int = battle.sim.rows * int(DataDB.balance["emergency_talisman_per_lane"])
-	assert_has(texts, "물리친 잡귀 17  ·  남은 비상 부적 %d / %d" % [em, em])
+	var em: int = int(DataDB.balance["amakki"]["charges"])
+	assert_has(texts, "물리친 잡귀 17  ·  남은 액막이 %d / %d" % [em, em])
 	_assert_inside(p, battle.lay.viewport_size)
 
 
 func test_lose() -> void:
-	battle.sim.emergency_left[1] = 0
+	battle.sim.amakki_left -= 1
 	battle.hud.show_result(false, {"has_next": false, "unlocked_ids": []})
 	await wait_seconds(1.4)
 	var p: Panel = battle.hud.result_panel
@@ -73,6 +73,6 @@ func test_lose() -> void:
 	assert_has(texts, "뚫림", "지면 뚫림 도장")
 	assert_has(texts, "다시 하기")
 	assert_does_not_have(texts, "지킴")
-	var em: int = battle.sim.rows * int(DataDB.balance["emergency_talisman_per_lane"])
-	assert_has(texts, "물리친 잡귀 0  ·  남은 비상 부적 %d / %d" % [em - 1, em])
+	var em: int = int(DataDB.balance["amakki"]["charges"])
+	assert_has(texts, "물리친 잡귀 0  ·  남은 액막이 %d / %d" % [em - 1, em])
 	_assert_inside(p, battle.lay.viewport_size)
