@@ -148,6 +148,8 @@ No characters, no people, no animals, no text, no letters, no watermark. Not a g
 >  - 오른쪽 끝 5%는 화면에 안 나옴(Gemini 워터마크 자리).
 >  - 가운데 넓은 마당은 칸·캐릭터가 올라가므로 지금처럼 차분하게.
 > v1 교훈: 퍼센트 숫자를 많이 쓰면 그림 위에 구역 띠를 그려 버림 → 숫자는 최소로, "가이드 선 그리지 말 것".
+> v2 시도 기록: ① (2026-11-08) 민속촌 분위기 좋음(초가·감나무·장독대·돌담·사립문). 그러나 뒷담 띠가 높이의 41%까지 내려와 맨 위 두 줄이 담과 겹침 — 사용자: "벽쪽에 우리 캐릭터가 배치되는게 맘에안드는데". 1024×459 저해상도, 워터마크가 오른쪽 90% 자리. → 뒷담을 위 1/6 안으로(아래 블록에 반영). 먼저 ① 그림을 첨부해 "뒷담만 위로 올려" 고치기를 시도:
+> `Edit the attached image. Keep the same art style, colors, sunset lighting and all the same elements (thatched roofs, persimmon tree, onggi jars, stone wall, brushwood gate, purple mist, stone wall on the left edge). Change only the layout: move the whole back stone wall, the jars, the roofs, the tree and the gate up and make them smaller, so that the bottom edge of the back stone wall is at about one sixth of the image height from the top. Everything behind the wall must fit in that top sixth. The lower five sixths of the image must be the open, empty, flat sandy yard, with nothing standing on it. Keep it a flat, straight-on front view. Do not draw any guide lines, zone bands or frames. No text, no watermark.`
 
 해태 그림을 첨부해서 아래 블록만 쓴다.
 
@@ -158,7 +160,7 @@ A very wide 20:9 background for a 2D side-view lane-defense game, cartoon illust
 The place: the front yard of a humble farmhouse in a traditional Korean folk village, at sunset.
 IMPORTANT camera: a flat, straight-on front view like a theater stage, with almost no perspective. All horizontal lines are perfectly horizontal; nothing converges or tilts. No side walls going into the distance.
 
-Along the very top of the image, as one thin horizontal band: a low dry-stone wall (doldam) made of round field stones, and behind it the rounded golden rice-straw thatched roofs (choga) of village houses, a persimmon tree with bare branches and bright orange persimmons, and a row of brown onggi earthenware jars on a stone platform (jangdokdae). Sunset sky above them, orange on the left turning purple on the right. Keep this band thin; the rest of the image is the yard.
+Along the very top of the image, as one thin horizontal band that fits entirely in the top sixth of the image: a low dry-stone wall (doldam) made of round field stones, and behind it the rounded golden rice-straw thatched roofs (choga) of village houses, a persimmon tree with bare branches and bright orange persimmons, and a row of brown onggi earthenware jars on a stone platform (jangdokdae), all drawn small and far away. Sunset sky above them, orange on the left turning purple on the right. The bottom edge of the back stone wall is about one sixth of the image height from the top. The lower five sixths of the image is the empty yard.
 
 On the far left edge, from top to bottom: a narrow vertical band of the same dry-stone wall with a small straw cap on top, like the left border of the yard.
 
