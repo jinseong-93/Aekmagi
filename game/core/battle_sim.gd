@@ -77,6 +77,7 @@ class Projectile:
 	var damage: float
 	var alive := true
 	var source_id := ""         # 쏜 수호물 id (화면에서 색 고르기용)
+	var hit := false            # 잡귀를 맞혀서 사라졌나(화면: 명중 불꽃)
 	var effects: Dictionary = {} # 맞으면 걸 효과(예: slow_factor, slow_sec)
 
 
@@ -492,6 +493,8 @@ func _tick_projectiles() -> void:
 				if target == null or s.x < target.x:
 					target = s
 		if target != null:
+			p.hit = true
+			p.x = clampf(target.x - radius, p.prev_x, p.x)  # 맞은 자리(잡귀 몸 앞)
 			_damage_spirit(target, p.damage)
 			if target.alive and p.effects.has("slow_factor"):
 				apply_slow(target, p.effects["slow_factor"], p.effects["slow_sec"])

@@ -51,6 +51,7 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.emergency_fired.connect(_on_emergency_fired)
 	sim.puddle_changed.connect(func(_r, _c, _on): queue_redraw())
 	sim.spirit_split.connect(_on_spirit_died)   # 분열해 사라질 때도 흩어지는 연출
+	sim.spirit_split.connect(func(_s): Haptics.buzz("split", lay.L))
 	sim.battle_ended.connect(_on_battle_ended)
 	queue_redraw()
 
@@ -196,6 +197,8 @@ func _on_guardian_placed(g: BattleSim.Guardian) -> void:
 	var v := UnitView.new()
 	v.setup(g.def_id, sim.guardian_defs[g.def_id]["name"], lay.placeholder_color(g.def_id), float(lay.L["unit_box_px"]), false, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(g.center_x()), lay.row_feet_y(g.row))
+	if lay.L["glow"].has(g.def_id):
+		v.add_glow(lay.L["glow"][g.def_id])
 	_units.add_child(v)
 	_views[g.uid] = v
 	v.pop_in()
@@ -206,6 +209,7 @@ func _on_guardian_hit(g: BattleSim.Guardian) -> void:
 	var v: UnitView = _views.get(g.uid)
 	if v:
 		v.show_hp(g.hp / g.max_hp)
+		v.chomp()  # 먹히는 중임을 보여 줌(간격 두고)
 
 
 func _on_guardian_died(g: BattleSim.Guardian) -> void:
@@ -220,6 +224,8 @@ func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
 	var v := UnitView.new()
 	v.setup(s.def_id, sim.spirit_defs[s.def_id]["name"], lay.placeholder_color(s.def_id), float(lay.L["unit_box_px"]), true, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(s.x), lay.row_feet_y(s.row))
+	if lay.L["glow"].has(s.def_id):
+		v.add_glow(lay.L["glow"][s.def_id])
 	v.modulate.a = 0.0
 	create_tween().tween_property(v, "modulate:a", 1.0, 0.4)
 	_units.add_child(v)
@@ -254,10 +260,52 @@ func _on_projectile_fired(p: BattleSim.Projectile) -> void:
 
 
 func _on_projectile_removed(p: BattleSim.Projectile) -> void:
-	var v: Node2D = _views.get(p.uid)
+	var v: ProjectileView = _views.get(p.uid)
 	_views.erase(p.uid)
 	if v:
+		if p.hit:  # 일반 사건: 맞은 자리에 작은 불꽃만(흔들림 없음)
+			_impact(Vector2(lay.x_to_px(p.x), v.position.y), v.color)
 		v.queue_free()
+
+
+func _impact(pos: Vector2, color: Color) -> void:
+	var anim: Dictionary = lay.L["anim"]
+	var burst := ProjectileView.new()
+	burst.size_px = float(anim["impact_size_px"])
+	burst.color = color
+	burst.position = pos
+	burst.scale = Vector2(0.5, 0.5)
+	_fx.add_child(burst)
+	var t := create_tween().set_parallel()
+	t.tween_property(burst, "scale", Vector2(1.3, 1.3), anim["impact_sec"]).set_ease(Tween.EASE_OUT)
+	t.tween_property(burst, "modulate:a", 0.0, anim["impact_sec"])
+	t.chain().tween_callback(burst.queue_free)
+
+
+## 배치가 안 된 칸: 붉게 번쩍 + 짧은 이유(있으면). 입력 피드백이라 흔들림 없이.
+func flash_cell(row: int, col: int, text: String) -> void:
+	var r := lay.cell_rect(row, col)
+	var flash := ColorRect.new()
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.color = Color(UiStyle.DANGER, 0.4)
+	flash.position = r.position
+	flash.size = r.size
+	_fx.add_child(flash)
+	var t := create_tween()
+	t.tween_property(flash, "color:a", 0.0, 0.35)
+	t.tween_callback(flash.queue_free)
+	if text == "":
+		return
+	var l := UiStyle.label(text, 30, Color.WHITE, 8)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(lay.cell * 1.6, 44)
+	l.position = Vector2(r.get_center().x - l.size.x * 0.5, r.position.y - 6)
+	_fx.add_child(l)
+	var sec: float = lay.L["anim"]["reject_text_sec"]
+	var lt := create_tween().set_parallel()
+	lt.tween_property(l, "position:y", l.position.y - 30, sec).set_ease(Tween.EASE_OUT)
+	lt.tween_property(l, "modulate:a", 0.0, sec).set_delay(sec * 0.5)
+	lt.chain().tween_callback(l.queue_free)
 
 
 func _on_drop_spawned(d: BattleSim.Drop) -> void:
@@ -321,6 +369,7 @@ func _on_smashed(row: int, col: int, radius: int) -> void:
 	t.chain().tween_callback(flash.queue_free)
 	t.tween_callback(ring.queue_free)
 	_shake(float(anim["smash_shake_px"]), 0.22)
+	Haptics.buzz("smash", lay.L)
 
 
 func _on_emergency_fired(row: int) -> void:
@@ -341,6 +390,7 @@ func _on_emergency_fired(row: int) -> void:
 	s.tween_property(sweep, "color:a", 0.0, 0.45)
 	s.tween_callback(sweep.queue_free)
 	_shake(10.0, 0.25)
+	Haptics.buzz("emergency", lay.L)
 
 
 func _on_battle_ended(_won: bool, _row: int) -> void:

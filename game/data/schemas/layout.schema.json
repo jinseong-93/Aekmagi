@@ -16,7 +16,10 @@
     "slow_tint",
     "puddle_color",
     "anim",
-    "spirit_display_scale"
+    "spirit_display_scale",
+    "glow",
+    "haptic_ms",
+    "place_reject_text"
   ],
   "additionalProperties": false,
   "properties": {
@@ -117,7 +120,14 @@
         "smoke_color",
         "smash_color",
         "smash_shake_px",
-        "leap_height_px"
+        "leap_height_px",
+        "chomp_interval_sec",
+        "chomp_squash",
+        "impact_size_px",
+        "impact_sec",
+        "reject_text_sec",
+        "victory_slowmo_scale",
+        "victory_slowmo_sec"
       ],
       "properties": {
         "breath_amp": {
@@ -179,6 +189,34 @@
         "leap_height_px": {
           "type": "number",
           "minimum": 0
+        },
+        "chomp_interval_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "chomp_squash": {
+          "type": "number",
+          "minimum": 0
+        },
+        "impact_size_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "impact_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reject_text_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "victory_slowmo_scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "victory_slowmo_sec": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },
@@ -187,6 +225,50 @@
       "additionalProperties": {
         "type": "number",
         "exclusiveMinimum": 0
+      }
+    },
+    "glow": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "color",
+          "y",
+          "size",
+          "alpha"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0
+          },
+          "size": {
+            "type": "number",
+            "minimum": 0
+          },
+          "alpha": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "haptic_ms": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "place_reject_text": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
       }
     }
   }

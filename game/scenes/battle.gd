@@ -75,13 +75,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_select("")
 		BattleSim.PlaceError.NOT_ENOUGH_TALISMAN:
 			hud.shake_talisman()
-		_:
-			pass  # 차 있는 칸 등: 선택 유지, 다른 칸을 누르면 된다
+			view.flash_cell(cell.x, cell.y, "")
+		var err:
+			# 차 있는 칸·잡귀가 있는 칸 등: 선택은 유지하고 이유만 보여 준다
+			var key: String = BattleSim.PlaceError.keys()[err]
+			view.flash_cell(cell.x, cell.y, DataDB.layout["place_reject_text"].get(key, ""))
 	get_viewport().set_input_as_handled()
 
 
 func _on_battle_ended(won: bool, _row: int) -> void:
 	_select("")
+	Haptics.buzz("win" if won else "lose", DataDB.layout)
+	if won:
+		_victory_slowmo()
 	var number := DataLoader.stage_number(stage_id)
 	var names: Array = []
 	if won:
@@ -89,6 +95,27 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 		for id in DataLoader.unlocks_after(number, DataDB.guardians):
 			names.append(DataDB.guardians[id]["name"])
 	hud.show_result(won, {"has_next": DataDB.next_stage_id(stage_id) != "", "unlocked_names": names})
+
+
+## 클라이맥스: 마지막 퇴치 순간 잠깐 느리게(히트스톱 느낌) → 원래 속도. 판은 이미 끝나 결과엔 영향 없음.
+var _time_scale_before_slowmo := -1.0
+
+
+func _victory_slowmo() -> void:
+	var anim: Dictionary = DataDB.layout["anim"]
+	var prev := Engine.time_scale
+	_time_scale_before_slowmo = prev
+	Engine.time_scale = prev * float(anim["victory_slowmo_scale"])
+	await get_tree().create_timer(float(anim["victory_slowmo_sec"]), true, false, true).timeout
+	if is_inside_tree():
+		Engine.time_scale = prev
+		_time_scale_before_slowmo = -1.0
+
+
+## 슬로모션 도중 화면을 떠나도 게임 속도가 느린 채로 남지 않게.
+func _exit_tree() -> void:
+	if _time_scale_before_slowmo >= 0.0:
+		Engine.time_scale = _time_scale_before_slowmo
 
 
 func _go_next() -> void:

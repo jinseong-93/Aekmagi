@@ -34,3 +34,20 @@ func test_fast_projectile_does_not_tunnel() -> void:
 	sim.fire_projectile(g, 10.0, 500.0)  # 한 틱에 여러 칸을 건너뛰는 속도
 	sim.tick()
 	assert_eq(s.hp, s.max_hp - 10.0, "건너뛴 구간에 있던 잡귀도 맞음")
+
+
+func test_projectile_marks_hit_for_impact_effect() -> void:
+	var sim := SimFactory.make()
+	var g := BattleSim.Guardian.new()
+	g.row = 1
+	g.col = 0
+	var s := SimFactory.put_spirit(sim, "egg_ghost", 1, 2.0)
+	s.speed = 0.0
+	var removed := []
+	sim.projectile_removed.connect(func(p): removed.append(p.hit))
+	sim.fire_projectile(g, 1.0, 6.0)   # 같은 줄 잡귀를 맞힘
+	g.row = 3
+	sim.fire_projectile(g, 1.0, 6.0)   # 빈 줄: 끝까지 날아가 사라짐
+	SimFactory.run_seconds(sim, 3.0)
+	removed.sort()
+	assert_eq(removed, [false, true], "맞힌 투사체만 hit(화면이 명중 불꽃을 그림)")

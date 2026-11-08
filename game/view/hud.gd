@@ -154,6 +154,7 @@ func shake_talisman() -> void:
 
 
 func show_banner(text: String) -> void:
+	Haptics.buzz("big_wave", lay.L)
 	var band := ColorRect.new()
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.color = Color(0.08, 0.04, 0.12, 0.75)

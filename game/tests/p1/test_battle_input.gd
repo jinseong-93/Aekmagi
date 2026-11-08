@@ -62,3 +62,12 @@ func test_tap_remove_then_guardian_removes() -> void:
 	await _tap(battle.lay.cell_rect(3, 2).get_center())
 	assert_null(sim.guardian_at(3, 2), "탭한 칸의 수호물이 거둬짐")
 	assert_eq(battle.selected_card, "", "거둔 뒤 선택 해제")
+
+
+func test_victory_slowmo_restores_time_scale_on_leave() -> void:
+	var before := Engine.time_scale
+	battle._victory_slowmo()
+	assert_lt(Engine.time_scale, before, "승리 순간 느려짐")
+	battle.get_parent().remove_child(battle)  # 슬로모션 도중 화면을 떠남
+	assert_eq(Engine.time_scale, before, "떠나면 원래 속도로")
+	add_child(battle)

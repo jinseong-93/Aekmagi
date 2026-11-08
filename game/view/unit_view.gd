@@ -27,6 +27,9 @@ var _breath_period := 1.0
 var _bob_period := 1.0
 var _phase := 0.0
 var _dying := false
+var _last_chomp := -100.0
+var _glow: Sprite2D
+var _glow_base_alpha := 0.0
 
 
 func setup(id: String, display_name: String, color: Color, size_px: float, spirit: bool, anim: Dictionary) -> void:
@@ -67,6 +70,8 @@ func _process(delta: float) -> void:
 	# 숨쉬기: 발끝(원점) 기준으로 세로로 늘었다 줄었다, 가로는 반대로 조금(부피감 유지)
 	var b := sin(TAU * _t / _breath_period + _phase) * float(_anim_cfg["breath_amp"])
 	_anim.scale = Vector2(1.0 - b * 0.5, 1.0 + b)
+	if _glow:
+		_glow.modulate.a = _glow_base_alpha * (0.75 + 0.25 * sin(TAU * _t / _breath_period * 1.6 + _phase))
 	if is_spirit:
 		# 귀신은 떠 있으므로 위아래로 둥실
 		var k := 0.5 + 0.5 * sin(TAU * _t / _bob_period + _phase)
@@ -142,6 +147,35 @@ func hit() -> void:
 	_body.position.x = push
 	_push_tween = create_tween()
 	_push_tween.tween_property(_body, "position:x", 0.0, _anim_cfg["hit_push_sec"]).set_ease(Tween.EASE_OUT)
+
+
+## 먹히는 중(수호물): 번쩍 없이 잠깐 움찔(납작). 매 틱 불려도 chomp_interval_sec마다 한 번만.
+func chomp() -> void:
+	if _dying or _t - _last_chomp < float(_anim_cfg["chomp_interval_sec"]):
+		return
+	_last_chomp = _t
+	var k := float(_anim_cfg["chomp_squash"])
+	var t := create_tween()
+	t.tween_property(_body, "scale", Vector2(1.0 + k, 1.0 - k), 0.06)
+	t.tween_property(_body, "scale", Vector2.ONE, 0.12).set_ease(Tween.EASE_OUT)
+
+
+## 그림에서 뺀 빛을 코드로: 몸 뒤에 부드러운 동그라미를 더하기 혼합으로, 숨쉬듯 밝아졌다 어두워짐.
+## cfg: layout.json "glow"[id] = {color, y(키 대비 높이), size(키 대비 크기), alpha}
+func add_glow(cfg: Dictionary) -> void:
+	_glow = Sprite2D.new()
+	_glow.texture = _soft_dot()
+	var px := box_px * float(cfg["size"])
+	_glow.scale = Vector2.ONE * px / 32.0
+	_glow.position = Vector2(0, -box_px * float(cfg["y"]))
+	_glow.modulate = Color(Color.html(cfg["color"]), cfg["alpha"])
+	_glow_base_alpha = cfg["alpha"]
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = mat
+	_glow.show_behind_parent = true
+	_anim.add_child(_glow)
+	_anim.move_child(_glow, 0)
 
 
 ## 상태 색(감속 등). 같은 색이면 아무것도 안 함.
