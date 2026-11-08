@@ -31,6 +31,7 @@
   },
   "scene": {
     "bg_gate_center_frac": 0.813,
+    "bg_usable_width_frac": 0.95,
     "bar_alpha": 0.6,
     "wall_color": "#2a1c14",
     "wall_alpha": 0.35,

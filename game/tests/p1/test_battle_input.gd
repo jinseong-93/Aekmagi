@@ -173,13 +173,14 @@ func test_wrap_words_breaks_only_at_spaces() -> void:
 func test_background_covers_screen_and_shows_gate() -> void:
 	var tex: Texture2D = load(BattleView.BG_PATH)
 	var frac := float(DataDB.layout["scene"]["bg_gate_center_frac"])
+	var usable := float(DataDB.layout["scene"]["bg_usable_width_frac"])
 	var rows := int(DataDB.balance["grid"]["rows"])
 	var cols := int(DataDB.balance["grid"]["cols"])
 	for vp in [Vector2(1920, 1440), Vector2(1920, 1080), Vector2(2340, 1080)]:   # 4:3은 expand라 세로가 늘어남
 		var lay := BattleLayout.new(DataDB.layout, rows, cols, vp, 0.0)
 		var spawn := lay.x_to_px(float(DataDB.balance["lane"]["spawn_x_cells"]))
-		var r := BattleView.bg_rect(tex.get_size(), vp, spawn, frac)
+		var r := BattleView.bg_rect(tex.get_size(), vp, spawn, frac, usable)
 		assert_lte(r.position.x, 0.0, "%s: 왼쪽이 비지 않음" % vp)
-		assert_gte(r.end.x, vp.x, "%s: 오른쪽이 비지 않음" % vp)
+		assert_gte(r.position.x + r.size.x * usable, vp.x - 0.5, "%s: 워터마크 있는 오른쪽 끝은 화면 밖" % vp)
 		var gate := r.position.x + frac * r.size.x
 		assert_between(gate, lay.grid_rect().end.x, vp.x, "%s: 대문 가운데가 등장 구역 안(%.0f)" % [vp, gate])

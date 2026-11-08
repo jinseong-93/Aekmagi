@@ -73,7 +73,7 @@ func _draw() -> void:
 	var g := lay.grid_rect()
 	var spawn_x := g.end.x
 	if _bg_texture != null:
-		draw_texture_rect(_bg_texture, bg_rect(_bg_texture.get_size(), vp, lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"])), float(lay.L["scene"]["bg_gate_center_frac"])), false)
+		draw_texture_rect(_bg_texture, bg_rect(_bg_texture.get_size(), vp, lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"])), float(lay.L["scene"]["bg_gate_center_frac"]), float(lay.L["scene"]["bg_usable_width_frac"])), false)
 	else:
 		# 그림이 없을 때(그레이박스): 왼쪽 노을빛 → 오른쪽 보라 안개 (세로 띠로 근사)
 		var steps := 48
@@ -123,11 +123,11 @@ func _draw() -> void:
 
 
 ## 배경 그림을 그릴 자리: 높이는 화면에 맞추고, 그림 속 대문 가운데(gate_frac)를 잡귀 등장 위치(spawn_px)에 맞춘다.
-## 단 그림이 화면 가로를 다 덮도록 밀 수 있는 만큼만 민다(긴 폰에서 오른쪽이 비지 않게).
-static func bg_rect(tex_size: Vector2, vp: Vector2, spawn_px: float, gate_frac: float) -> Rect2:
+## 단 그림의 쓸 수 있는 부분(usable_frac — 오른쪽 끝 Gemini 워터마크 ✦ 제외)이 화면 가로를 다 덮도록 밀 수 있는 만큼만 민다.
+static func bg_rect(tex_size: Vector2, vp: Vector2, spawn_px: float, gate_frac: float, usable_frac: float = 1.0) -> Rect2:
 	var s := vp.y / tex_size.y
-	var w := maxf(tex_size.x * s, vp.x)
-	var x := clampf(spawn_px - gate_frac * w, vp.x - w, 0.0)
+	var w := maxf(tex_size.x * s, vp.x / usable_frac)
+	var x := clampf(spawn_px - gate_frac * w, vp.x - w * usable_frac, 0.0)
 	return Rect2(x, 0, w, vp.y)
 
 

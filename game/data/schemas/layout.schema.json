@@ -377,7 +377,8 @@
         "cell_fill_jitter",
         "cell_seam",
         "cell_seam_alpha",
-        "cell_place_alpha"
+        "cell_place_alpha",
+        "bg_usable_width_frac"
       ],
       "additionalProperties": false,
       "properties": {
@@ -432,6 +433,10 @@
         "cell_place_alpha": {
           "type": "number",
           "minimum": 0
+        },
+        "bg_usable_width_frac": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     }
