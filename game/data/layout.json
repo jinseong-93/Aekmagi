@@ -1,13 +1,13 @@
 {
   "wall_px": 144,
-  "cell_px": 168,
+  "cell_px": 150,
   "spawn_zone_px": 264,
   "card_bar_px": 176,
   "menu_button_px": 96,
   "bottom_margin_px": 64,
-  "unit_box_px": 140,
+  "unit_box_px": 125,
   "drop_size_px": 72,
-  "drop_tap_radius_px": 84,
+  "drop_tap_radius_px": 75,
   "projectile_size_px": 26,
   "card_size_px": {
     "w": 132,
@@ -30,8 +30,8 @@
     "cheongsachorong": "#7fd0ff"
   },
   "scene": {
-    "bg_gate_center_frac": 0.813,
-    "bg_usable_width_frac": 0.95,
+    "bg_gate_center_frac": 0.709,
+    "bg_usable_width_frac": 0.94,
     "bar_alpha": 0.6,
     "wall_color": "#2a1c14",
     "wall_alpha": 0.35,
@@ -43,7 +43,15 @@
     "cell_fill_jitter": 0.03,
     "cell_seam": "#2e2117",
     "cell_seam_alpha": 0.2,
-    "cell_place_alpha": 0.2
+    "cell_place_alpha": 0.2,
+    "gate_mist": {
+      "color": "#6f52b0",
+      "alpha": 0.42,
+      "reach_px": 460,
+      "rise_px": 70,
+      "breath_min": 0.7,
+      "breath_sec": 3.6
+    }
   },
   "slow_tint": "#9fd4ff",
   "puddle_color": "#3f86b0",

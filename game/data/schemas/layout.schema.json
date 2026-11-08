@@ -378,7 +378,8 @@
         "cell_seam",
         "cell_seam_alpha",
         "cell_place_alpha",
-        "bg_usable_width_frac"
+        "bg_usable_width_frac",
+        "gate_mist"
       ],
       "additionalProperties": false,
       "properties": {
@@ -437,6 +438,44 @@
         "bg_usable_width_frac": {
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "gate_mist": {
+          "type": "object",
+          "required": [
+            "color",
+            "alpha",
+            "reach_px",
+            "rise_px",
+            "breath_min",
+            "breath_sec"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "alpha": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reach_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rise_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "breath_min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "breath_sec": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
         }
       }
     }

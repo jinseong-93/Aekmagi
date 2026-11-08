@@ -18,7 +18,7 @@ var _emergency_marks: Array[Control] = []
 var _selected_card := ""
 var _bg_texture: Texture2D
 
-const BG_PATH := "res://assets/bg/yard.png"
+const BG_PATH := "res://assets/bg/yard_folk.png"   # 민속촌 마당(2026-11-08). 원본 art_raw/bg/yard_folk.png
 
 
 func setup(battle: BattleSim, layout: BattleLayout) -> void:
@@ -29,10 +29,11 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	_shots = Node2D.new()
 	_drops = Node2D.new()
 	_fx = Node2D.new()
-	for n in [_units, _shots, _drops, _fx]:
-		add_child(n)
 	if ResourceLoader.exists(BG_PATH):
 		_bg_texture = load(BG_PATH)
+	_build_gate_mist()   # 캐릭터보다 뒤
+	for n in [_units, _shots, _drops, _fx]:
+		add_child(n)
 	_build_emergency_marks()
 
 	sim.guardian_placed.connect(_on_guardian_placed)
@@ -73,7 +74,7 @@ func _draw() -> void:
 	var g := lay.grid_rect()
 	var spawn_x := g.end.x
 	if _bg_texture != null:
-		draw_texture_rect(_bg_texture, bg_rect(_bg_texture.get_size(), vp, lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"])), float(lay.L["scene"]["bg_gate_center_frac"]), float(lay.L["scene"]["bg_usable_width_frac"])), false)
+		draw_texture_rect(_bg_texture, _bg_rect(), false)
 	else:
 		# 그림이 없을 때(그레이박스): 왼쪽 노을빛 → 오른쪽 보라 안개 (세로 띠로 근사)
 		var steps := 48
@@ -124,11 +125,46 @@ func _draw() -> void:
 
 ## 배경 그림을 그릴 자리: 높이는 화면에 맞추고, 그림 속 대문 가운데(gate_frac)를 잡귀 등장 위치(spawn_px)에 맞춘다.
 ## 단 그림의 쓸 수 있는 부분(usable_frac — 오른쪽 끝 Gemini 워터마크 ✦ 제외)이 화면 가로를 다 덮도록 밀 수 있는 만큼만 민다.
+## 그림 비율은 그대로 둔다: 가로가 모자라면 통째로 키우고, 넘치는 아래쪽(빈 마당)이 잘린다(위쪽 풍경은 지킴).
 static func bg_rect(tex_size: Vector2, vp: Vector2, spawn_px: float, gate_frac: float, usable_frac: float = 1.0) -> Rect2:
-	var s := vp.y / tex_size.y
-	var w := maxf(tex_size.x * s, vp.x / usable_frac)
-	var x := clampf(spawn_px - gate_frac * w, vp.x - w * usable_frac, 0.0)
-	return Rect2(x, 0, w, vp.y)
+	var s := maxf(vp.y / tex_size.y, vp.x / (tex_size.x * usable_frac))
+	var size := tex_size * s
+	var x := minf(maxf(spawn_px - gate_frac * size.x, vp.x - size.x * usable_frac), 0.0)   # 왼쪽이 비는 것이 가장 나쁨 → 0을 마지막에
+	return Rect2(x, 0, size.x, size.y)
+
+
+func _bg_rect() -> Rect2:
+	var sc: Dictionary = lay.L["scene"]
+	return bg_rect(_bg_texture.get_size(), lay.viewport_size, lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"])),
+		float(sc["bg_gate_center_frac"]), float(sc["bg_usable_width_frac"]))
+
+
+## 문 앞 보라 안개: 그림 속 문 가운데에서 왼쪽으로 옅어지며 마당 몇 칸까지 흘러듦. 잡귀가 어디서 오는지 보이게.
+## 가만히 있지 않고 천천히 숨쉬듯 짙어졌다 옅어짐. 그리기만 하고 판정과 무관.
+func _build_gate_mist() -> void:
+	var cfg: Dictionary = lay.L["scene"]["gate_mist"]
+	var gate_x := lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"]))
+	if _bg_texture != null:
+		var r := _bg_rect()
+		gate_x = r.position.x + r.size.x * float(lay.L["scene"]["bg_gate_center_frac"])
+	var g := lay.grid_rect()
+	var top := g.position.y - float(cfg["rise_px"])
+	var x0 := gate_x - float(cfg["reach_px"])
+	var vp := lay.viewport_size
+	var c := Color(Color.html(cfg["color"]), float(cfg["alpha"]))
+	var clear := Color(c, 0.0)
+	var mist := Polygon2D.new()
+	mist.name = "GateMist"
+	# 왼쪽(투명) → 문(짙음) → 오른쪽 끝(짙음). 위·아래 가장자리는 조금 옅게
+	mist.polygon = PackedVector2Array([Vector2(x0, top), Vector2(gate_x, top), Vector2(vp.x, top),
+		Vector2(vp.x, g.end.y), Vector2(gate_x, g.end.y), Vector2(x0, g.end.y)])
+	var edge := Color(c, c.a * 0.55)
+	mist.vertex_colors = PackedColorArray([clear, edge, edge, edge, c, clear])
+	add_child(mist)
+	var t := mist.create_tween().set_loops()
+	var half := float(cfg["breath_sec"]) * 0.5
+	t.tween_property(mist, "modulate:a", float(cfg["breath_min"]), half).set_trans(Tween.TRANS_SINE)
+	t.tween_property(mist, "modulate:a", 1.0, half).set_trans(Tween.TRANS_SINE)
 
 
 ## 칸마다 고정된 -1~1 값(같은 칸은 항상 같음 — 화면용이라 시뮬레이션 RNG를 쓰지 않음).

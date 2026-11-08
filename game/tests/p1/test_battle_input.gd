@@ -182,5 +182,18 @@ func test_background_covers_screen_and_shows_gate() -> void:
 		var r := BattleView.bg_rect(tex.get_size(), vp, spawn, frac, usable)
 		assert_lte(r.position.x, 0.0, "%s: 왼쪽이 비지 않음" % vp)
 		assert_gte(r.position.x + r.size.x * usable, vp.x - 0.5, "%s: 워터마크 있는 오른쪽 끝은 화면 밖" % vp)
+		assert_gte(r.size.y, vp.y, "%s: 아래가 비지 않음" % vp)
+		assert_almost_eq(r.size.x / r.size.y, tex.get_width() / float(tex.get_height()), 0.001, "%s: 그림 비율 그대로(찌그러지지 않음)" % vp)
 		var gate := r.position.x + frac * r.size.x
 		assert_between(gate, lay.grid_rect().end.x, vp.x, "%s: 대문 가운데가 등장 구역 안(%.0f)" % [vp, gate])
+
+
+## 줄 묶음은 화면 아래에 붙고, 카드바와 첫 줄 사이는 풍경 띠로 남는다(풍경이 수호물 뒤를 지나가지 않게).
+func test_grid_sits_at_bottom_leaving_scenery_band() -> void:
+	var rows := int(DataDB.balance["grid"]["rows"])
+	var cols := int(DataDB.balance["grid"]["cols"])
+	for vp in [Vector2(1920, 1080), Vector2(2340, 1080), Vector2(1920, 1440)]:
+		var lay := BattleLayout.new(DataDB.layout, rows, cols, vp, 0.0)
+		assert_almost_eq(lay.grid_rect().end.y, vp.y - float(DataDB.layout["bottom_margin_px"]), 0.5, "%s: 아래 여백 위에 붙음" % vp)
+		assert_gte(lay.grid_top(), float(DataDB.layout["card_bar_px"]), "%s: 카드바와 안 겹침" % vp)
+		assert_lte(lay.grid_rect().end.x, vp.x, "%s: 마당이 화면 안" % vp)

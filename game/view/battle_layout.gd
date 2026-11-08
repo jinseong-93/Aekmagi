@@ -28,8 +28,10 @@ func grid_left() -> float:
 	return safe_left + float(L["wall_px"])
 
 
+## 줄 묶음은 화면 아래(여백 위)에 붙인다. 카드바와 첫 줄 사이에 남는 띠는 배경 풍경(뒷담·마을)이 보이는 자리.
+## (2026-11-08 칸 168→150: 풍경이 수호물 뒤를 지나가지 않게 — 사용자: "벽쪽에 우리 캐릭터가 배치되는게 맘에안드는데")
 func grid_top() -> float:
-	return float(L["card_bar_px"])
+	return maxf(float(L["card_bar_px"]), viewport_size.y - float(L["bottom_margin_px"]) - rows * cell)
 
 
 func grid_rect() -> Rect2:
