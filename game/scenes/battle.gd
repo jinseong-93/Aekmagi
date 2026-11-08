@@ -87,6 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_battle_ended(won: bool, _row: int) -> void:
 	_select("")
 	Haptics.buzz("win" if won else "lose", DataDB.layout)
+	Audio.play_sfx("win" if won else "lose")
 	if won:
 		_victory_slowmo()
 	var number := DataLoader.stage_number(stage_id)

@@ -42,7 +42,9 @@ func _make_slot(stage_id: String) -> Control:
 	b.add_theme_stylebox_override("pressed", UiStyle.box(color.darkened(0.15), border, 4, 20))
 	b.add_theme_stylebox_override("disabled", UiStyle.box(color, border, 4, 20))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(func(): _start(stage_id))
+	b.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		_start(stage_id))
 
 	var name := UiStyle.label(stage.get("name", stage_id), 32, UiStyle.TEXT if open else UiStyle.TEXT_DIM, 0)
 	name.position = Vector2(24, 20)

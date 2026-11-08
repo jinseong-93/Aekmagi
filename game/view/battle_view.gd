@@ -39,11 +39,13 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.guardian_died.connect(_on_guardian_died)
 	sim.guardian_removed.connect(_on_guardian_died)   # 거둔 것도 같은 퇴장 연출
 	sim.guardian_spent.connect(_on_guardian_died)     # 능력을 다 쓰고 떠난 것도
+	sim.guardian_died.connect(func(_g): Audio.play_sfx("guardian_die"))   # 소리는 부서질 때만
 	sim.smash_windup_started.connect(_on_smash_windup)
 	sim.smashed.connect(_on_smashed)
 	sim.spirit_spawned.connect(_on_spirit_spawned)
 	sim.spirit_hit.connect(_on_spirit_hit)
 	sim.spirit_died.connect(_on_spirit_died)
+	sim.spirit_died.connect(func(_s): Audio.play_sfx("spirit_die"))   # 분열(spirit_split)은 따로 split 소리
 	sim.projectile_fired.connect(_on_projectile_fired)
 	sim.projectile_removed.connect(_on_projectile_removed)
 	sim.drop_spawned.connect(_on_drop_spawned)
@@ -194,6 +196,7 @@ func drop_at(pos: Vector2) -> int:
 # ---------------------------------------------------------
 
 func _on_guardian_placed(g: BattleSim.Guardian) -> void:
+	Audio.play_sfx("place")
 	var v := UnitView.new()
 	v.setup(g.def_id, sim.guardian_defs[g.def_id]["name"], lay.placeholder_color(g.def_id), float(lay.L["unit_box_px"]), false, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(g.center_x()), lay.row_feet_y(g.row))
@@ -221,6 +224,8 @@ func _on_guardian_died(g: BattleSim.Guardian) -> void:
 
 
 func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
+	if sim.spirit_defs[s.def_id].has("spawn_sfx"):
+		Audio.play_sfx(sim.spirit_defs[s.def_id]["spawn_sfx"])
 	var v := UnitView.new()
 	v.setup(s.def_id, sim.spirit_defs[s.def_id]["name"], lay.placeholder_color(s.def_id), float(lay.L["unit_box_px"]), true, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(s.x), lay.row_feet_y(s.row))
@@ -234,6 +239,7 @@ func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
 
 func _on_spirit_hit(s: BattleSim.Spirit) -> void:
 	var v: UnitView = _views.get(s.uid)
+	Audio.play_sfx("hit")
 	if v:
 		v.hit()
 		v.show_hp(s.hp / s.max_hp)
@@ -247,6 +253,7 @@ func _on_spirit_died(s: BattleSim.Spirit) -> void:
 
 
 func _on_projectile_fired(p: BattleSim.Projectile) -> void:
+	Audio.play_sfx("shoot_light" if p.effects.has("slow_factor") else "shoot")
 	var v := ProjectileView.new()
 	v.size_px = float(lay.L["projectile_size_px"])
 	var colors: Dictionary = lay.L["projectile_colors"]
@@ -284,6 +291,7 @@ func _impact(pos: Vector2, color: Color) -> void:
 
 ## 배치가 안 된 칸: 붉게 번쩍 + 짧은 이유(있으면). 입력 피드백이라 흔들림 없이.
 func flash_cell(row: int, col: int, text: String) -> void:
+	Audio.play_sfx("reject")
 	var r := lay.cell_rect(row, col)
 	var flash := ColorRect.new()
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -326,6 +334,7 @@ func _on_drop_removed(d: BattleSim.Drop, collected: bool) -> void:
 		return
 	var t := create_tween()
 	if collected:
+		Audio.play_sfx("collect")
 		v.modulate.a = 1.0
 		t.set_parallel()
 		t.tween_property(v, "position", collect_target, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -355,9 +364,11 @@ func _on_spirit_split(s: BattleSim.Spirit) -> void:
 	t.chain().tween_callback(ring.queue_free)
 	_shake(float(anim["split_shake_px"]), 0.25)
 	Haptics.buzz("split", lay.L)
+	Audio.play_sfx("split")
 
 
 func _on_smash_windup(g: BattleSim.Guardian, sec: float) -> void:
+	Audio.play_sfx("smash_windup")
 	var v: UnitView = _views.get(g.uid)
 	if v:
 		v.windup(sec)
@@ -391,6 +402,7 @@ func _on_smashed(row: int, col: int, radius: int) -> void:
 	t.tween_callback(ring.queue_free)
 	_shake(float(anim["smash_shake_px"]), 0.22)
 	Haptics.buzz("smash", lay.L)
+	Audio.play_sfx("smash")
 
 
 func _on_emergency_fired(row: int) -> void:
@@ -412,6 +424,7 @@ func _on_emergency_fired(row: int) -> void:
 	s.tween_callback(sweep.queue_free)
 	_shake(10.0, 0.25)
 	Haptics.buzz("emergency", lay.L)
+	Audio.play_sfx("emergency")
 
 
 func _on_battle_ended(_won: bool, _row: int) -> void:

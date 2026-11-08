@@ -1,0 +1,23 @@
+{
+  "sfx_bus_db": 0.0,
+  "max_players": 16,
+  "sfx": {
+    "ui_tap":       { "volume_db": -10, "min_interval_sec": 0.03, "max_voices": 2, "pitch_jitter": 0.05 },
+    "place":        { "volume_db": -6,  "min_interval_sec": 0.05, "max_voices": 2, "pitch_jitter": 0.05 },
+    "collect":      { "volume_db": -8,  "min_interval_sec": 0.06, "max_voices": 3, "pitch_jitter": 0.04 },
+    "shoot":        { "volume_db": -20, "min_interval_sec": 0.08, "max_voices": 3, "pitch_jitter": 0.12 },
+    "shoot_light":  { "volume_db": -18, "min_interval_sec": 0.10, "max_voices": 2, "pitch_jitter": 0.08 },
+    "hit":          { "volume_db": -17, "min_interval_sec": 0.06, "max_voices": 3, "pitch_jitter": 0.15 },
+    "reject":       { "volume_db": -8,  "min_interval_sec": 0.15, "max_voices": 1, "pitch_jitter": 0.0 },
+    "spirit_die":   { "volume_db": -9,  "min_interval_sec": 0.08, "max_voices": 3, "pitch_jitter": 0.1 },
+    "guardian_die": { "volume_db": -6,  "min_interval_sec": 0.1,  "max_voices": 2, "pitch_jitter": 0.08 },
+    "emergency":    { "volume_db": -2,  "min_interval_sec": 0.5,  "max_voices": 1, "pitch_jitter": 0.0 },
+    "big_wave":     { "volume_db": -3,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 },
+    "smash_windup": { "volume_db": -10, "min_interval_sec": 0.3,  "max_voices": 2, "pitch_jitter": 0.05 },
+    "smash":        { "volume_db": -2,  "min_interval_sec": 0.2,  "max_voices": 2, "pitch_jitter": 0.05 },
+    "split":        { "volume_db": -4,  "min_interval_sec": 0.3,  "max_voices": 1, "pitch_jitter": 0.0 },
+    "boss_appear":  { "volume_db": -2,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 },
+    "win":          { "volume_db": -3,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 },
+    "lose":         { "volume_db": -3,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 }
+  }
+}

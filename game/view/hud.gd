@@ -78,7 +78,9 @@ func _build_bar() -> void:
 		c.setup(card_id, sim.guardian_defs[card_id], lay.placeholder_color(card_id), card_size)
 		c.position.x = x
 		c.set_base_y(top)
-		c.pressed.connect(func(id): card_pressed.emit(id))
+		c.pressed.connect(func(id):
+			Audio.play_sfx("ui_tap")
+			card_pressed.emit(id))
 		add_child(c)
 		_cards.append(c)
 		x += card_size.x + 16.0
@@ -89,7 +91,9 @@ func _build_bar() -> void:
 	_remove_button.setup_tool(UiStyle.REMOVE_TOOL, "거두기", card_size)
 	_remove_button.position.x = x
 	_remove_button.set_base_y(top)
-	_remove_button.pressed.connect(func(id): card_pressed.emit(id))
+	_remove_button.pressed.connect(func(id):
+		Audio.play_sfx("ui_tap")
+		card_pressed.emit(id))
 	add_child(_remove_button)
 
 	# 잡귀 진행 (오른쪽)
@@ -163,6 +167,7 @@ func shake_talisman() -> void:
 
 func show_banner(text: String) -> void:
 	Haptics.buzz("big_wave", lay.L)
+	Audio.play_sfx("big_wave")
 	_thicken_gate_fog()
 	var band := ColorRect.new()
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE

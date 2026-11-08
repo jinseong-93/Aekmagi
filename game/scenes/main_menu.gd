@@ -26,7 +26,9 @@ func _ready() -> void:
 	b.add_theme_stylebox_override("hover", UiStyle.box(UiStyle.GOLD.lightened(0.1), UiStyle.GOLD.darkened(0.4), 5, 22))
 	b.add_theme_stylebox_override("pressed", UiStyle.box(UiStyle.GOLD.darkened(0.15), UiStyle.GOLD.darkened(0.5), 5, 22))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(_start)
+	b.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		_start())
 	add_child(b)
 
 
