@@ -96,14 +96,15 @@ PLANS: dict[str, dict] = {
         ],
         "big": [(190, "물귀신이 몰려온다!")],
     },
+    # 2026-11-08 6~9 무더기 크기 1.5배: 5~7마리는 장승+공격수로 막혀 도깨비가 필요 없었음(실험: 6스테이지 1.5배면 도깨비 없이 3판 모두 짐)
     "stage_06": {  # 무더기: 한 칸에 겹쳐 오는 잡귀 → 도깨비 한 방
         "name": "6. 도깨비 방망이", "seed": 6006,
         "intro": [(22, E, 2), (38, H, 1)],
         "phases": [
-            {"start": 60, "n": 5, "gap": 0.4, "mix": [E, H], "lanes": [2], "group": 5},
+            {"start": 60, "n": 5, "gap": 0.4, "mix": [E, H], "lanes": [2], "group": 8},
             {"start": 90, "n": 6, "gap": 6, "mix": [W, H, E], "lanes": "random"},
-            {"start": 125, "n": 12, "gap": 0.5, "mix": [E, H, W], "lanes": [1, 2, 3, 4], "group": 6},
-            {"start": 196, "n": 21, "gap": 0.35, "mix": [E, H, W, H], "lanes": [0, 1, 2, 3, 3, 4], "group": 7},
+            {"start": 125, "n": 12, "gap": 0.5, "mix": [E, H, W], "lanes": [1, 2, 3, 4], "group": 9},
+            {"start": 196, "n": 21, "gap": 0.35, "mix": [E, H, W, H], "lanes": [0, 1, 2, 3, 3, 4], "group": 10},
         ],
         "big": [(190, "잡귀 무더기가 몰려온다!")],
     },
@@ -112,9 +113,9 @@ PLANS: dict[str, dict] = {
         "intro": [(20, E, 2), (34, H, 1)],
         "phases": [
             {"start": 50, "n": 12, "gap": 5, "mix": [E, H, W, H], "lanes": "random"},
-            {"start": 125, "n": 12, "gap": 0.5, "mix": [H, E, W], "lanes": [0, 3], "group": 6},
+            {"start": 125, "n": 12, "gap": 0.5, "mix": [H, E, W], "lanes": [0, 3], "group": 9},
             {"start": 160, "n": 10, "gap": 2.5, "mix": [W, H], "lanes": "random"},
-            {"start": 200, "n": 30, "gap": 0.35, "mix": [E, H, W, H, H], "lanes": [0, 2, 4, 1, 3], "group": 3},
+            {"start": 200, "n": 30, "gap": 0.35, "mix": [E, H, W, H, H], "lanes": [0, 2, 4, 1, 3], "group": 4},
         ],
         "big": [(194, "백귀야행이 몰려온다!")],
     },
@@ -123,9 +124,9 @@ PLANS: dict[str, dict] = {
         "intro": [(20, W, 2), (40, H, 1)],
         "phases": [
             {"start": 55, "n": 10, "gap": 5, "mix": [W, H, E], "lanes": "random"},
-            {"start": 120, "n": 15, "gap": 1.2, "mix": [H], "lanes": [4, 1, 3], "group": 5},
+            {"start": 120, "n": 15, "gap": 1.2, "mix": [H], "lanes": [4, 1, 3], "group": 8},
             {"start": 160, "n": 8, "gap": 3, "mix": [W], "lanes": [0, 2, 4, 1, 3]},
-            {"start": 205, "n": 30, "gap": 0.4, "mix": [W, H, H, E], "lanes": [1, 3, 0, 2, 4], "group": 2},
+            {"start": 205, "n": 30, "gap": 0.4, "mix": [W, H, H, E], "lanes": [1, 3, 0, 2, 4], "group": 3},
         ],
         "big": [(199, "물귀신 떼가 몰려온다!")],
     },
@@ -134,9 +135,9 @@ PLANS: dict[str, dict] = {
         "intro": [(20, E, 2), (30, H, 3)],
         "phases": [
             {"start": 45, "n": 14, "gap": 4, "mix": [E, H, W, H], "lanes": "random"},
-            {"start": 110, "n": 14, "gap": 0.5, "mix": [W, H, E, H], "lanes": [1, 3], "group": 4},  # 2026-11-08 7→4: 하늘 부적 없이 7마리 무더기는 강도와 상관없이 못 막음
+            {"start": 110, "n": 14, "gap": 0.5, "mix": [W, H, E, H], "lanes": [1, 3], "group": 6},  # 2026-11-08 7→4(하늘 부적 없이 못 막음) → 6(도깨비가 꼭 필요하게 무더기 1.5배)
             {"start": 150, "n": 12, "gap": 2, "mix": [H, W, H], "lanes": "random"},
-            {"start": 205, "n": 36, "gap": 0.3, "mix": [E, H, W, H], "lanes": [0, 1, 2, 3, 4, 2], "group": 3},  # 6→3 (같은 이유)
+            {"start": 205, "n": 36, "gap": 0.3, "mix": [E, H, W, H], "lanes": [0, 1, 2, 3, 4, 2], "group": 4},  # 6→3 → 4 (같은 이유)
         ],
         "big": [(199, "백귀야행이 몰려온다!")],
     },
