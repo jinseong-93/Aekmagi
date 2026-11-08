@@ -142,3 +142,15 @@ func test_card_tip_text_fits_for_every_guardian() -> void:
 				if child.autowrap_mode == TextServer.AUTOWRAP_OFF:
 					assert_lte(child.position.x + child.get_minimum_size().x, tip.size.x, "%s 글자가 옆으로 넘침" % id)
 		full.hud._hide_card_tip()
+
+
+## 소리-화면 맞춤: 도깨비 치켜드는 소리는 데이터의 준비 시간(windup_sec)이 끝나는 순간에 같이 끝난다.
+func test_smash_windup_sound_ends_at_hit() -> void:
+	var windup := 0.0
+	for a in DataDB.guardians["dokkaebi"]["abilities"]:
+		if a["type"] == "smash":
+			windup = float(a["windup_sec"])
+	var length := Audio.sfx_length("smash_windup")
+	assert_gt(length, 0.0, "치켜드는 소리 파일이 있어야 함")
+	var end := BattleView.windup_sfx_delay(windup) + length
+	assert_almost_eq(end, maxf(windup, length), 0.02, "소리 끝 %.2f초 vs 강타 %.2f초" % [end, windup])

@@ -378,10 +378,22 @@ func _on_spirit_split(s: BattleSim.Spirit) -> void:
 
 
 func _on_smash_windup(g: BattleSim.Guardian, sec: float) -> void:
-	Audio.play_sfx("smash_windup")
 	var v: UnitView = _views.get(g.uid)
 	if v:
 		v.windup(sec)
+	# 치켜드는 소리는 '끝'이 강타 순간과 겹쳐야 한다(소리가 먼저 끝나면 빈 틈이 생김) → 늦게 시작
+	var delay := windup_sfx_delay(sec)
+	if delay <= 0.0:
+		Audio.play_sfx("smash_windup")
+	else:
+		get_tree().create_timer(delay).timeout.connect(func():
+			if is_instance_valid(v) and not v.is_queued_for_deletion():
+				Audio.play_sfx("smash_windup"))
+
+
+## 준비 시간이 sec일 때 치켜드는 소리를 몇 초 뒤에 시작해야 강타 순간에 끝나는지.
+static func windup_sfx_delay(sec: float) -> float:
+	return maxf(0.0, sec - Audio.sfx_length("smash_windup"))
 
 
 ## 도깨비 강타(중요 사건): 범위 칸이 번쩍 + 충격파 테두리가 퍼짐 + 약한 화면 흔들림.

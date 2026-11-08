@@ -51,6 +51,12 @@ func play_sfx(sfx_name: String) -> bool:
 	return true
 
 
+## 소리 길이(초). 없으면 0. 연출 시점에 소리 끝을 맞출 때 쓴다.
+func sfx_length(sfx_name: String) -> float:
+	var s := _stream(sfx_name)
+	return s.get_length() if s else 0.0
+
+
 func _stream(sfx_name: String) -> AudioStream:
 	if not _streams.has(sfx_name):
 		var s: AudioStream = null
