@@ -29,6 +29,14 @@ var _shooters: Array = []
 
 
 func _ready() -> void:
+	# 명령줄로 조건 바꾸기: -- spirits=60 projectiles=0 measure=5
+	for a in OS.get_cmdline_user_args():
+		var kv := a.split("=")
+		if kv.size() == 2:
+			match kv[0]:
+				"spirits": spirit_count = int(kv[1])
+				"projectiles": projectile_count = int(kv[1])
+				"measure": measure_sec = float(kv[1])
 	_rng.seed = SEED
 	GameState.current_stage_id = STAGE
 	SaveManager.data["tutorial_done"] = true   # 안내 말풍선 없이(파일엔 안 씀)
