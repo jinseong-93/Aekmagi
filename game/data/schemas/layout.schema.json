@@ -145,7 +145,6 @@
         "big_wave_fog_in_sec",
         "big_wave_fog_hold_sec",
         "big_wave_fog_out_sec",
-        "longpress_sec",
         "debris_count",
         "destroy_shake_px",
         "boss_zoom",
@@ -285,10 +284,6 @@
           "minimum": 0
         },
         "big_wave_fog_out_sec": {
-          "type": "number",
-          "minimum": 0
-        },
-        "longpress_sec": {
           "type": "number",
           "minimum": 0
         },

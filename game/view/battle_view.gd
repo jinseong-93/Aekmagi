@@ -235,6 +235,32 @@ func _drop_pos(d: BattleSim.Drop, now: float) -> Vector2:
 
 
 ## 화면 위치에서 가장 가까운 부적 uid (없으면 -1). 입력 매핑용.
+## 누른 곳의 잡귀(그림 영역 안, 여럿이면 누른 점과 가장 가까운 것). 없으면 null.
+func spirit_at(pos: Vector2) -> BattleSim.Spirit:
+	var best: BattleSim.Spirit = null
+	var best_d := INF
+	for s in sim.spirits:
+		if not _views.has(s.uid):
+			continue
+		var r := unit_rect(s.uid)
+		if r.has_point(pos):
+			var d := absf(pos.x - r.get_center().x)
+			if d < best_d:
+				best_d = d
+				best = s
+	return best
+
+
+## 유닛 그림이 화면에서 차지하는 대략의 영역(발끝 기준 네모).
+func unit_rect(uid: int) -> Rect2:
+	var v: UnitView = _views.get(uid)
+	if v == null:
+		return Rect2()
+	var h := v.box_px * v.scale.y
+	var w := h * 0.9
+	return Rect2(v.position.x - w * 0.5, v.position.y - h, w, h)
+
+
 func drop_at(pos: Vector2) -> int:
 	var best := -1
 	var best_d := float(lay.L["drop_tap_radius_px"])

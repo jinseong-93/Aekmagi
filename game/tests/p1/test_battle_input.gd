@@ -90,30 +90,52 @@ func test_tap_skips_result_animation() -> void:
 	assert_almost_eq(dim.color.a, 0.45, 0.01, "탭하면 결과 연출이 바로 끝남")
 
 
-func test_long_press_card_shows_description() -> void:
-	var card := _card("haetae")
-	var pos: Vector2 = get_viewport().get_final_transform() * (card.global_position + card.size * 0.5)
-	var down := InputEventMouseButton.new()
-	down.button_index = MOUSE_BUTTON_LEFT
-	down.pressed = true
-	down.position = pos
-	down.global_position = pos
-	get_viewport().push_input(down)
-	await wait_seconds(0.7)
-	assert_not_null(battle.hud._tip, "길게 누르면 설명이 뜸")
-	assert_eq(battle.selected_card, "haetae", "카드는 선택된 상태")
-	var up := down.duplicate()
-	up.pressed = false
-	get_viewport().push_input(up)
-	await wait_process_frames(2)
-	assert_null(battle.hud._tip, "손을 떼면 설명이 사라짐")
+## 정보 창(2026-11-08 사용자: "클릭 한 시점에 해당 건물의 정보가 … 적을 눌러도 마찬가지로")
+func _info_title() -> String:
+	var tip: Panel = battle.hud._tip
+	return tip.get_child(0).text if tip else ""
 
 
-func test_short_tap_does_not_show_description() -> void:
+func test_tap_card_shows_info_and_hides_on_deselect() -> void:
 	var card := _card("haetae")
 	await _tap(card.global_position + card.size * 0.5)
-	await wait_seconds(0.6)
-	assert_null(battle.hud._tip, "짧게 누르면 설명 없음")
+	assert_eq(_info_title(), DataDB.guardians["haetae"]["name"], "카드를 고르는 순간 정보")
+	await _tap(card.global_position + card.size * 0.5)
+	assert_null(battle.hud._tip, "다시 눌러 선택을 풀면 닫힘")
+
+
+func test_info_closes_after_placing() -> void:
+	var card := _card("haetae")
+	await _tap(card.global_position + card.size * 0.5)
+	await _tap(battle.lay.cell_rect(2, 3).get_center())
+	assert_not_null(battle.sim.guardian_at(2, 3))
+	assert_null(battle.hud._tip, "놓으면 닫힘")
+
+
+func test_tap_placed_guardian_shows_live_hp() -> void:
+	var sim: BattleSim = battle.sim
+	assert_true(sim.place("haetae", 2, 3))
+	await wait_process_frames(1)
+	await _tap(battle.lay.cell_rect(2, 3).get_center())
+	assert_eq(_info_title(), DataDB.guardians["haetae"]["name"], "놓인 수호물을 누르면 정보")
+	var g := sim.guardian_at(2, 3)
+	g.hp -= 50.0
+	await wait_process_frames(1)
+	assert_string_contains(battle.hud._info_line.text, str(ceili(g.hp)), "체력이 실시간으로 바뀜")
+	await _tap(battle.lay.cell_rect(4, 6).get_center())
+	assert_null(battle.hud._tip, "빈 곳을 누르면 닫힘")
+
+
+func test_tap_spirit_shows_info_and_closes_when_it_dies() -> void:
+	var sim: BattleSim = battle.sim
+	var s := sim._spawn_spirit("egg_ghost", 3, 6.5)
+	await wait_process_frames(2)
+	var r: Rect2 = battle.view.unit_rect(s.uid)
+	await _tap(r.get_center())
+	assert_eq(_info_title(), DataDB.spirits["egg_ghost"]["name"], "잡귀를 누르면 정보")
+	sim._kill_spirit(s)
+	await wait_process_frames(2)
+	assert_null(battle.hud._tip, "잡귀가 사라지면 창도 닫힘")
 
 
 func test_camera_at_rest_matches_no_camera() -> void:
@@ -123,25 +145,34 @@ func test_camera_at_rest_matches_no_camera() -> void:
 	assert_eq(cam.zoom, Vector2.ONE)
 
 
-# QA ui_text_no_overflow: 수호물 설명 창의 글자가 창 안에 들어간다(2026-11-08 장승 설명 둘째 줄이 잘렸던 실수).
-func test_card_tip_text_fits_for_every_guardian() -> void:
+# QA ui_text_no_overflow: 정보 창의 글자가 창 안에 들어간다(2026-11-08 장승 설명 둘째 줄이 잘렸던 실수).
+# 카드(수호물 전부) + 놓인 수호물 + 잡귀 전부.
+func test_info_text_fits_for_every_guardian_and_spirit() -> void:
 	GameState.current_stage_id = DataDB.stage_order[-1]   # 마지막 스테이지 = 모든 카드
 	var full: Node2D = load("res://scenes/battle.tscn").instantiate()
 	add_child_autofree(full)
 	await wait_process_frames(2)
 	GameState.clear()
+	var sim: BattleSim = full.sim
+	var checks := []
 	for id in DataDB.guardians:
-		assert_true(full.sim.card_cooldowns.has(id), "마지막 스테이지에 %s 카드가 있어야 검사 가능" % id)
-		full.hud._show_card_tip(id)
+		assert_true(sim.card_cooldowns.has(id), "마지막 스테이지에 %s 카드가 있어야 검사 가능" % id)
+		checks.append(func(): full.hud.show_card_info(id))
+	for id in DataDB.spirits:
+		var s := sim._spawn_spirit(id, 2, 7.0)
+		checks.append(func(): full.hud.show_unit_info(s, true, Rect2(900, 600, 100, 120)))
+	for i in checks.size():
+		checks[i].call()
 		await wait_process_frames(1)
 		var tip: Panel = full.hud._tip
 		for child in tip.get_children():
 			if child is Label:
 				var bottom: float = child.position.y + child.get_line_count() * child.get_line_height()
-				assert_lte(bottom, tip.size.y, "%s 설명 글자가 창 밖으로 넘침" % id)
-				if child.autowrap_mode == TextServer.AUTOWRAP_OFF:
-					assert_lte(child.position.x + child.get_minimum_size().x, tip.size.x, "%s 글자가 옆으로 넘침" % id)
-		full.hud._hide_card_tip()
+				assert_lte(bottom, tip.size.y, "%d번째 정보 창 글자가 아래로 넘침" % i)
+				assert_lte(child.position.x + child.get_minimum_size().x, tip.size.x, "%d번째 정보 창 글자가 옆으로 넘침" % i)
+		assert_gte(tip.position.x, 0.0)
+		assert_lte(tip.position.x + tip.size.x, full.lay.viewport_size.x, "창이 화면 안")
+		full.hud.hide_info()
 
 
 ## 소리-화면 맞춤: 도깨비 치켜드는 소리는 데이터의 준비 시간(windup_sec)이 끝나는 순간에 같이 끝난다.

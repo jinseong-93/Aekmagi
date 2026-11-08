@@ -16,7 +16,8 @@
           "hp",
           "speed_cells_per_sec",
           "attack_dps",
-          "first_stage"
+          "first_stage",
+          "desc"
         ],
         "additionalProperties": false,
         "properties": {
@@ -70,6 +71,10 @@
           },
           "boss": {
             "type": "boolean"
+          },
+          "desc": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

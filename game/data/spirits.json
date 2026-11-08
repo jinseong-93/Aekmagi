@@ -3,6 +3,7 @@
     {
       "id": "egg_ghost",
       "name": "달걀귀신",
+      "desc": "느릿느릿 다가와 수호물을 갉아 먹어요.",
       "hp": 200,
       "speed_cells_per_sec": 0.2,
       "attack_dps": 10,
@@ -11,6 +12,7 @@
     {
       "id": "honbul",
       "name": "혼불",
+      "desc": "빠르게 튀어 와 수호물을 뛰어넘어요. 장승은 못 넘어요.",
       "hp": 100,
       "speed_cells_per_sec": 0.4,
       "attack_dps": 10,
@@ -24,6 +26,7 @@
     {
       "id": "water_ghost",
       "name": "물귀신",
+      "desc": "지나간 칸에 웅덩이를 남겨 수호물 공격을 느리게 해요. 느려지면 웅덩이를 못 남겨요.",
       "hp": 800,
       "speed_cells_per_sec": 0.2,
       "attack_dps": 10,
@@ -39,6 +42,7 @@
     {
       "id": "geuseundae",
       "name": "그슨대",
+      "desc": "시간이 갈수록 커지고 세져요. 반쯤 다치면 작은 그림자 넷으로 갈라져요.",
       "hp": 3000,
       "speed_cells_per_sec": 0.1,
       "attack_dps": 20,
@@ -67,6 +71,7 @@
     {
       "id": "shadow_small",
       "name": "작은 그림자",
+      "desc": "그슨대가 갈라져 나온 작은 그림자예요.",
       "hp": 250,
       "speed_cells_per_sec": 0.3,
       "attack_dps": 15,

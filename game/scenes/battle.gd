@@ -90,7 +90,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	var cell := lay.px_to_cell(pos)
-	if selected_card == "" or cell.x < 0:
+	if selected_card == "":
+		_show_info_at(pos, cell)   # 카드 없이 누르면: 잡귀·수호물 정보(빈 곳이면 닫기)
+		return
+	if cell.x < 0:
 		_select("")
 		return
 	if selected_card == UiStyle.REMOVE_TOOL:
@@ -209,6 +212,24 @@ func _select(card_id: String) -> void:
 	selected_card = card_id
 	hud.set_selected(card_id)
 	view.set_selected_card(card_id)
+	if card_id != "" and card_id != UiStyle.REMOVE_TOOL:
+		hud.show_card_info(card_id)   # 고르는 순간 그 수호물 정보
+	else:
+		hud.hide_info()
+
+
+## 카드를 안 고른 채 누른 곳: 잡귀 > 놓인 수호물 순으로 정보. 아무것도 없으면 창 닫기.
+func _show_info_at(pos: Vector2, cell: Vector2i) -> void:
+	var s := view.spirit_at(pos)
+	if s:
+		hud.show_unit_info(s, true, view.unit_rect(s.uid))
+		return
+	if cell.x >= 0:
+		var g := sim.guardian_at(cell.x, cell.y)
+		if g:
+			hud.show_unit_info(g, false, view.unit_rect(g.uid))
+			return
+	hud.hide_info()
 
 
 ## 왼쪽 노치(안전 영역 밖) 폭을 화면 좌표로. 모바일에서만.

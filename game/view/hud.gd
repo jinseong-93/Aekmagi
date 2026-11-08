@@ -88,9 +88,6 @@ func _build_bar() -> void:
 		c.pressed.connect(func(id):
 			Audio.play_sfx("ui_tap")
 			card_pressed.emit(id))
-		c.longpress_sec = float(lay.L["anim"]["longpress_sec"])
-		c.long_pressed.connect(_show_card_tip)
-		c.released.connect(func(_id): _hide_card_tip())
 		add_child(c)
 		_cards.append(c)
 		x += card_size.x + 16.0
@@ -148,28 +145,64 @@ func _build_bar() -> void:
 	back.add_child(_progress_fill)
 
 
-## 카드 설명(길게 누름): 이름·설명·비용·재사용 대기. 카드바 바로 아래에.
-func _show_card_tip(card_id: String) -> void:
-	_hide_card_tip()
+## 정보 창: 카드를 고르면 그 수호물, 놓인 수호물·잡귀를 누르면 그것의 이름·수치·설명.
+## (2026-11-08 사용자: "건설하기 전에 클릭 한 시점에 해당 건물의 정보가 나오면 좋겠어 … 적을 눌러도 마찬가지로")
+## 놓인 것·잡귀는 체력이 실시간으로 바뀌고, 사라지면 창도 닫힘.
+var info_unit = null          # 보고 있는 BattleSim.Guardian / Spirit (카드면 null)
+var _info_line: Label
+var _info_is_spirit := false
+
+
+func show_card_info(card_id: String) -> void:
 	var def: Dictionary = sim.guardian_defs[card_id]
-	var card: CardView = null
-	for c in _cards:
-		if c.card_id == card_id:
-			card = c
+	var speed := float(sim.balance["game_speed"])
+	var line := "부적 %d · 다시 놓기 %.1f초" % [int(def["cost"]), float(def["cooldown_sec"]) / speed]   # 실제 시간으로
+	var r := card_rect(card_id)
+	_build_info(def["name"], line, def["desc"], Vector2(r.position.x, float(lay.L["card_bar_px"]) + 8.0))
+	info_unit = null
+
+
+## unit_rect: 그 유닛이 화면에서 차지하는 영역(창을 그 위나 아래에 띄움).
+func show_unit_info(unit, is_spirit: bool, unit_rect: Rect2) -> void:
+	var def: Dictionary = sim.spirit_defs[unit.def_id] if is_spirit else sim.guardian_defs[unit.def_id]
+	_build_info(def["name"], _hp_line(unit), def["desc"], Vector2.ZERO)
+	info_unit = unit
+	_info_is_spirit = is_spirit
+	# 유닛 위에 띄우고, 위가 모자라면(카드바와 겹치면) 아래에
+	var pos := Vector2(unit_rect.get_center().x - _tip.size.x * 0.5, unit_rect.position.y - _tip.size.y - 8.0)
+	if pos.y < float(lay.L["card_bar_px"]) + 4.0:
+		pos.y = unit_rect.end.y + 8.0
+	pos.x = clampf(pos.x, 16.0, lay.viewport_size.x - _tip.size.x - 16.0)
+	pos.y = clampf(pos.y, 0.0, lay.viewport_size.y - _tip.size.y - 4.0)
+	_tip.position = pos
+
+
+func hide_info() -> void:
+	if _tip and is_instance_valid(_tip):
+		_tip.queue_free()
+	_tip = null
+	info_unit = null
+
+
+func _hp_line(unit) -> String:
+	return "체력 %d / %d" % [ceili(maxf(unit.hp, 0.0)), ceili(unit.max_hp)]
+
+
+func _build_info(title: String, line: String, desc_src: String, pos: Vector2) -> void:
+	hide_info()
 	_tip = Panel.new()
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tip.add_theme_stylebox_override("panel", UiStyle.box(Color(0.12, 0.08, 0.06, 0.95), UiStyle.GOLD, 3, 14))
 	_tip.size = Vector2(520, 150)
-	var x := clampf(card.position.x, 16.0, lay.viewport_size.x - _tip.size.x - 16.0)
-	_tip.position = Vector2(x, float(lay.L["card_bar_px"]) + 8.0)
-	var name := UiStyle.label(def["name"], 32, UiStyle.GOLD, 0)
+	_tip.position = Vector2(clampf(pos.x, 16.0, lay.viewport_size.x - _tip.size.x - 16.0), pos.y)
+	var name := UiStyle.label(title, 32, UiStyle.GOLD, 0)
 	name.position = Vector2(18, 10)
 	_tip.add_child(name)
-	var info := UiStyle.label("부적 %d · 다시 놓기 %.1f초" % [int(def["cost"]), float(def["cooldown_sec"])], 22, UiStyle.TEXT_DIM, 0)
-	info.add_theme_font_override("font", UiStyle.FONT_REGULAR)
-	info.position = Vector2(18, 52)
-	_tip.add_child(info)
-	var desc_text := UiStyle.wrap_words(def["desc"], UiStyle.FONT_REGULAR, 24, _tip.size.x - 36)
+	_info_line = UiStyle.label(line, 22, UiStyle.TEXT_DIM, 0)
+	_info_line.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	_info_line.position = Vector2(18, 52)
+	_tip.add_child(_info_line)
+	var desc_text := UiStyle.wrap_words(desc_src, UiStyle.FONT_REGULAR, 24, _tip.size.x - 36)
 	var desc := UiStyle.label(desc_text, 24, UiStyle.TEXT, 0)
 	desc.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	desc.position = Vector2(18, 84)
@@ -183,10 +216,13 @@ func _show_card_tip(card_id: String) -> void:
 	create_tween().tween_property(_tip, "modulate:a", 1.0, 0.12)
 
 
-func _hide_card_tip() -> void:
-	if _tip and is_instance_valid(_tip):
-		_tip.queue_free()
-	_tip = null
+func _update_info() -> void:
+	if info_unit == null or _tip == null:
+		return
+	if not info_unit.alive:
+		hide_info()   # 보던 유닛이 사라지면 창도 닫음
+		return
+	_info_line.text = _hp_line(info_unit)
 
 
 ## 부적 카운터 위치(주운 부적이 날아갈 곳).
@@ -217,6 +253,7 @@ func _process(_delta: float) -> void:
 	var gone := sim.spirits_defeated
 	_progress_label.text = "물리친 잡귀 %d / %d" % [gone, total]
 	_progress_fill.size.x = _progress_w * float(gone) / maxf(total, 1)
+	_update_info()
 
 
 func _on_talisman_changed(amount: int) -> void:
@@ -369,7 +406,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 func show_pause_menu() -> void:
 	if pause_menu:
 		return
-	_hide_card_tip()
+	hide_info()
 	var dim := ColorRect.new()
 	dim.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
 	dim.z_index = MENU_Z   # 튜토리얼 말풍선 등 나중에 붙은 UI보다 위에(2026-11-08 말풍선이 메뉴를 가렸음)
