@@ -150,7 +150,19 @@
         "boss_zoom_hold_sec",
         "boss_zoom_out_sec",
         "debris_color",
-        "dust_color"
+        "dust_color",
+        "hit_squash",
+        "hit_tilt",
+        "attack_lunge_px",
+        "attack_squash",
+        "attack_tilt",
+        "attack_in_sec",
+        "attack_out_sec",
+        "muzzle_size_px",
+        "muzzle_sec",
+        "bite_interval_sec",
+        "bite_lunge_px",
+        "bite_squash"
       ],
       "properties": {
         "breath_amp": {
@@ -308,6 +320,54 @@
         "dust_color": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "hit_squash": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hit_tilt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "attack_lunge_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "attack_squash": {
+          "type": "number",
+          "minimum": 0
+        },
+        "attack_tilt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "attack_in_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "attack_out_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "muzzle_size_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "muzzle_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bite_interval_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bite_lunge_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bite_squash": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },

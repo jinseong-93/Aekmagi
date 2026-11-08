@@ -207,6 +207,8 @@ func _process(_delta: float) -> void:
 			v.position = Vector2(lay.x_to_px(sx), lay.row_feet_y(s.row) - hop)
 			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
 			v.scale = Vector2.ONE * float(display_scale.get(s.def_id, 1.0)) * s.size_factor
+			if s.attacking:
+				v.bite()   # 막혀서 무는 중: 간격 두고 덥석
 	for p in sim.projectiles:
 		var v: Node2D = _views.get(p.uid)
 		if v:
@@ -326,6 +328,22 @@ func _on_projectile_fired(p: BattleSim.Projectile) -> void:
 	var g := sim.guardian_at(p.row, int(p.x))
 	if g and _views.has(g.uid):
 		_views[g.uid].attack()
+	_muzzle(v.position, v.color)
+
+
+## 쏘는 순간 입(투사체 나오는 자리)에서 작게 번쩍(일반 사건: 작고 짧게).
+func _muzzle(pos: Vector2, color: Color) -> void:
+	var anim: Dictionary = lay.L["anim"]
+	var f := ProjectileView.new()
+	f.size_px = float(anim["muzzle_size_px"])
+	f.color = color.lightened(0.45)
+	f.position = pos
+	f.scale = Vector2(0.4, 0.4)
+	_fx.add_child(f)
+	var t := create_tween().set_parallel()
+	t.tween_property(f, "scale", Vector2(1.2, 0.9), anim["muzzle_sec"]).set_ease(Tween.EASE_OUT)
+	t.tween_property(f, "modulate:a", 0.0, anim["muzzle_sec"])
+	t.chain().tween_callback(f.queue_free)
 
 
 func _on_projectile_removed(p: BattleSim.Projectile) -> void:

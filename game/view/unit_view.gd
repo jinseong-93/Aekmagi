@@ -22,7 +22,8 @@ var _hp_fill: ColorRect
 var _hp_trail: ColorRect   # 깎인 만큼 잠깐 남았다 줄어드는 잔상
 var _trail_tween: Tween
 var _flash_tween: Tween
-var _push_tween: Tween
+var _motion_tween: Tween   # 공격·피격·물기 몸짓(새 몸짓이 오면 앞의 것을 끊고 새로)
+var _last_bite := -100.0
 var _tint := Color.WHITE   # 평소 색(감속되면 푸르게). 번쩍인 뒤 이 색으로 돌아온다.
 var _t := 0.0
 var _breath_period := 1.0
@@ -154,15 +155,74 @@ func flash() -> void:
 	_flash_tween.tween_property(_body, "modulate", _tint, 0.1)
 
 
-## 피격: 번쩍 + 맞은 반대쪽으로 살짝 밀렸다 돌아옴(잡귀는 오른쪽으로).
+## 피격: 번쩍 + 맞은 반대쪽으로 확 밀리며 납작해지고 뒤로 젖혀졌다가, 통 튀듯 제자리로(잡귀는 오른쪽으로 밀림).
+## 일반 사건이라 화면 흔들림은 없음. 연달아 맞으면 매번 새로 밀림(앞 몸짓을 끊음).
 func hit() -> void:
 	flash()
-	if _push_tween and _push_tween.is_running():
+	if _dying:
 		return
-	var push := float(_anim_cfg["hit_push_px"]) * (1.0 if is_spirit else -1.0)
-	_body.position.x = push
-	_push_tween = create_tween()
-	_push_tween.tween_property(_body, "position:x", 0.0, _anim_cfg["hit_push_sec"]).set_ease(Tween.EASE_OUT)
+	var back := 1.0 if is_spirit else -1.0   # 앞이 잡귀는 왼쪽, 수호물은 오른쪽 → 뒤는 그 반대
+	var k := float(_anim_cfg["hit_squash"])
+	_snap_to(Vector2(back * float(_anim_cfg["hit_push_px"]), 0.0), Vector2(1.0 - k, 1.0 + k * 0.6), back * float(_anim_cfg["hit_tilt"]))
+	_settle(float(_anim_cfg["hit_push_sec"]))
+
+
+## 공격(쏘기): 쏘는 순간 앞으로 확 내밀며 납작(움츠렸다 뱉는 느낌) → 살짝 지나쳤다가 제자리(follow-through).
+## 투사체가 나오는 바로 그 순간에 맞춰야 해서 준비 동작은 넣지 않는다(sim이 이미 쐈음).
+func attack() -> void:
+	if _dying:
+		return
+	var fwd := -1.0 if is_spirit else 1.0
+	var k := float(_anim_cfg["attack_squash"])
+	_tween_to(Vector2(fwd * float(_anim_cfg["attack_lunge_px"]), 0.0), Vector2(1.0 + k, 1.0 - k), fwd * float(_anim_cfg["attack_tilt"]), float(_anim_cfg["attack_in_sec"]))
+	_motion_tween.chain()
+	_settle_chain(float(_anim_cfg["attack_out_sec"]))
+
+
+## 잡귀가 수호물을 무는 중: bite_interval_sec마다 앞으로 덥석(매 프레임 불려도 됨).
+func bite() -> void:
+	if _dying or _t - _last_bite < float(_anim_cfg["bite_interval_sec"]):
+		return
+	_last_bite = _t
+	var fwd := -1.0 if is_spirit else 1.0
+	var k := float(_anim_cfg["bite_squash"])
+	_tween_to(Vector2(fwd * float(_anim_cfg["bite_lunge_px"]), 0.0), Vector2(1.0 + k, 1.0 - k), fwd * 0.05, 0.07)
+	_motion_tween.chain()
+	_settle_chain(0.18)
+
+
+func _kill_motion() -> void:
+	if _motion_tween and _motion_tween.is_valid():
+		_motion_tween.kill()
+
+
+## 몸을 즉시 그 자세로(맞는 순간처럼 갑자기).
+func _snap_to(offset: Vector2, sc: Vector2, rot: float) -> void:
+	_kill_motion()
+	_body.position = offset
+	_body.scale = sc
+	_body.rotation = rot
+
+
+## 그 자세로 sec 동안 빠르게 이동.
+func _tween_to(offset: Vector2, sc: Vector2, rot: float, sec: float) -> void:
+	_kill_motion()
+	_motion_tween = create_tween().set_parallel()
+	_motion_tween.tween_property(_body, "position", offset, sec).set_ease(Tween.EASE_OUT)
+	_motion_tween.tween_property(_body, "scale", sc, sec).set_ease(Tween.EASE_OUT)
+	_motion_tween.tween_property(_body, "rotation", rot, sec).set_ease(Tween.EASE_OUT)
+
+
+## 제자리로: 살짝 지나쳤다 돌아오는 BACK 곡선(통 튀는 느낌).
+func _settle(sec: float) -> void:
+	_motion_tween = create_tween().set_parallel()
+	_settle_chain(sec)
+
+
+func _settle_chain(sec: float) -> void:
+	_motion_tween.tween_property(_body, "position", Vector2.ZERO, sec).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_motion_tween.parallel().tween_property(_body, "scale", Vector2.ONE, sec).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_motion_tween.parallel().tween_property(_body, "rotation", 0.0, sec).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## 먹히는 중(수호물): 번쩍 없이 잠깐 움찔(납작). 매 틱 불려도 chomp_interval_sec마다 한 번만.
@@ -201,14 +261,6 @@ func set_tint(c: Color) -> void:
 	_tint = c
 	if not (_flash_tween and _flash_tween.is_running()):
 		_body.modulate = _tint
-
-
-## 공격: 살짝 뒤로 젖혔다가 앞으로 기울기.
-func attack() -> void:
-	var t := create_tween()
-	t.tween_property(_body, "rotation", -0.03, 0.08)
-	t.tween_property(_body, "rotation", 0.045, 0.06)
-	t.tween_property(_body, "rotation", 0.0, 0.14)
 
 
 ## 도깨비 준비: 방망이를 치켜들듯 뒤로 크게 젖히며 살짝 커짐(windup_sec 동안), 그다음 강타에 맞춰 내려침.
@@ -262,6 +314,7 @@ func shatter(dust: bool = false) -> void:
 ## 수호물 퇴장(파괴·거두기): 줄어들며 흐려진 뒤 스스로 지운다.
 func vanish() -> void:
 	_dying = true
+	_kill_motion()   # 공격·피격 몸짓이 퇴장 연출과 다투지 않게
 	_hp_back.visible = false
 	var t := create_tween().set_parallel()
 	t.tween_property(self, "modulate:a", 0.0, 0.25)
@@ -280,6 +333,7 @@ func _has_particles() -> bool:
 ## 잡귀 소멸(중요 사건): 셰이더로 조각조각 흩어지고 연기가 피어오른다.
 func dissolve() -> void:
 	_dying = true
+	_kill_motion()   # 공격·피격 몸짓이 퇴장 연출과 다투지 않게
 	_hp_back.visible = false
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE_SHADER

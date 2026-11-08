@@ -58,3 +58,16 @@ func test_unit_view_shatter_frees_itself() -> void:
 		await wait_seconds(1.0)
 		assert_false(is_instance_valid(v), "파편·먼지까지 끝나면 스스로 지워짐")
 	assert_no_new_orphans()
+
+
+## 쏠 때 입 번쩍(muzzle)·맞은 자리 불꽃은 끝나면 스스로 지워진다.
+func test_muzzle_flash_frees_itself() -> void:
+	GameState.clear()
+	var b: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(b)
+	await wait_process_frames(2)
+	var before: int = b.view._fx.get_child_count()
+	b.view._muzzle(Vector2(500, 500), Color.ORANGE)
+	assert_eq(b.view._fx.get_child_count(), before + 1)
+	await wait_seconds(float(DataDB.layout["anim"]["muzzle_sec"]) + 0.2)
+	assert_eq(b.view._fx.get_child_count(), before, "번쩍이 끝나면 사라짐")
