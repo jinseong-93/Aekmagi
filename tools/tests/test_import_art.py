@@ -128,6 +128,23 @@ class ImportArtTest(unittest.TestCase):
         green = (a[..., 1] > a[..., 0] + 25) & (a[..., 1] > a[..., 2] + 25) & (a[..., 3] > 128)
         self.assertEqual(int(green.sum()), 0, "갇힌 초록 틈이 남음")
 
+    def test_holes_remove_white_gap_but_keep_cream_eyes(self):
+        """--holes는 배경과 같은 순백 틈만 지우고, 크림색 눈 흰자는 남긴다(2026-11-08 도깨비)."""
+        img = Image.new("RGB", (600, 700), (253, 253, 253))
+        d = ImageDraw.Draw(img)
+        d.ellipse((100, 100, 500, 650), fill=(120, 70, 40), outline=(20, 20, 20), width=10)
+        d.ellipse((180, 200, 260, 280), fill=(252, 243, 221), outline=(20, 20, 20), width=6)   # 크림색 눈
+        d.ellipse((330, 420, 410, 500), fill=(253, 253, 253), outline=(20, 20, 20), width=6)   # 갇힌 순백 틈
+        img.save(self.raw / "chars/gap.png")
+        self.run_tool("--holes")
+        a = self.out("gap")
+        h, w = a.shape[:2]
+        sx, sy = w / 400.0, h / 548.0  # 자른 뒤(대략 100~500, 100~650) 크기로 좌표 맞춤
+        eye = a[int((240 - 102) * sy), int((220 - 98) * sx)]
+        gap = a[int((460 - 102) * sy), int((370 - 98) * sx)]
+        self.assertEqual(eye[3], 255, "크림색 눈은 남아야 함")
+        self.assertEqual(gap[3], 0, "순백 틈은 지워져야 함")
+
     def test_dry_run_writes_nothing(self):
         ghost_on((255, 255, 255)).save(self.raw / "chars/egg_ghost.png")
         self.run_tool("--dry-run")

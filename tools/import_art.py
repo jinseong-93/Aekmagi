@@ -40,6 +40,7 @@ FONT_PATH = GAME / "assets/ui/fonts/NotoSansKR-Subset.ttf"
 
 ALPHA_VISIBLE = 8          # 이보다 투명한 픽셀은 "없음"으로 보고 잘라낸다
 TRIM_PAD_PX = 2            # 자른 뒤 남길 투명 여백(가장자리 번짐 방지)
+HOLE_COLOR_TOLERANCE = 12.0  # --holes: 갇힌 조각의 평균 색이 배경과 이만큼 가까워야 지움
 ISLAND_MIN_RATIO = 0.02    # 가장 큰 조각의 2%보다 작은 떨어진 조각은 워터마크·티끌로 보고 지움
 ISLAND_MAX_PARTS = 40      # 조각을 이만큼만 하나씩 세고, 나머지 아주 작은 티끌은 한꺼번에 지움
 
@@ -126,7 +127,15 @@ def remove_solid_background(img: Image.Image, tolerance: float, soft: float, hol
         # 초록 배경은 "캐릭터에 초록 없음"이 규칙이라, 선에 갇힌 초록 틈(리본 고리·팔 사이)도 배경이다.
         background |= enclosed
     elif holes:
-        background |= enclosed
+        # 선에 갇힌 영역 중 "평균 색이 배경과 거의 같은" 조각만 배경(팔·곤봉 사이 틈).
+        # 크림색 눈 흰자·뿔처럼 배경과 조금이라도 다른 색은 남긴다(2026-11-08 도깨비에서 확인).
+        rem = enclosed.copy()
+        while rem.any():
+            ys, xs = np.nonzero(rem)
+            part = flood_from_seed(rem, ys[0], xs[0])
+            rem &= ~part
+            if np.linalg.norm(rgb[part].mean(axis=0) - bg) < HOLE_COLOR_TOLERANCE:
+                background |= part
     elif enclosed_ratio > 0.005:
         report.warnings.append(f"먹선 안쪽에 배경색 영역 {enclosed_ratio:.1%} — 팔·다리 틈이면 --holes, 흰 몸통이면 무시")
 
@@ -243,8 +252,20 @@ def resize_to_height(img: Image.Image, height: int) -> Image.Image:
 # 가져오기
 # ---------------------------------------------------------------------------
 
+OPTIONS_PATH = Path(__file__).resolve().parent / "import_options.json"
+
+
+def char_options(name: str, path: Path = OPTIONS_PATH) -> dict:
+    """캐릭터별로 기억해 둘 가져오기 옵션(예: {"dokkaebi": {"holes": true}})."""
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get(name, {})
+
+
 def import_char(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
     report = Report(src.stem)
+    opts = char_options(src.stem)
     img = Image.open(src)
     img.load()
     report.src_size = img.size
@@ -254,7 +275,7 @@ def import_char(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
     elif args.rembg:
         cut = remove_with_rembg(img, report)
     else:
-        cut = remove_solid_background(img, args.tolerance, args.soft, args.holes, report)
+        cut = remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report)
     cut = remove_small_islands(cut, report)
     cut = trim(cut, report)
     target_h = int(cfg["char_height_px"])
