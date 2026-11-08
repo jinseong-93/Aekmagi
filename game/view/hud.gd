@@ -25,6 +25,7 @@ var _progress_w := 0.0
 var _selected := ""
 var _shown_talisman := 0
 var _count_tween: Tween
+const MENU_Z := 100
 var menu_button: Button
 var pause_menu: Control   # 열려 있을 때만(닫으면 null)
 
@@ -371,6 +372,7 @@ func show_pause_menu() -> void:
 	_hide_card_tip()
 	var dim := ColorRect.new()
 	dim.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	dim.z_index = MENU_Z   # 튜토리얼 말풍선 등 나중에 붙은 UI보다 위에(2026-11-08 말풍선이 메뉴를 가렸음)
 	dim.color = Color(0, 0, 0, 0.5)
 	dim.size = lay.viewport_size
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP

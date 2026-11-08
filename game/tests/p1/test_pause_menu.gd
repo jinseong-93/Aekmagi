@@ -105,3 +105,19 @@ func test_escape_toggles_menu() -> void:
 	Input.parse_input_event(e)
 	await wait_process_frames(1)
 	assert_false(get_tree().paused, "Esc 다시 → 진행")
+
+
+## 메뉴는 다른 UI(튜토리얼 말풍선·건너뛰기 등)보다 위에 그려진다.
+func test_menu_draws_above_tutorial() -> void:
+	SaveManager.data["tutorial_done"] = false
+	SaveManager.data["cleared_stages"] = []
+	var b2: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(b2)
+	await wait_process_frames(2)
+	assert_not_null(b2.tutorial, "이 판엔 안내가 있음")
+	b2.open_menu()
+	var menu_z: int = b2.hud.pause_menu.z_index
+	for c in b2.find_children("*", "CanvasItem", true, false):
+		if c != b2.hud.pause_menu and not b2.hud.pause_menu.is_ancestor_of(c) and c.is_visible_in_tree():
+			assert_lt(c.z_index, menu_z, "%s가 메뉴 위에 그려짐" % c.name)
+	get_tree().paused = false
