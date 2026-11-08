@@ -50,6 +50,7 @@
   "spirit_display_scale": {
     "geuseundae": 1.3,
     "shadow_small": 0.7,
-    "honbul": 0.8
+    "honbul": 0.8,
+    "water_ghost": 1.15
   }
 }

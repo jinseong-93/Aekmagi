@@ -255,3 +255,29 @@ Cold colors only: deep teal, dark blue-green, pale aqua highlights, dark seaweed
 Pose: trudging slowly and heavily toward the LEFT, leaning forward, water dripping behind it to the right.
 Mood: gloomy and stubborn, eerie but cute, not horror.
 ```
+
+
+> 물귀신 시도 기록: ① 축 처진 물방울 — 약해 보임 ② "크고 강하게" — 근육질 사람 몸(배꼽·발가락), 정면, 귀여움 사라짐 ③ "사람 몸 아님, 큰 물 덩어리, 귀여운 큰 머리, 고집스러운 얼굴, 왼쪽으로 덮쳐 옴" → 채택. 게임 표시 1.15배.
+
+---
+
+## [도깨비] `dokkaebi` — 해태 그림 첨부 (`{BG}` = 흰 배경)
+> 역할: 놓으면 방망이를 치켜들었다가 3×3을 한 번 강타하고 떠나는 "비장의 한 방". 방망이가 실루엣의 주인공.
+> 주의: 빨간 피부·뿔 둘·호랑이 가죽·쇠몽둥이 = 일본 오니. DESIGN "일본 요괴풍 섞지 않기". 한국 도깨비 = 뿔 하나, 울퉁불퉁한 나무 방망이, 장난기.
+
+```
+Match the art style of the attached reference image exactly: the same ink line weight and brush variation, the same warm saturated palette, the same single-step shading, the same chunky cute proportions and the same amount of detail. Draw a different character, not the reference character.
+
+A single character illustration for a 2D mobile lane-defense game, shown very small in the game (about 140 pixels tall), so it must read clearly at that size: few, large shapes.
+Full body with wide empty space on all four sides; nothing cropped. Side view, three-quarter, from slightly above (about 20 degrees).
+Background: a plain, perfectly flat pure white (#FFFFFF) background. No floor, no cast shadow, no scenery.
+No text, no letters, no watermark. Not pixel art, not 3D, not anime.
+NOT a Japanese oni: no red or blue oni skin, no two horns, no tiger-skin loincloth, no iron spiked club. Original design, not resembling Plants vs. Zombies.
+
+Character: a cute, mischievous Korean dokkaebi, a playful goblin guardian. Stocky and short with a big head, warm tan-orange skin, a single short stubby horn in the middle of the forehead, wild shaggy dark hair, big round eyes and a huge cheeky toothy grin.
+Wearing a short sleeveless jeogori-style vest in deep red with a gold trim, and loose baggy pants tied at the ankles, bare feet.
+Holding a big wooden dokkaebi club (bangmangi): a thick knobbly wooden club covered with round bumps, as big as its own body.
+Warm colors only: tan-orange skin, deep red vest, gold trim, warm brown club.
+Pose: winding up for a big swing, the club raised high over its shoulder with both hands, body twisted back, facing RIGHT, ready to smash.
+Mood: playful, strong and a little cheeky, not scary.
+```
