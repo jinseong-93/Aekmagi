@@ -47,6 +47,7 @@ func _ready() -> void:
 	hud.main_pressed.connect(func(): _leave_to("res://scenes/main_menu.tscn"))
 	hud.menu_pressed.connect(open_menu)
 	hud.resume_pressed.connect(close_menu)
+	hud.settings_pressed.connect(func(): hud.show_settings())
 	# Esc(PC)로 메뉴 열고 닫기 — 멈춘 동안에도 들어야 해서 따로 둔 노드가 받는다
 	var esc := EscCatcher.new()
 	esc.process_mode = Node.PROCESS_MODE_ALWAYS

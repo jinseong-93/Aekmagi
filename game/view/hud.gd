@@ -9,6 +9,7 @@ signal next_pressed
 signal select_pressed
 signal menu_pressed      # 카드바 오른쪽 ≡ 버튼: 잠깐 멈춤 메뉴 열기
 signal resume_pressed
+signal settings_pressed
 signal main_pressed
 signal skip_requested   # 결과 연출 도중 탭: 연출을 바로 끝냄(battle.gd가 슬로모션도 끔)
 
@@ -493,6 +494,7 @@ func show_pause_menu() -> void:
 		["다시 하기", Color("#e8dccb"), retry_pressed],
 		["마당 고르기", Color("#bfb3a6"), select_pressed],
 		["처음 화면", Color("#bfb3a6"), main_pressed],
+		["설정", Color("#bfb3a6"), settings_pressed],
 	]
 	var bw := 380.0
 	var bh := 88.0
@@ -518,6 +520,13 @@ func show_pause_menu() -> void:
 			sig.emit())
 		panel.add_child(b)
 		y += bh + gap
+
+
+## 설정 창(잠깐 멈춤 메뉴 위에). 멈춘 채로 열리고 닫힌다.
+func show_settings() -> SettingsPanel:
+	var p := SettingsPanel.new()
+	add_child(p)
+	return p
 
 
 func hide_pause_menu() -> void:

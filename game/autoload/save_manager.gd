@@ -8,13 +8,32 @@ const SAVE_VERSION := 1
 
 var data: Dictionary = {}
 
+signal settings_changed
+
 
 func _ready() -> void:
 	load_save()
 
 
 func default_data() -> Dictionary:
-	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false}
+	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings()}
+
+
+## 설정 기본값(효과음·진동 모두 켜짐). 예전 저장 파일에 없거나 일부만 있으면 이 값으로 채운다.
+static func default_settings() -> Dictionary:
+	return {"sfx": true, "haptics": true}
+
+
+func get_setting(key: String) -> bool:
+	return bool(data.get("settings", {}).get(key, default_settings().get(key, true)))
+
+
+func set_setting(key: String, on: bool) -> void:
+	if not data.has("settings"):
+		data["settings"] = default_settings()
+	data["settings"][key] = on
+	save()
+	settings_changed.emit()
 
 
 func load_save() -> void:
@@ -24,6 +43,9 @@ func load_save() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if parsed is Dictionary:
 		data.merge(parsed, true)
+		var st := default_settings()
+		st.merge(data.get("settings", {}) if data.get("settings") is Dictionary else {}, true)   # 일부만 있어도 나머지는 기본값
+		data["settings"] = st
 	else:
 		push_warning("SaveManager: 저장 파일이 깨져 기본값으로 시작합니다.")
 

@@ -3,6 +3,7 @@ extends Control
 ## 2026-11-08 "(가칭) 그레이박스" 상태였던 것을 M4 메뉴 다듬기로 바꿈. 문구·등장 캐릭터는 layout.json "main_menu".
 
 var start_button: Button
+var settings_button: Button
 var title: Label
 var units: Array[UnitView] = []
 var bg: TextureRect
@@ -56,6 +57,14 @@ func _ready() -> void:
 		Audio.play_sfx("ui_tap")
 		_start())
 	add_child(start_button)
+	# 설정(오른쪽 위)
+	settings_button = Hud.make_button("설정", Color("#e8dccb"))
+	settings_button.size = Vector2(200, 80)
+	settings_button.position = Vector2(vp.x - settings_button.size.x - 40, 36)
+	settings_button.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		add_child(SettingsPanel.new()))
+	add_child(settings_button)
 	_intro(tag)
 
 

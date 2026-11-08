@@ -22,6 +22,17 @@ func _ready() -> void:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, BUS)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS), float(_cfg.get("sfx_bus_db", 0.0)))
+	# 설정(효과음 끄기): 채널째 음소거 → 울리던 소리도 바로 멈춤
+	apply_settings()
+	SaveManager.settings_changed.connect(apply_settings)
+
+
+func apply_settings() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS), not SaveManager.get_setting("sfx"))
+
+
+func is_muted() -> bool:
+	return AudioServer.is_bus_mute(AudioServer.get_bus_index(BUS))
 
 
 ## 소리 이름 목록(data/audio.json의 sfx).
