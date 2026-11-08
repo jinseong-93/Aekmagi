@@ -14,7 +14,7 @@ func _ready() -> void:
 
 
 func default_data() -> Dictionary:
-	return {"version": SAVE_VERSION, "cleared_stages": []}
+	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false}
 
 
 func load_save() -> void:
@@ -35,6 +35,17 @@ func is_cleared(stage_id: String) -> bool:
 func mark_cleared(stage_id: String) -> void:
 	if not is_cleared(stage_id):
 		data["cleared_stages"].append(stage_id)
+		save()
+
+
+## 튜토리얼: 끝까지 봤거나 건너뛰면 다시 안 나온다.
+func is_tutorial_done() -> bool:
+	return bool(data.get("tutorial_done", false))
+
+
+func mark_tutorial_done() -> void:
+	if not is_tutorial_done():
+		data["tutorial_done"] = true
 		save()
 
 

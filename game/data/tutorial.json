@@ -1,0 +1,19 @@
+{
+  "stage": "stage_01",
+  "highlight_color": "#ffd25a",
+  "pulse_sec": 0.7,
+  "bubble_width_px": 860,
+  "bubble_top_gap_px": 18,
+  "text_size": 30,
+  "skip_text": "건너뛰기",
+  "steps": [
+    { "wait": "place", "card": "talisman_stand",
+      "text": "부적 걸개를 눌러 고른 뒤, 마당 아무 칸에 놓아 보세요. 부적을 계속 만들어 줘요." },
+    { "wait": "collect",
+      "text": "떨어진 부적을 눌러 주우세요. 부적으로 수호물을 놓아요." },
+    { "wait": "place", "card": "haetae", "lane": 2,
+      "text": "해태를 골라 빛나는 줄에 놓으세요. 잡귀가 이 줄로 와요!" },
+    { "wait": "time", "sec": 6.0,
+      "text": "잘했어요! 부적을 모아 수호물을 더 놓으세요. 잡귀가 담장에 닿으면 비상 부적이 한 번 막아 줘요." }
+  ]
+}

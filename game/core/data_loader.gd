@@ -59,7 +59,7 @@ static func validate_file(data_path: String) -> PackedStringArray:
 
 
 ## 게임에 필요한 데이터를 한 번에 읽는다. DataDB(게임)와 테스트·봇이 같은 함수를 쓴다.
-## 반환: { balance, layout, guardians{id→def}, spirits{id→def}, stages{id→def} }
+## 반환: { balance, layout, guardians{id→def}, spirits{id→def}, tutorial, stages{id→def} }
 static func load_all() -> Dictionary:
 	var errors := PackedStringArray()
 	var out := {
@@ -67,6 +67,7 @@ static func load_all() -> Dictionary:
 		"layout": _dict_or_empty(load_json(DATA_DIR.path_join("layout.json"), errors)),
 		"guardians": _index_by_id(_dict_or_empty(load_json(DATA_DIR.path_join("guardians.json"), errors)).get("guardians", [])),
 		"spirits": _index_by_id(_dict_or_empty(load_json(DATA_DIR.path_join("spirits.json"), errors)).get("spirits", [])),
+		"tutorial": _dict_or_empty(load_json(DATA_DIR.path_join("tutorial.json"), errors)),
 		"stages": {},
 	}
 	var stage_dir := DATA_DIR.path_join("stages")

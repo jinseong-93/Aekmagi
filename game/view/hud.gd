@@ -165,6 +165,14 @@ func _hide_card_tip() -> void:
 
 
 ## 부적 카운터 위치(주운 부적이 날아갈 곳).
+## 카드의 화면 영역(튜토리얼 강조용). 없는 카드면 빈 Rect2.
+func card_rect(card_id: String) -> Rect2:
+	for c in _cards:
+		if c.card_id == card_id:
+			return Rect2(c.position, c.size)
+	return Rect2()
+
+
 func talisman_target() -> Vector2:
 	return _talisman_box.position + Vector2(_talisman_box.size.x * 0.5, 44)
 

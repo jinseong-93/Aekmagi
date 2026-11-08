@@ -8,6 +8,7 @@ var layout: Dictionary = {}
 var guardians: Dictionary = {}  # id → Dictionary
 var spirits: Dictionary = {}    # id → Dictionary
 var stages: Dictionary = {}     # id → Dictionary
+var tutorial: Dictionary = {}   # data/tutorial.json (첫 스테이지 안내)
 var stage_order: Array = []     # ["stage_01", "stage_02", …]
 
 
@@ -25,6 +26,7 @@ func reload() -> void:
 	guardians = all["guardians"]
 	spirits = all["spirits"]
 	stages = all["stages"]
+	tutorial = all["tutorial"]
 	stage_order = all["stage_order"]
 
 

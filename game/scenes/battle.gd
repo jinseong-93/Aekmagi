@@ -9,6 +9,7 @@ var sim: BattleSim
 var lay: BattleLayout
 var view: BattleView
 var hud: Hud
+var tutorial: TutorialView   # 첫 스테이지 안내(없으면 null)
 var selected_card := ""
 var stage_id := ""
 var _acc := 0.0
@@ -42,6 +43,10 @@ func _ready() -> void:
 	hud.skip_requested.connect(_end_slowmo)
 	hud.select_pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/stage_select.tscn"))
 	sim.battle_ended.connect(_on_battle_ended)
+	if TutorialView.should_show(stage_id, DataDB.tutorial):
+		tutorial = TutorialView.new()
+		ui.add_child(tutorial)
+		tutorial.setup(sim, lay, hud, DataDB.tutorial)
 
 
 func _process(delta: float) -> void:
