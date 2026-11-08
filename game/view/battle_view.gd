@@ -73,10 +73,7 @@ func _draw() -> void:
 	var g := lay.grid_rect()
 	var spawn_x := g.end.x
 	if _bg_texture != null:
-		# 배경 그림: 높이를 화면에 맞추고 왼쪽(담장 쪽) 기준. 긴 폰에서 넘치는 쪽은 오른쪽.
-		var s := vp.y / _bg_texture.get_height()
-		var w := maxf(_bg_texture.get_width() * s, vp.x)
-		draw_texture_rect(_bg_texture, Rect2(0, 0, w, vp.y), false)
+		draw_texture_rect(_bg_texture, bg_rect(_bg_texture.get_size(), vp, lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"])), float(lay.L["scene"]["bg_gate_center_frac"])), false)
 	else:
 		# 그림이 없을 때(그레이박스): 왼쪽 노을빛 → 오른쪽 보라 안개 (세로 띠로 근사)
 		var steps := 48
@@ -87,17 +84,20 @@ func _draw() -> void:
 		draw_rect(Rect2(0, g.position.y - 12, vp.x, g.size.y + 24), Color(0.27, 0.19, 0.16, 0.35))
 		draw_rect(Rect2(spawn_x, g.position.y - 12, vp.x - spawn_x, g.size.y + 24), Color(0.32, 0.24, 0.48, 0.45))
 		draw_rect(Rect2(spawn_x + 6, g.position.y - 12, 10, g.size.y + 24), Color(0.2, 0.12, 0.12, 0.6))
-	# 돌길 칸: 반투명 둥근 판(체크무늬 아님, 모두 같은 색)
+	# 박석(돌 바닥) 칸: 아주 옅은 돌 + 어두운 줄눈. 칸마다 밝기를 조금씩 달리해 판이 아니라 깔린 돌처럼(체크무늬 아님)
+	var sc: Dictionary = lay.L["scene"]
+	var stone := Color.html(sc["cell_fill"])
+	var seam := Color(Color.html(sc["cell_seam"]), float(sc["cell_seam_alpha"]))
 	for r in lay.rows:
 		for c in lay.cols:
-			var rect := lay.cell_rect(r, c).grow(-7)
-			var fill := Color(1.0, 0.93, 0.8, 0.11)
+			var rect := lay.cell_rect(r, c).grow(-float(sc["cell_gap_px"]))
+			var fill := Color(stone, float(sc["cell_fill_alpha"]) + float(sc["cell_fill_jitter"]) * stone_jitter(r, c))
 			if _selected_card == UiStyle.REMOVE_TOOL:
 				if sim.guardian_at(r, c) != null:
 					fill = Color(UiStyle.DANGER, 0.28)   # 거둘 수 있는 칸
 			elif _selected_card != "" and sim.can_place(_selected_card, r, c) == BattleSim.PlaceError.OK:
-				fill = Color(1.0, 0.93, 0.8, 0.22)      # 놓을 수 있는 칸
-			draw_style_box(UiStyle.box(fill, Color(1, 0.95, 0.85, 0.16), 2, 16), rect)
+				fill = Color(stone, float(sc["cell_place_alpha"]))   # 놓을 수 있는 칸
+			draw_style_box(UiStyle.box(fill, seam, 2, int(sc["cell_radius_px"])), rect)
 	# 물웅덩이(물귀신이 지나간 칸): 칸 아래쪽 납작한 물빛 타원
 	var puddle_c := Color.html(lay.L["puddle_color"])
 	for key in sim.puddles:
@@ -109,8 +109,10 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 	# 담장
 	var w := lay.wall_rect()
-	draw_rect(Rect2(w.position.x, w.position.y - 12, w.size.x, w.size.y + 24), Color("#5b4636"))
-	draw_rect(Rect2(w.end.x - 14, w.position.y - 12, 14, w.size.y + 24), Color("#3f2f24"))
+	# 담장 칸: 배경 그림의 담이 비치도록 옅게만 덮고, 마당과의 경계선만 진하게
+	var wall_c := Color.html(sc["wall_color"])
+	draw_rect(Rect2(w.position.x, w.position.y - 12, w.size.x, w.size.y + 24), Color(wall_c, float(sc["wall_alpha"])))
+	draw_rect(Rect2(w.end.x - 14, w.position.y - 12, 14, w.size.y + 24), Color(wall_c, float(sc["wall_edge_alpha"])))
 	for r in lay.rows:  # 기와 줄눈
 		draw_line(Vector2(w.position.x, lay.grid_top() + r * lay.cell), Vector2(w.end.x, lay.grid_top() + r * lay.cell), Color(0, 0, 0, 0.25), 2.0)
 	# 패배한 줄 강조
@@ -118,6 +120,20 @@ func _draw() -> void:
 		var lane := Rect2(w.position.x, lay.grid_top() + sim.breached_row * lay.cell, g.end.x - w.position.x, lay.cell)
 		draw_rect(lane, Color(UiStyle.DANGER, 0.28))
 		draw_rect(lane, UiStyle.DANGER, false, 6.0)
+
+
+## 배경 그림을 그릴 자리: 높이는 화면에 맞추고, 그림 속 대문 가운데(gate_frac)를 잡귀 등장 위치(spawn_px)에 맞춘다.
+## 단 그림이 화면 가로를 다 덮도록 밀 수 있는 만큼만 민다(긴 폰에서 오른쪽이 비지 않게).
+static func bg_rect(tex_size: Vector2, vp: Vector2, spawn_px: float, gate_frac: float) -> Rect2:
+	var s := vp.y / tex_size.y
+	var w := maxf(tex_size.x * s, vp.x)
+	var x := clampf(spawn_px - gate_frac * w, vp.x - w, 0.0)
+	return Rect2(x, 0, w, vp.y)
+
+
+## 칸마다 고정된 -1~1 값(같은 칸은 항상 같음 — 화면용이라 시뮬레이션 RNG를 쓰지 않음).
+static func stone_jitter(r: int, c: int) -> float:
+	return float((r * 7 + c * 13 + r * c * 5) % 9) / 4.0 - 1.0
 
 
 func _build_emergency_marks() -> void:

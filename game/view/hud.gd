@@ -46,7 +46,7 @@ func _build_bar() -> void:
 	var bar_h := float(lay.L["card_bar_px"])
 	var bar := Panel.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.BAR_BG, Color.TRANSPARENT, 0, 0))
+	bar.add_theme_stylebox_override("panel", UiStyle.box(Color(UiStyle.BAR_BG, float(lay.L["scene"]["bar_alpha"])), Color.TRANSPARENT, 0, 0))
 	bar.size = Vector2(lay.viewport_size.x, bar_h)
 	add_child(bar)
 	var line := ColorRect.new()

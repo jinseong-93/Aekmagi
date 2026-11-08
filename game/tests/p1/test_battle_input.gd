@@ -166,3 +166,20 @@ func test_wrap_words_breaks_only_at_spaces() -> void:
 	assert_eq(" ".join(lines), text, "줄바꿈 자리가 원래 띄어쓰기 자리(낱말이 안 쪼개짐)")
 	for line in lines:
 		assert_lte(UiStyle.FONT_REGULAR.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x, width, "줄이 폭 안: " + line)
+
+
+## 배경 배치: 어느 화면비든 그림이 화면 가로를 다 덮고, 그림 속 대문 가운데가 잡귀 등장 구역(마당 오른쪽 ~ 화면 끝) 안에 온다.
+## (2026-11-08 16:9에서 대문이 반쯤 잘려 '민속촌 분위기'가 안 나던 문제)
+func test_background_covers_screen_and_shows_gate() -> void:
+	var tex: Texture2D = load(BattleView.BG_PATH)
+	var frac := float(DataDB.layout["scene"]["bg_gate_center_frac"])
+	var rows := int(DataDB.balance["grid"]["rows"])
+	var cols := int(DataDB.balance["grid"]["cols"])
+	for vp in [Vector2(1920, 1440), Vector2(1920, 1080), Vector2(2340, 1080)]:   # 4:3은 expand라 세로가 늘어남
+		var lay := BattleLayout.new(DataDB.layout, rows, cols, vp, 0.0)
+		var spawn := lay.x_to_px(float(DataDB.balance["lane"]["spawn_x_cells"]))
+		var r := BattleView.bg_rect(tex.get_size(), vp, spawn, frac)
+		assert_lte(r.position.x, 0.0, "%s: 왼쪽이 비지 않음" % vp)
+		assert_gte(r.end.x, vp.x, "%s: 오른쪽이 비지 않음" % vp)
+		var gate := r.position.x + frac * r.size.x
+		assert_between(gate, lay.grid_rect().end.x, vp.x, "%s: 대문 가운데가 등장 구역 안(%.0f)" % [vp, gate])

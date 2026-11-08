@@ -20,7 +20,8 @@
     "spirit_display_scale",
     "glow",
     "haptic_ms",
-    "place_reject_text"
+    "place_reject_text",
+    "scene"
   ],
   "additionalProperties": false,
   "properties": {
@@ -36,7 +37,10 @@
       "type": "integer",
       "minimum": 0
     },
-    "menu_button_px": { "type": "integer", "minimum": 48 },
+    "menu_button_px": {
+      "type": "integer",
+      "minimum": 48
+    },
     "card_bar_px": {
       "type": "integer",
       "minimum": 0
@@ -356,6 +360,79 @@
       "type": "object",
       "additionalProperties": {
         "type": "string"
+      }
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "bg_gate_center_frac",
+        "bar_alpha",
+        "wall_color",
+        "wall_alpha",
+        "wall_edge_alpha",
+        "cell_gap_px",
+        "cell_radius_px",
+        "cell_fill",
+        "cell_fill_alpha",
+        "cell_fill_jitter",
+        "cell_seam",
+        "cell_seam_alpha",
+        "cell_place_alpha"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bg_gate_center_frac": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bar_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wall_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "wall_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wall_edge_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cell_gap_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cell_radius_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cell_fill": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "cell_fill_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cell_fill_jitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cell_seam": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "cell_seam_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cell_place_alpha": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     }
   }
