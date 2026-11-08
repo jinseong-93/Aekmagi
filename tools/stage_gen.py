@@ -23,6 +23,8 @@ LANES = 5
 E, H, W, G = "egg_ghost", "honbul", "water_ghost", "geuseundae"
 
 # 스테이지마다 확정된 강도(tune_stages.py가 찾은 값). --all이 이 값으로 만든다.
+ROWS = 5   # game/data/balance.json grid.rows와 같아야 함(테스트가 확인)
+
 STAGE_K: dict[str, float] = {
     # 2026-11-08 다시 조정(사용자: "난이도 올리기 바로 진행해줘", 비상 부적 → 액막이·담장에 닿으면 바로 패배 뒤).
     # 목표: 새 수호물 O는 판마다 액막이 1번까지 쓰며 3시드 모두 승리, X는 2판 이상 흔들림(1·2는 배우는 판이라 O 액막이 0).
@@ -151,11 +153,18 @@ PLANS: dict[str, dict] = {
 }
 
 
-def build(stage_id: str, k: float) -> dict:
+def _pick(seed: int, phase: int, i: int) -> random.Random:
+    """단계·순번마다 따로 고정된 난수. 강도 k로 마릿수가 바뀌어도 i번째 잡귀의 줄·흔들림은 그대로다."""
+    return random.Random(f"{seed}-{phase}-{i}")
+
+
+def build(stage_id: str, k: float, legacy: bool = False) -> dict:
+    """legacy=True: 2026-11-08 이전 방식(비교 측정용) — 무작위 줄은 게임이 실행 중 RNG로 뽑고, 흔들림도 차례로 뽑아서
+    마릿수가 하나만 바뀌어도 뒤의 모든 잡귀 줄이 뒤섞였다(강도를 올렸는데 쉬워지는 원인)."""
     plan = PLANS[stage_id]
     rng = random.Random(plan["seed"])
     events: list[tuple[float, str, int | None]] = [(t, s, l) for t, s, l in plan["intro"]]
-    for ph in plan["phases"]:
+    for pi, ph in enumerate(plan["phases"]):
         n = max(1, round(ph["n"] * k))
         gap = ph["gap"] / k
         group = ph.get("group", 1)
@@ -163,12 +172,14 @@ def build(stage_id: str, k: float) -> dict:
         t = float(ph["start"])
         for i in range(n):
             spirit = ph["mix"][i % len(ph["mix"])]
+            pick = rng if legacy else _pick(plan["seed"], pi, i)
             if lanes == "random":
-                lane = None  # 게임이 시드 고정 RNG로 정함
+                # 새 방식: 무더기 단위로 줄을 고정해 파일에 적음(게임 RNG를 안 씀)
+                lane = None if legacy else _pick(plan["seed"], pi, i // group).randrange(ROWS)
             else:
                 lane = lanes[(i // group) % len(lanes)]
             # 무더기는 같은 줄에 거의 동시에(0.3초 안), 무더기 사이는 gap × group
-            jitter = rng.uniform(0.0, 0.3) if group > 1 else 0.0
+            jitter = pick.uniform(0.0, 0.3) if group > 1 else 0.0
             events.append((round(t + jitter, 1), spirit, lane))
             if group > 1 and (i + 1) % group != 0:
                 continue
@@ -189,8 +200,8 @@ def build(stage_id: str, k: float) -> dict:
     }
 
 
-def write(stage_id: str, k: float) -> Path:
-    data = build(stage_id, k)
+def write(stage_id: str, k: float, legacy: bool = False) -> Path:
+    data = build(stage_id, k, legacy)
     path = STAGE_DIR / f"{stage_id}.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path

@@ -37,5 +37,29 @@ class ParseTest(unittest.TestCase):
         self.assertFalse(ok, "배우는 판은 O도 액막이 없이 깨야 함")
 
 
+class StageGenTest(unittest.TestCase):
+    def test_random_lanes_stable_when_k_grows(self):
+        """2026-11-08: 강도 k를 바꾸면 무작위 줄이 통째로 뒤섞여 '세게 했는데 쉬워지는' 일이 있었다.
+        이제 i번째 잡귀의 줄은 k와 무관하고, 줄은 파일에 적힌다(게임 RNG를 안 씀)."""
+        import stage_gen
+        for st in stage_gen.PLANS:
+            plan = stage_gen.PLANS[st]
+            for pi, ph in enumerate(plan["phases"]):
+                if ph["lanes"] != "random":
+                    continue
+                small = round(ph["n"] * 1.0)
+                lanes_small = [stage_gen._pick(plan["seed"], pi, i // ph.get("group", 1)).randrange(stage_gen.ROWS) for i in range(small)]
+                lanes_big = [stage_gen._pick(plan["seed"], pi, i // ph.get("group", 1)).randrange(stage_gen.ROWS) for i in range(round(ph["n"] * 1.5))]
+                self.assertEqual(lanes_big[:small], lanes_small, f"{st} 단계 {pi}")
+            for e in stage_gen.build(st, 1.0)["spawns"]:
+                self.assertIn("lane", e, f"{st}: 모든 잡귀의 줄이 파일에 적힘")
+
+    def test_rows_matches_balance(self):
+        import json
+        import stage_gen
+        bal = json.loads((Path(__file__).resolve().parents[2] / "game/data/balance.json").read_text(encoding="utf-8"))
+        self.assertEqual(stage_gen.ROWS, bal["grid"]["rows"])
+
+
 if __name__ == "__main__":
     unittest.main()
