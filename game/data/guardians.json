@@ -63,8 +63,8 @@
         },
         {
           "type": "slow",
-          "factor": 0.5,
-          "duration_sec": 4.0
+          "factor": 0.35,
+          "duration_sec": 6.0
         }
       ],
       "desc": "푸른 빛으로 잡귀를 느리게 해요. 느려진 물귀신은 웅덩이를 못 남겨요."
