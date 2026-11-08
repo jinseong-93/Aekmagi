@@ -56,6 +56,7 @@
 - 캐릭터·배경·UI 그림, 그림 가져오기: guides/art.md
 - 연출·타격감·UI 반응: guides/juice-review.md
 - 테스트·봇·성능 측정: guides/testing.md
+- 내보내기(Windows exe·iOS TestFlight): guides/build.md
 - 범위 밖 아이디어가 떠오르면 구현하지 말고 IDEAS.md에 한 줄 적는다.
 
 ## 5. 테스트 실행 기준
@@ -95,4 +96,5 @@
 - unit_motion_returns_to_rest: 공격·피격·물기 몸짓은 끝나면 몸이 제자리로 돌아오고, 연달아 맞아도 어긋난 채로 남지 않는다.
 - units_do_not_overlap: 잡귀가 수호물 앞에서 물 때 그림이 크게 겹치지 않고 허공을 물지도 않으며, 커지는 잡귀는 줄 높이 제한을 넘지 않는다.
 - settings_persist_and_apply: 효과음·진동 설정이 저장되고, 효과음 끄기는 음소거·진동 끄기는 진동을 막으며, 설정 창은 멈춘 동안에도 눌린다.
+- export_includes_data: 내보내기 설정(iOS·Windows)마다 data/*.json을 넣고 테스트·테스트 도구는 뺀다.
 - (추가되는 대로 여기에)

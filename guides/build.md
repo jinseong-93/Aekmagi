@@ -1,0 +1,24 @@
+# guides/build.md — 내보내기(빌드) 하는 법 (사람이 할 때 연다)
+
+설정은 `game/export_presets.cfg`에 있다(iOS, Windows). 결과물은 `game/build/`(git에 안 올라감).
+두 설정 모두 `data/*.json`을 넣고 `tests/`·`addons/gut/`는 뺀다 — 테스트 `export_includes_data`가 지킨다.
+2026-11-08 클라우드에서 실제로 꾸러미를 내보내 data 25개 포함·테스트 0개를 확인했고, 꾸러미만으로 실행해 오류가 없었다.
+
+## Windows (.exe 하나로)
+1. Godot 4.7.2 에디터 → 편집기 메뉴 → **내보내기 템플릿 관리** → 다운로드·설치(처음 한 번, 약 1GB)
+2. 프로젝트 → **내보내기** → "Windows" 고르고 **프로젝트 내보내기** → `game/build/windows/Aekmagi.exe`
+3. exe 하나에 게임이 다 들어 있음(embed_pck). 다른 PC에 그 파일만 복사해 실행 가능
+
+## iOS (TestFlight)
+필요: Mac, Xcode, Apple 개발자 계정(연 $99).
+1. Mac에서 저장소를 받고 Godot 4.7.2로 `game/project.godot` 열기 → 내보내기 템플릿 설치(위와 같음)
+2. 프로젝트 → 내보내기 → "iOS":
+   - **App Store Team ID**: 개발자 계정의 팀 ID(10자리)
+   - **Bundle Identifier**: 지금은 임시값 `com.example.aekmagi` → 본인 것으로(예: `com.<이름>.aekmagi`). App Store Connect에 같은 값으로 앱 등록
+   - 화면 방향: 가로(왼쪽·오른쪽)만 켜져 있음
+3. **프로젝트 내보내기** → Xcode 프로젝트가 생김 → Xcode에서 열어 서명(Signing) 확인 → Product ▸ Archive → TestFlight로 업로드
+4. 처음 실행 때 확인: 튜토리얼이 나오고 1스테이지가 시작되면 데이터는 정상(데이터가 빠지면 화면이 비거나 카드가 없음)
+
+## 아이콘·이름
+- 앱 이름: 지금 "Aekmagi"(project.godot), Windows 제품명 "액막이". 바꾸려면 project.godot `config/name`
+- 아이콘: 아직 없음(기본 Godot 아이콘). Gemini로 1024×1024 그림을 뽑아 넣어야 함
