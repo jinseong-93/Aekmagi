@@ -26,7 +26,8 @@
     "spirit_max_height_cells",
     "main_menu",
     "amakki",
-    "scene_fade"
+    "scene_fade",
+    "lane_warning"
   ],
   "additionalProperties": false,
   "properties": {
@@ -724,6 +725,44 @@
         "color": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      }
+    },
+    "lane_warning": {
+      "type": "object",
+      "required": [
+        "start_cells",
+        "length_cells",
+        "max_alpha",
+        "pulse_hz_min",
+        "pulse_hz_max",
+        "amakki_hint_danger"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start_cells": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "length_cells": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pulse_hz_min": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pulse_hz_max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "amakki_hint_danger": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     }

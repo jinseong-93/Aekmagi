@@ -20,6 +20,7 @@ var _talisman_box: Panel
 var _cards: Array[CardView] = []
 var _remove_button: CardView
 var amakki_button: CardView
+var _hint_time := 0.0
 var _tip: Panel
 var _progress_label: Label
 var _progress_fill: ColorRect
@@ -253,6 +254,17 @@ func talisman_target() -> Vector2:
 	return _talisman_box.position + Vector2(_talisman_box.size.x * 0.5, 44)
 
 
+## 뚫릴 듯한 줄이 있고 액막이가 남았으면 액막이 버튼에 붉은 맥박 테두리(이미 고른 중이면 안 함).
+func _update_amakki_hint() -> void:
+	var cfg: Dictionary = lay.L["lane_warning"]
+	var d := 0.0
+	for v in LaneWarningView.lane_danger(sim, float(cfg["start_cells"])):
+		d = maxf(d, v)
+	var show := sim.amakki_left > 0 and d >= float(cfg["amakki_hint_danger"]) and _selected != UiStyle.AMAKKI_TOOL
+	_hint_time = _hint_time + get_process_delta_time() if show else 0.0
+	amakki_button.set_alert(LaneWarningView.pulse(_hint_time, d, cfg) if show else 0.0)
+
+
 func set_selected(card_id: String) -> void:
 	_selected = card_id
 
@@ -266,6 +278,7 @@ func _process(_delta: float) -> void:
 	_remove_button.refresh(0.0, true, _selected == UiStyle.REMOVE_TOOL)
 	amakki_button.set_tool_text(_amakki_text())
 	amakki_button.refresh(0.0, sim.amakki_left > 0, _selected == UiStyle.AMAKKI_TOOL)
+	_update_amakki_hint()
 	var total := sim.spirits_total_known()
 	var gone := sim.spirits_defeated
 	_progress_label.text = "물리친 잡귀 %d / %d" % [gone, total]

@@ -99,4 +99,5 @@
 - export_includes_data: 내보내기 설정(iOS·Windows)마다 data/*.json을 넣고 테스트·테스트 도구는 뺀다.
 - app_icon_valid: 프로젝트 아이콘이 정해져 있고 1024×1024 정사각형·불투명이다.
 - scene_fade_blocks_and_completes: 화면 전환은 막이 덮인 뒤 장면을 한 번만 바꾸고, 전환 중엔 탭을 막으며, 멈춤·슬로모션 중에도 끝난다. 장면 바꾸기는 모두 SceneFader를 거친다.
+- lane_warning_shows_danger: 막히지 않은 잡귀가 담장 가까이 오면 그 줄만 붉게 경고하고(가까울수록 진하게), 막힌 잡귀·끝난 판엔 안 하며, 액막이가 남았으면 액막이 버튼도 붉게 맥박친다.
 - (추가되는 대로 여기에)

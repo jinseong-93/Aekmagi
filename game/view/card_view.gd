@@ -17,6 +17,7 @@ var _cost: Label
 var _selected := false
 var _usable := true
 var _base_y := 0.0
+var _alert: Panel   # 붉은 테두리(액막이 버튼: 뚫릴 듯한 줄이 있을 때). 필요할 때 만듦
 
 const SELECT_LIFT_PX := 10.0
 
@@ -124,6 +125,27 @@ func _apply_style() -> void:
 	_bg.add_theme_stylebox_override("panel", UiStyle.box(Color("#3a2a20") if _usable else Color("#2a221d"), border, 6 if _selected else 3, 14))
 	modulate = Color.WHITE if _usable or _selected else Color(0.72, 0.72, 0.72)
 	position.y = _base_y - (SELECT_LIFT_PX if _selected else 0.0)
+
+
+## 붉은 테두리 세기 0~1(0이면 숨김). 맥박은 부르는 쪽이 값으로 넣어 준다.
+func set_alert(a: float) -> void:
+	if a <= 0.0:
+		if _alert:
+			_alert.visible = false
+		return
+	if _alert == null:
+		_alert = Panel.new()
+		_alert.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_alert.add_theme_stylebox_override("panel", UiStyle.box(Color.TRANSPARENT, UiStyle.DANGER, 5, 18))
+		_alert.position = Vector2(-6, -6)
+		_alert.size = size + Vector2(12, 12)
+		add_child(_alert)
+	_alert.visible = true
+	_alert.modulate.a = clampf(a, 0.0, 1.0)
+
+
+func alert_level() -> float:
+	return _alert.modulate.a if _alert and _alert.visible else 0.0
 
 
 ## 카드가 놓일 기본 y. 선택되면 그보다 조금 위로 올라온다.

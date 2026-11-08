@@ -127,6 +127,7 @@
     "mist_color": "#6f52b0",
     "mist_alpha": 0.5
   },
+  "lane_warning": {"start_cells": 2.0, "length_cells": 2.5, "max_alpha": 0.5, "pulse_hz_min": 1.0, "pulse_hz_max": 2.6, "amakki_hint_danger": 0.5},
   "scene_fade": {"out_sec": 0.18, "in_sec": 0.28, "color": "#1a110d"},
   "amakki": {
     "w": 40,

@@ -16,6 +16,7 @@ var _fx: Node2D
 var _views := {}            # uid → Node2D
 var _selected_card := ""
 var _bg_texture: Texture2D
+var lane_warning: LaneWarningView   # 줄 위험 경고(바닥 띠라 캐릭터보다 뒤)
 
 const BG_PATH := "res://assets/bg/yard_folk.png"   # 민속촌 마당(2026-11-08). 원본 art_raw/bg/yard_folk.png
 
@@ -31,6 +32,9 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	if ResourceLoader.exists(BG_PATH):
 		_bg_texture = load(BG_PATH)
 	_build_gate_mist()   # 캐릭터보다 뒤
+	lane_warning = LaneWarningView.new()
+	lane_warning.setup(sim, lay)
+	add_child(lane_warning)
 	for n in [_units, _shots, _drops, _fx]:
 		add_child(n)
 
