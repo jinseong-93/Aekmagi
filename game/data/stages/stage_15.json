@@ -25,58 +25,48 @@
       "lane": 3
     },
     {
-      "time": 59.5,
+      "time": 60.3,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 64.0,
+      "time": 65.6,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 68.5,
+      "time": 70.9,
       "spirit": "yagwanggwi",
       "lane": 3
     },
     {
-      "time": 73.0,
+      "time": 76.2,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 77.5,
+      "time": 81.5,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 82.0,
+      "time": 86.8,
       "spirit": "yagwanggwi",
       "lane": 0
     },
     {
-      "time": 86.5,
+      "time": 92.1,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 91.0,
+      "time": 97.4,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 95.5,
+      "time": 102.6,
       "spirit": "yagwanggwi",
-      "lane": 1
-    },
-    {
-      "time": 100.0,
-      "spirit": "egg_ghost",
-      "lane": 1
-    },
-    {
-      "time": 104.5,
-      "spirit": "honbul",
       "lane": 1
     },
     {
@@ -105,27 +95,17 @@
       "lane": 0
     },
     {
-      "time": 130.1,
+      "time": 131.0,
       "spirit": "yagwanggwi",
       "lane": 4
     },
     {
-      "time": 130.1,
+      "time": 131.0,
       "spirit": "yagwanggwi",
       "lane": 4
     },
     {
-      "time": 130.1,
-      "spirit": "yagwanggwi",
-      "lane": 4
-    },
-    {
-      "time": 130.2,
-      "spirit": "yagwanggwi",
-      "lane": 4
-    },
-    {
-      "time": 130.3,
+      "time": 131.1,
       "spirit": "yagwanggwi",
       "lane": 4
     },
@@ -140,114 +120,94 @@
       "lane": 0
     },
     {
-      "time": 201.0,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
       "time": 201.1,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 201.2,
       "spirit": "dueoksini",
       "lane": 2
     },
     {
-      "time": 202.0,
+      "time": 202.3,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 202.1,
+      "time": 202.4,
       "spirit": "yagwanggwi",
       "lane": 4
     },
     {
-      "time": 202.8,
+      "time": 203.3,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 202.9,
+      "time": 203.4,
       "spirit": "dueoksini",
       "lane": 1
     },
     {
-      "time": 203.7,
+      "time": 204.3,
       "spirit": "yagwanggwi",
       "lane": 3
     },
     {
-      "time": 203.9,
+      "time": 204.5,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 204.7,
+      "time": 205.5,
       "spirit": "dueoksini",
       "lane": 0
     },
     {
-      "time": 204.7,
+      "time": 205.5,
       "spirit": "honbul",
       "lane": 0
-    },
-    {
-      "time": 205.4,
-      "spirit": "egg_ghost",
-      "lane": 2
-    },
-    {
-      "time": 205.7,
-      "spirit": "yagwanggwi",
-      "lane": 2
     },
     {
       "time": 206.4,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 206.6,
+      "spirit": "yagwanggwi",
+      "lane": 2
+    },
+    {
+      "time": 207.6,
       "spirit": "dueoksini",
       "lane": 4
     },
     {
-      "time": 206.5,
+      "time": 207.6,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 207.4,
+      "time": 208.7,
       "spirit": "yagwanggwi",
       "lane": 1
     },
     {
-      "time": 207.4,
+      "time": 208.7,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 208.1,
+      "time": 209.5,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 208.3,
+      "time": 209.7,
       "spirit": "dueoksini",
       "lane": 3
-    },
-    {
-      "time": 209.0,
-      "spirit": "yagwanggwi",
-      "lane": 0
-    },
-    {
-      "time": 209.2,
-      "spirit": "egg_ghost",
-      "lane": 0
-    },
-    {
-      "time": 210.1,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
-      "time": 210.2,
-      "spirit": "dueoksini",
-      "lane": 2
     }
   ],
   "yard": "shrine"
