@@ -57,3 +57,30 @@ func test_bite_is_rate_limited() -> void:
 	var first: float = v._last_bite
 	v.bite()
 	assert_eq(v._last_bite, first, "간격 안에선 다시 안 물음")
+
+
+## 2026-11-09 손맛: 큰 피해일수록 크게 밀리고, 맞은 자세로 잠깐 멈췄다(히트스톱) 제자리로. 마지막 한 방은 번쩍·커졌다 사라짐.
+func test_hit_strength_scales_and_still_returns() -> void:
+	var small := _unit(true)
+	var big := _unit(true)
+	small.hit(BattleView.hit_strength(5.0, anim))
+	big.hit(BattleView.hit_strength(1800.0, anim))
+	assert_gt(big._body.position.x, small._body.position.x * 1.5, "큰 한 방이 훨씬 크게 밀림")
+	await wait_seconds(float(anim["hit_hold_sec"]) * 0.5)
+	assert_gt(big._body.position.x, 0.0, "맞은 자세로 잠깐 멈춤")
+	await wait_seconds(float(anim["hit_hold_sec"]) * float(anim["hit_strength_max"]) + float(anim["hit_push_sec"]) + 0.2)
+	_assert_rest(small, "약한 피격 뒤")
+	_assert_rest(big, "센 피격 뒤")
+
+
+func test_hit_strength_range() -> void:
+	assert_eq(BattleView.hit_strength(0.0, anim), float(anim["hit_strength_min"]), "체력이 늘어난 경우(피해 0)는 최소")
+	assert_eq(BattleView.hit_strength(99999.0, anim), float(anim["hit_strength_max"]), "상한")
+	assert_almost_eq(BattleView.hit_strength(float(anim["hit_ref_damage"]), anim), 1.0, 0.001, "기준 피해 = 1")
+
+
+func test_kill_pops_then_dissolves() -> void:
+	var v := _unit(true)
+	v.dissolve()
+	assert_gt(v._body.scale.x, 1.0, "마지막 한 방: 살짝 커짐")
+	assert_true(v._dying)

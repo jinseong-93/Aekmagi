@@ -169,7 +169,17 @@
         "muzzle_sec",
         "bite_interval_sec",
         "bite_lunge_px",
-        "bite_squash"
+        "bite_squash",
+        "hit_ref_damage",
+        "hit_strength_min",
+        "hit_strength_max",
+        "hit_hold_sec",
+        "spark_count",
+        "spark_px",
+        "spark_dist_px",
+        "spark_sec",
+        "kill_pop_scale",
+        "kill_hold_sec"
       ],
       "properties": {
         "breath_amp": {
@@ -371,6 +381,46 @@
         "bite_squash": {
           "type": "number",
           "minimum": 0
+        },
+        "hit_ref_damage": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hit_strength_min": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hit_strength_max": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hit_hold_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spark_count": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spark_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spark_dist_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spark_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "kill_pop_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "kill_hold_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     },

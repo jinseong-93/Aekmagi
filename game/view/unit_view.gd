@@ -155,16 +155,19 @@ func flash() -> void:
 	_flash_tween.tween_property(_body, "modulate", _tint, 0.1)
 
 
-## 피격: 번쩍 + 맞은 반대쪽으로 확 밀리며 납작해지고 뒤로 젖혀졌다가, 통 튀듯 제자리로(잡귀는 오른쪽으로 밀림).
+## 피격: 번쩍 + 맞은 반대쪽으로 확 밀리며 납작해지고 뒤로 젖혀졌다가, 그 자세로 아주 잠깐 멈춤(히트스톱) → 통 튀듯 제자리로.
+## strength: 피해 크기에 따른 세기(작은 가시 0.6 ~ 도깨비·소금 2.2) — 큰 한 방일수록 크게 밀리고 오래 멈춤(2026-11-09 손맛).
 ## 일반 사건이라 화면 흔들림은 없음. 연달아 맞으면 매번 새로 밀림(앞 몸짓을 끊음).
-func hit() -> void:
+func hit(strength: float = 1.0) -> void:
 	flash()
 	if _dying:
 		return
 	var back := 1.0 if is_spirit else -1.0   # 앞이 잡귀는 왼쪽, 수호물은 오른쪽 → 뒤는 그 반대
-	var k := float(_anim_cfg["hit_squash"])
-	_snap_to(Vector2(back * float(_anim_cfg["hit_push_px"]), 0.0), Vector2(1.0 - k, 1.0 + k * 0.6), back * float(_anim_cfg["hit_tilt"]))
-	_settle(float(_anim_cfg["hit_push_sec"]))
+	var k := float(_anim_cfg["hit_squash"]) * minf(strength, 1.6)
+	_snap_to(Vector2(back * float(_anim_cfg["hit_push_px"]) * strength, 0.0), Vector2(1.0 - k, 1.0 + k * 0.6), back * float(_anim_cfg["hit_tilt"]) * minf(strength, 1.6))
+	_motion_tween = create_tween()
+	_motion_tween.tween_interval(float(_anim_cfg["hit_hold_sec"]) * strength)
+	_settle_chain(float(_anim_cfg["hit_push_sec"]))
 
 
 ## 공격(쏘기): 쏘는 순간 앞으로 확 내밀며 납작(움츠렸다 뱉는 느낌) → 살짝 지나쳤다가 제자리(follow-through).
@@ -336,6 +339,13 @@ func dissolve() -> void:
 	_dying = true
 	_kill_motion()   # 공격·피격 몸짓이 퇴장 연출과 다투지 않게
 	_hp_back.visible = false
+	# 마지막 한 방: 하얗게 번쩍하며 살짝 커진 채 아주 잠깐 멈췄다가(kill_hold_sec) 사라지기 시작(2026-11-09 손맛)
+	_body.modulate = HIT_FLASH
+	_body.scale = Vector2.ONE * float(_anim_cfg["kill_pop_scale"])
+	var pop := create_tween()
+	pop.tween_interval(float(_anim_cfg["kill_hold_sec"]))
+	pop.tween_property(_body, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop.parallel().tween_property(_body, "modulate", _tint, 0.12)
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE_SHADER
 	mat.set_shader_parameter("edge_color", Color.html(_anim_cfg["dissolve_edge_color"]))

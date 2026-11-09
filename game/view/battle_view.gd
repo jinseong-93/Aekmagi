@@ -426,17 +426,28 @@ func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
 	_views[s.uid] = v
 
 
+var _last_hp := {}   # uid → 마지막으로 본 체력(피해 크기 = 차이 → 피격 세기)
+
+
+## 피격 세기: 피해 / hit_ref_damage를 min~max로. 커지는 잡귀(그슨대)처럼 체력이 늘어난 경우는 0 → 최소.
+static func hit_strength(damage: float, anim: Dictionary) -> float:
+	return clampf(damage / float(anim["hit_ref_damage"]), float(anim["hit_strength_min"]), float(anim["hit_strength_max"]))
+
+
 func _on_spirit_hit(s: BattleSim.Spirit) -> void:
 	var v: UnitView = _views.get(s.uid)
 	Audio.play_sfx("hit")
+	var dmg := maxf(float(_last_hp.get(s.uid, s.max_hp)) - s.hp, 0.0)
+	_last_hp[s.uid] = s.hp
 	if v:
-		v.hit()
+		v.hit(hit_strength(dmg, lay.L["anim"]))
 		v.show_hp(s.hp / s.max_hp)
 
 
 func _on_spirit_died(s: BattleSim.Spirit) -> void:
 	var v: UnitView = _views.get(s.uid)
 	_views.erase(s.uid)
+	_last_hp.erase(s.uid)
 	if v:
 		v.dissolve()
 
@@ -475,9 +486,35 @@ func _on_projectile_removed(p: BattleSim.Projectile) -> void:
 	var v: ProjectileView = _views.get(p.uid)
 	_views.erase(p.uid)
 	if v:
-		if p.hit:  # 일반 사건: 맞은 자리에 작은 불꽃만(흔들림 없음)
+		if p.hit:  # 일반 사건: 맞은 자리에 작은 불꽃 + 튀는 불티(흔들림 없음)
 			_impact(Vector2(lay.x_to_px(p.x), v.position.y), v.color)
+			_sparks(Vector2(lay.x_to_px(p.x), v.position.y), v.color)
 		v.queue_free()
+
+
+## 맞은 자리에서 불티 몇 개가 투사체 반대쪽(오른쪽 위·아래)으로 튐 — 맞은 힘이 보이게(2026-11-09 손맛).
+func _sparks(pos: Vector2, color: Color) -> void:
+	var anim: Dictionary = lay.L["anim"]
+	var n := int(anim["spark_count"])
+	var sec := float(anim["spark_sec"])
+	var dist := float(anim["spark_dist_px"])
+	for i in n:
+		var sp := ColorRect.new()
+		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sp.color = color.lightened(0.35)
+		var px := float(anim["spark_px"])
+		sp.size = Vector2(px, px * 0.6)
+		sp.pivot_offset = sp.size * 0.5
+		sp.position = pos - sp.size * 0.5
+		_fx.add_child(sp)
+		var a := lerpf(-0.9, 0.9, float(i) / maxf(n - 1, 1)) + stone_jitter(i, int(pos.x)) * 0.25   # 오른쪽 부채꼴(화면용 고정 흔들림)
+		var to := sp.position + Vector2(cos(a), sin(a)) * dist
+		sp.rotation = a
+		var t := create_tween().set_parallel()
+		t.tween_property(sp, "position", to, sec).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.tween_property(sp, "scale", Vector2(0.3, 0.3), sec)
+		t.tween_property(sp, "modulate:a", 0.0, sec).set_delay(sec * 0.4)
+		t.chain().tween_callback(sp.queue_free)
 
 
 func _impact(pos: Vector2, color: Color) -> void:
