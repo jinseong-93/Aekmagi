@@ -65,12 +65,22 @@ func _ready() -> void:
 		tutorial = TutorialView.new()
 		ui.add_child(tutorial)
 		tutorial.setup(sim, lay, hud, DataDB.tutorial)
+	# 새 잡귀·새 수호물 소개: 닫을 때까지 판을 흘리지 않음(로드맵 2c)
+	var intros := IntroCard.entries_for(stage_id, DataDB.get_stage(stage_id), DataDB.all, str(DataDB.tutorial.get("stage", "")))
+	if not intros.is_empty():
+		intro = IntroCard.new()
+		ui.add_child(intro)
+		intro.setup(intros, DataDB.all, vp, float(DataDB.balance["game_speed"]))
+		intro.closed.connect(func(): intro = null)
 
 
+var intro: IntroCard   # 새 잡귀·수호물 소개(열려 있을 때만)
 var sim_usec_last_frame := 0   # 성능 측정용: 이번 프레임에 시뮬레이션 계산에 쓴 시간(µs)
 
 
 func _process(delta: float) -> void:
+	if intro != null:
+		return   # 소개를 읽는 동안 판은 멈춰 있음
 	# 실제 1초에 게임 시간이 game_speed초 흐름(모든 것이 같이 빨라져 밸런스는 그대로).
 	# 2026-11-08 사용자: "게임 진행이 너무 느린것같아" → 1.5배
 	# 빨리 감기(2026-11-09 로드맵 2b): 틱을 더 자주 돌릴 뿐이라 판 결과는 같음(연출 Tween은 실제 시간 그대로)

@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func default_data() -> Dictionary:
-	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings(), "stars": {}}
+	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings(), "stars": {}, "seen_intros": []}
 
 
 ## 설정 기본값(배경음·효과음·진동 모두 켜짐). 예전 저장 파일에 없거나 일부만 있으면 이 값으로 채운다.
@@ -77,6 +77,19 @@ func record_stars(stage_id: String, earned: Array) -> bool:
 		data["stars"][stage_id] = merged
 		save()
 	return changed
+
+
+## 새 잡귀·수호물 소개를 이미 봤는지(로드맵 2c).
+func has_seen_intro(id: String) -> bool:
+	return data.get("seen_intros", []).has(id)
+
+
+func mark_intro_seen(id: String) -> void:
+	if not data.get("seen_intros") is Array:
+		data["seen_intros"] = []
+	if not data["seen_intros"].has(id):
+		data["seen_intros"].append(id)
+		save()
 
 
 func total_stars() -> int:
