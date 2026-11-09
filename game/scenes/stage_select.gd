@@ -168,11 +168,11 @@ func _make_slot(stage_id: String, number: int) -> Button:
 
 	if cleared:
 		b.add_child(_cleared_seal())
-		# 받은 별(왼쪽 아래 — 새 수호물 그림 아래)
+		# 받은 별: "나오는 잡귀" 글자 오른쪽 빈 곳(아래쪽은 새 수호물 그림·지킴 도장과 겹침 — 2026-11-09 화면 확인)
 		var got := SaveManager.get_stars(stage_id, DataDB.balance["stars"].size())
 		for i in got.size():
 			var st := StarIcon.make(got[i], STAR_PX)
-			st.position = Vector2(20 + i * (STAR_PX + 4), SLOT.y - STAR_PX - 12)
+			st.position = Vector2(SLOT.x - 18 - (got.size() - i) * (STAR_PX + 4), 74)
 			b.add_child(st)
 	if is_next:
 		var t := b.create_tween().set_loops()

@@ -92,6 +92,7 @@ func test_result_panel_shows_stars_and_saves() -> void:
 func test_stage_select_shows_stars() -> void:
 	SaveManager.mark_cleared("stage_01")
 	SaveManager.record_stars("stage_01", [true, true, false])
+	SaveManager.mark_cleared("stage_02")   # 새 수호물이 있는 칸
 	var sel: Node = load("res://scenes/stage_select.tscn").instantiate()
 	add_child_autofree(sel)
 	await wait_process_frames(2)
@@ -100,4 +101,15 @@ func test_stage_select_shows_stars() -> void:
 	for s in icons:
 		earned += int(s.earned)
 	assert_eq(earned, 2 + 1, "칸의 별 2개 + 제목 옆 큰 별")
+	# 칸 안의 다른 그림·글자(잡귀·새 수호물·지킴 도장)와 겹치지 않음 — 2026-11-09 새 수호물 그림과 겹쳤던 실수
+	for s in icons:
+		var slot: Control = s.get_parent()
+		if not slot is Button:
+			continue
+		for other in slot.get_children():
+			if other is Control and other != s and not other is StarIcon and other.visible:
+				var o_rect := Rect2(other.position, other.size)
+				if other.rotation != 0.0:
+					o_rect = o_rect.grow(12)
+				assert_false(Rect2(s.position, s.size).intersects(o_rect), "별이 %s와 겹침" % other.name)
 	assert_string_contains(sel.star_total.text, "2 / %d" % (DataDB.stage_order.size() * DataDB.balance["stars"].size()))
