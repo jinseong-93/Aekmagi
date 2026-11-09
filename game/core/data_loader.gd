@@ -89,6 +89,47 @@ static func load_all() -> Dictionary:
 	return out
 
 
+## 출진 준비 추천 카드(2026-11-09 마당 2 — 카드가 loadout_max보다 많을 때). 사람의 기본 선택과 봇이 같은 규칙을 쓴다:
+## ① 부적을 만드는 카드 ② 기본 공격 카드(가장 먼저 열린 shoot) ③ 이 스테이지 잡귀를 푸는 카드(spirits.countered_by, 처음 나오는 순서)
+## ④ 남은 자리는 가장 최근에 열린 카드부터. 결과는 열린 순서로 정렬.
+static func recommend_loadout(stage: Dictionary, guardians: Dictionary, spirits: Dictionary, max_n: int) -> Array:
+	var cards: Array = stage["cards"]
+	if cards.size() <= max_n:
+		return cards.duplicate()
+	var picked: Array = []
+	var add := func(id: String) -> void:
+		if picked.size() < max_n and cards.has(id) and not picked.has(id):
+			picked.append(id)
+	var by_unlock := cards.duplicate()
+	by_unlock.sort_custom(func(a, b): return int(guardians[a]["unlock_stage"]) < int(guardians[b]["unlock_stage"]))
+	for id in by_unlock:
+		if _has_ability(guardians[id], "produce"):
+			add.call(id)
+			break
+	for id in by_unlock:
+		if _has_ability(guardians[id], "shoot") and not _has_ability(guardians[id], "slow"):
+			add.call(id)
+			break
+	var seen: Array = []
+	for ev in stage.get("spawns", []):
+		if not seen.has(ev["spirit"]):
+			seen.append(ev["spirit"])
+	for sid in seen:
+		for id in spirits.get(sid, {}).get("countered_by", []):
+			add.call(id)
+	for i in range(by_unlock.size() - 1, -1, -1):
+		add.call(by_unlock[i])
+	picked.sort_custom(func(a, b): return by_unlock.find(a) < by_unlock.find(b))
+	return picked
+
+
+static func _has_ability(def: Dictionary, type: String) -> bool:
+	for a in def.get("abilities", []):
+		if a["type"] == type:
+			return true
+	return false
+
+
 ## "stage_03" → 3
 static func stage_number(stage_id: String) -> int:
 	return int(stage_id.get_slice("_", 1))

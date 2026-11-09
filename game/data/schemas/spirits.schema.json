@@ -84,6 +84,12 @@
           "lore": {
             "type": "string",
             "minLength": 1
+          },
+          "countered_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

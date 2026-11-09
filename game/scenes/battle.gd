@@ -15,9 +15,23 @@ var stage_id := ""
 var _acc := 0.0
 
 
+## 이 판에 쓸 스테이지: 카드는 출진 준비에서 고른 것(이 스테이지 것일 때), 없으면 추천 카드(카드가 적은 판은 전부).
+static func battle_stage(id: String) -> Dictionary:
+	var st: Dictionary = DataDB.get_stage(id).duplicate()
+	var chosen: Array = []
+	if GameState.current_stage_id == id:
+		for c in GameState.selected_cards:
+			if st["cards"].has(c):
+				chosen.append(c)
+	if chosen.is_empty():
+		chosen = DataLoader.recommend_loadout(st, DataDB.guardians, DataDB.spirits, int(DataDB.balance["loadout_max"]))
+	st["cards"] = chosen
+	return st
+
+
 func _ready() -> void:
 	stage_id = GameState.current_stage_id if GameState.current_stage_id != "" else DEFAULT_STAGE
-	sim = BattleSim.new(DataDB.all, DataDB.get_stage(stage_id))
+	sim = BattleSim.new(DataDB.all, battle_stage(stage_id))
 	var vp := get_viewport().get_visible_rect().size
 	lay = BattleLayout.new(DataDB.layout, sim.rows, sim.cols, vp, _safe_left_px(vp))
 

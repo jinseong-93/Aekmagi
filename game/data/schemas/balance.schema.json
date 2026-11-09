@@ -8,7 +8,8 @@
     "game_speed",
     "amakki",
     "stars",
-    "fast_forward_scale"
+    "fast_forward_scale",
+    "loadout_max"
   ],
   "additionalProperties": false,
   "properties": {
@@ -140,6 +141,10 @@
     "fast_forward_scale": {
       "type": "number",
       "exclusiveMinimum": 1
+    },
+    "loadout_max": {
+      "type": "integer",
+      "minimum": 1
     }
   }
 }

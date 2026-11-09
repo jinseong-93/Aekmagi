@@ -12,9 +12,12 @@ static func make(spawns: Array = [], cards: Array = ["talisman_stand", "haetae"]
 	return BattleSim.new(defs, stage)
 
 
+## 카드는 사람이 기본으로 받는 추천 카드(카드가 loadout_max보다 많은 판) — 봇도 사람과 같은 손패로 잰다.
 static func make_stage(stage_id: String, seed_value: int = -1) -> BattleSim:
 	var defs := DataLoader.load_all()
-	return BattleSim.new(defs, defs["stages"][stage_id], seed_value)
+	var st: Dictionary = defs["stages"][stage_id].duplicate()
+	st["cards"] = DataLoader.recommend_loadout(st, defs["guardians"], defs["spirits"], int(defs["balance"]["loadout_max"]))
+	return BattleSim.new(defs, st, seed_value)
 
 
 ## 잡귀를 원하는 위치에 바로 놓는다(테스트 준비용).

@@ -273,5 +273,11 @@ func _cleared_seal() -> Control:
 func _start(stage_id: String) -> void:
 	if SceneFader.busy:
 		return
-	GameState.start_stage(stage_id, PackedStringArray(DataDB.get_stage(stage_id)["cards"]))
+	var cards: Array = DataDB.get_stage(stage_id)["cards"]
+	if cards.size() > int(DataDB.balance["loadout_max"]):
+		# 카드가 많은 판(마당 2): 출진 준비에서 고르고 들어감
+		GameState.start_stage(stage_id, PackedStringArray())
+		SceneFader.go_to("res://scenes/loadout.tscn")
+		return
+	GameState.start_stage(stage_id, PackedStringArray(cards))
 	SceneFader.go_to("res://scenes/battle.tscn")

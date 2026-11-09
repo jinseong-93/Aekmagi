@@ -170,15 +170,15 @@ func test_camera_at_rest_matches_no_camera() -> void:
 # QA ui_text_no_overflow: 정보 창의 글자가 창 안에 들어간다(2026-11-08 장승 설명 둘째 줄이 잘렸던 실수).
 # 카드(수호물 전부) + 놓인 수호물 + 잡귀 전부.
 func test_info_text_fits_for_every_guardian_and_spirit() -> void:
-	GameState.current_stage_id = DataDB.stage_order[-1]   # 마지막 스테이지 = 모든 카드
+	GameState.current_stage_id = DataDB.stage_order[-1]
 	var full: Node2D = load("res://scenes/battle.tscn").instantiate()
 	add_child_autofree(full)
 	await wait_process_frames(2)
 	GameState.clear()
 	var sim: BattleSim = full.sim
 	var checks := []
+	# 카드 정보 창은 카드바에 없는 카드도 띄울 수 있음(출진 준비로 손패가 줄어도 모든 수호물을 검사 — 2026-11-09)
 	for id in DataDB.guardians:
-		assert_true(sim.card_cooldowns.has(id), "마지막 스테이지에 %s 카드가 있어야 검사 가능" % id)
 		checks.append(func(): full.hud.show_card_info(id))
 	for id in DataDB.spirits:
 		var s := sim._spawn_spirit(id, 2, 7.0)

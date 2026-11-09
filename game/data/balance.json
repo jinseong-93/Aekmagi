@@ -2,6 +2,7 @@
   "tick_hz": 30,
   "game_speed": 1.5,
   "fast_forward_scale": 2.0,
+  "loadout_max": 6,
   "grid": { "rows": 5, "cols": 9 },
   "economy": {
     "start_talisman": 150,

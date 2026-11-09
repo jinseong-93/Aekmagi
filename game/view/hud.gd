@@ -158,7 +158,7 @@ func _build_bar() -> void:
 	set_fast(false)
 
 	# 잡귀 진행 (빨리 감기 버튼 왼쪽)
-	_progress_w = 300.0
+	_progress_w = 230.0   # 마당 2에서 카드 6장 + 거두기 + 액막이가 들어가게(2026-11-09 300→230)
 	var px := fast_button.position.x - _progress_w - 32.0
 	_progress_label = UiStyle.label("", 26, UiStyle.TEXT, 4)
 	_progress_label.size = Vector2(_progress_w, 40)
