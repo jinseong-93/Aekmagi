@@ -124,7 +124,7 @@
     "boss_zoom_in_sec": 0.35,
     "boss_zoom_hold_sec": 0.9,
     "boss_zoom_out_sec": 0.6,
-    "hit_ref_damage": 30,
+    "hit_ref_damage": 20,
     "hit_strength_min": 0.6,
     "hit_strength_max": 2.2,
     "hit_hold_sec": 0.045,

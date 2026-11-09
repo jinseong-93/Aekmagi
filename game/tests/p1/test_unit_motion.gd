@@ -84,3 +84,9 @@ func test_kill_pops_then_dissolves() -> void:
 	v.dissolve()
 	assert_gt(v._body.scale.x, 1.0, "마지막 한 방: 살짝 커짐")
 	assert_true(v._dying)
+
+
+## 기본 공격(해태 한 방)은 세기 1 이상 — 손맛을 넣다가 평소 피격이 오히려 약해졌던 실수(2026-11-09) 막기
+func test_basic_hit_not_weaker_than_before() -> void:
+	var dmg := float(DataDB.guardians["haetae"]["abilities"][0]["damage"])
+	assert_gte(BattleView.hit_strength(dmg, anim), 1.0)
