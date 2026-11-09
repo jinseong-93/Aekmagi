@@ -52,6 +52,11 @@ func _ready() -> void:
 	esc.pressed.connect(func(): close_menu() if get_tree().paused else open_menu())
 	add_child(esc)
 	sim.battle_ended.connect(_on_battle_ended)
+	# 음악: 큰 웨이브 경고·우두머리 등장 → 긴장 곡으로 겹쳐 넘어감, 판이 끝나거나 화면을 떠나면 원래 곡
+	# (2026-11-09 사용자: "1번 음악 진행해줘")
+	sim.big_wave_warning.connect(_on_big_wave_music)
+	sim.spirit_spawned.connect(_on_spawn_music)
+	Audio.play_music_role("autoplay")   # 앞 판이 긴장 곡에서 끝났어도 새 판은 원래 곡으로
 	if TutorialView.should_show(stage_id, DataDB.tutorial):
 		tutorial = TutorialView.new()
 		ui.add_child(tutorial)
@@ -122,7 +127,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+func _on_big_wave_music(_label: String) -> void:
+	Audio.play_music_role("tense")
+
+
+func _on_spawn_music(s: BattleSim.Spirit) -> void:
+	if sim.spirit_defs[s.def_id].get("boss", false):
+		Audio.play_music_role("tense")
+
+
 func _on_battle_ended(won: bool, _row: int) -> void:
+	Audio.play_music_role("autoplay")
 	_select("")
 	Haptics.buzz("win" if won else "lose", DataDB.layout)
 	Audio.play_sfx("win" if won else "lose")
@@ -160,6 +175,7 @@ func _end_slowmo() -> void:
 
 ## 슬로모션 도중 화면을 떠나도 게임 속도가 느린 채로 남지 않게.
 func _exit_tree() -> void:
+	Audio.play_music_role("autoplay")
 	if get_tree().paused:
 		get_tree().paused = false   # 멈춘 채로 다른 화면에 가면 그 화면이 얼어 버림
 	if _time_scale_before_slowmo >= 0.0:

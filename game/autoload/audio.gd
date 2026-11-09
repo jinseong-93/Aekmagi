@@ -9,6 +9,7 @@ const SFX_DIR := "res://assets/sfx"
 const BUS := "SFX"
 const MUSIC_DIR := "res://assets/music"
 const MUSIC_BUS := "Music"
+const SILENT_DB := -60.0
 
 var _cfg: Dictionary = {}
 var _streams: Dictionary = {}       # 이름 → AudioStream (없으면 null)
@@ -17,6 +18,8 @@ var _players: Array[AudioStreamPlayer] = []
 var _rng := RandomNumberGenerator.new()   # 화면·소리 전용(게임 결과와 무관)
 var music_player: AudioStreamPlayer
 var music_name := ""
+var _music_fading: AudioStreamPlayer   # 넘어갈 때 줄어드는 앞 곡
+var _fade_tween: Tween
 
 
 func _ready() -> void:
@@ -30,10 +33,8 @@ func _ready() -> void:
 	if AudioServer.get_bus_index(MUSIC_BUS) < 0:
 		AudioServer.add_bus()
 		AudioServer.set_bus_name(AudioServer.bus_count - 1, MUSIC_BUS)
-	music_player = AudioStreamPlayer.new()
-	music_player.bus = MUSIC_BUS
-	music_player.process_mode = Node.PROCESS_MODE_ALWAYS   # 잠깐 멈춤 메뉴에서도 음악은 흐름
-	add_child(music_player)
+	music_player = _make_music_player()
+	_music_fading = _make_music_player()
 	# 설정(효과음 끄기): 채널째 음소거 → 울리던 소리도 바로 멈춤
 	apply_settings()
 	SaveManager.settings_changed.connect(apply_settings)
@@ -48,8 +49,17 @@ func apply_settings() -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(MUSIC_BUS), not SaveManager.get_setting("music"))
 
 
+func _make_music_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = MUSIC_BUS
+	p.process_mode = Node.PROCESS_MODE_ALWAYS   # 잠깐 멈춤 메뉴에서도 음악은 흐름
+	add_child(p)
+	return p
+
+
 ## 배경음 틀기(이미 그 곡이면 그대로 — 화면이 바뀌어도 처음부터 다시 안 함). 반복 재생.
-func play_music(track: String) -> bool:
+## fade_sec > 0이면 앞 곡을 줄이며 새 곡을 키움(겹쳐 넘어가기). 실제 시간으로(멈춤·슬로모션과 무관).
+func play_music(track: String, fade_sec: float = 0.0) -> bool:
 	if track == music_name and music_player.playing:
 		return true
 	var c: Dictionary = _cfg.get("music", {}).get("tracks", {}).get(track, {})
@@ -59,11 +69,34 @@ func play_music(track: String) -> bool:
 	var s: AudioStream = load(path)
 	if s is AudioStreamOggVorbis:
 		s.loop = true
-	music_player.stream = s
-	music_player.volume_db = float(c["volume_db"])
-	music_player.play()
+	var target := float(c["volume_db"])
+	if _fade_tween:
+		_fade_tween.kill()
+	_music_fading.stop()
+	if fade_sec > 0.0 and music_player.playing:
+		# 지금 곡을 줄어드는 쪽으로 넘기고, 새 곡은 아주 작게 시작해 키움
+		var old := music_player
+		music_player = _music_fading
+		_music_fading = old
+		music_player.stream = s
+		music_player.volume_db = SILENT_DB
+		music_player.play()
+		_fade_tween = music_player.create_tween().set_parallel().set_ignore_time_scale(true)
+		_fade_tween.tween_property(music_player, "volume_db", target, fade_sec).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_fade_tween.tween_property(_music_fading, "volume_db", SILENT_DB, fade_sec).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_fade_tween.chain().tween_callback(_music_fading.stop)
+	else:
+		music_player.stream = s
+		music_player.volume_db = target
+		music_player.play()
 	music_name = track
 	return true
+
+
+## data/audio.json music의 이름표(autoplay·tense 등)로 곡 틀기.
+func play_music_role(role: String) -> bool:
+	var m: Dictionary = _cfg.get("music", {})
+	return play_music(str(m.get(role, "")), float(m.get("crossfade_sec", 0.0)))
 
 
 func is_music_muted() -> bool:

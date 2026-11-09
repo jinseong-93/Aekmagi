@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """배경음 합성기: 해질녘 마당 — 굿거리 장단(12/8) 위에 가야금 가락, 평조(솔라도레미) 5음.
+긴장 곡(yard_tense): 큰 웨이브·보스 때 — 자진모리처럼 빠른 장단, 계면조(라 중심, 구슬픈 조) 가락, 2장단마다 징.
 
 외부 소리 없이 숫자로 만든 소리(CREDITS: 자체 제작). 같은 입력이면 항상 같은 파일.
 이음새 없이 반복되게: 끝에서 울리던 소리(꼬리)는 앞쪽에 겹쳐 넣는다.
 나중에 더 좋은 음악으로 바꾸려면 game/assets/music/<이름>.ogg 파일만 바꿔 넣으면 된다.
 
-  python3 tools/make_bgm.py      # game/assets/music/yard.ogg (ffmpeg 없으면 .wav)
+  python3 tools/make_bgm.py            # 두 곡 모두: game/assets/music/yard.ogg, yard_tense.ogg (ffmpeg 없으면 .wav)
+  python3 tools/make_bgm.py yard_tense # 한 곡만
 필요: numpy, (ogg로 줄이려면) ffmpeg
 """
 from __future__ import annotations
@@ -81,9 +83,41 @@ def janggu(kind: str) -> np.ndarray:
     return sx.lowpass(sx.wood_tok(0.66, 0.05), 2200) * 0.18   # deok_s: 여린 덕
 
 
-def render() -> np.ndarray:
+# ---------------------------------------------------------------- 긴장 곡 (2026-11-09 사용자: "1번 음악 진행해줘" — 큰 웨이브·보스 때)
+# 자진모리처럼 빠르게(8분 0.2초, 한 장단 2.4초), 계면조: 라(A)를 중심으로 미·라·도·레, 떨고 밀어 올리는 꾸밈을 많이
+TENSE_EIGHTH = 0.2
+TENSE_MELODY = [
+    (0, 0, "A4", 2, ""), (0, 2, "A4", 1, ""), (0, 3, "C5", 2, ""), (0, 5, "A4", 1, ""), (0, 6, "E5", 3, "u"), (0, 9, "D5", 2, ""), (0, 11, "C5", 1, ""),
+    (1, 0, "A4", 3, ""), (1, 3, "E4", 3, ""), (1, 6, "A4", 6, "v"),
+    (2, 0, "C5", 2, ""), (2, 2, "C5", 1, ""), (2, 3, "D5", 2, ""), (2, 5, "C5", 1, ""), (2, 6, "E5", 2, ""), (2, 8, "D5", 1, ""), (2, 9, "C5", 2, ""), (2, 11, "A4", 1, ""),
+    (3, 0, "E5", 3, "u"), (3, 3, "D5", 3, ""), (3, 6, "C5", 3, ""), (3, 9, "A4", 3, "v"),
+    (4, 0, "E5", 2, ""), (4, 2, "E5", 1, ""), (4, 3, "D5", 2, ""), (4, 5, "C5", 1, ""), (4, 6, "D5", 3, ""), (4, 9, "E5", 3, "v"),
+    (5, 0, "C5", 2, ""), (5, 2, "A4", 1, ""), (5, 3, "C5", 2, ""), (5, 5, "D5", 1, ""), (5, 6, "E5", 6, "v"),
+    (6, 0, "D5", 2, ""), (6, 2, "C5", 1, ""), (6, 3, "A4", 2, ""), (6, 5, "C5", 1, ""), (6, 6, "A4", 3, ""), (6, 9, "E4", 3, ""),
+    (7, 0, "A4", 3, "u"), (7, 3, "C5", 3, ""), (7, 6, "A4", 6, "v"),
+]
+TENSE_BASS = [(b, p, "A3" if p in (0, 6) else "E3") for b in range(BARS) for p in (0, 3, 6, 9)]   # 박마다 라·미로 몰아침
+TENSE_JANGGU = [(0, "deong"), (2, "deok"), (3, "kung"), (5, "deok"), (6, "deong"), (8, "deok"), (9, "kung"),
+                (10, "deok_s"), (11, "deok")]
+TENSE_GONG_BARS = (0, 2, 4, 6)   # 2장단마다 징
+
+TRACKS = {
+    "yard": {"eighth": EIGHTH, "melody": MELODY, "bass": BASS, "janggu": JANGGU, "gong_bars": (), "bass_len": 6, "bass_gain": 0.28},
+    "yard_tense": {"eighth": TENSE_EIGHTH, "melody": TENSE_MELODY, "bass": TENSE_BASS, "janggu": TENSE_JANGGU,
+                   "gong_bars": TENSE_GONG_BARS, "bass_len": 3, "bass_gain": 0.3},
+}
+
+
+def loop_sec(track: str = "yard") -> float:
+    return TRACKS[track]["eighth"] * 12 * BARS
+
+
+def render(track: str = "yard") -> np.ndarray:
+    t = TRACKS[track]
+    eighth = t["eighth"]
+    bar_sec = eighth * 12
     sx.rng = np.random.default_rng(20261108)   # 잡음(손끝·북 가죽)도 매번 같게
-    n = int(SR * (LOOP_SEC + TAIL_SEC))
+    n = int(SR * (loop_sec(track) + TAIL_SEC))
     out = np.zeros(n)
 
     def put(start_sec: float, x: np.ndarray, gain: float) -> None:
@@ -91,15 +125,17 @@ def render() -> np.ndarray:
         m = min(len(x), n - i)
         out[i:i + m] += x[:m] * gain
 
-    for bar, pos, note, dur, orn in MELODY:
-        put(bar * BAR + pos * EIGHTH, pluck(NOTE[note], dur * EIGHTH, orn), 0.5)
-    for bar, pos, note in BASS:
-        put(bar * BAR + pos * EIGHTH, pluck(NOTE[note], 6 * EIGHTH, "", bright=0.6), 0.28)
+    for bar, pos, note, dur, orn in t["melody"]:
+        put(bar * bar_sec + pos * eighth, pluck(NOTE[note], dur * eighth, orn), 0.5)
+    for bar, pos, note in t["bass"]:
+        put(bar * bar_sec + pos * eighth, pluck(NOTE[note], t["bass_len"] * eighth, "", bright=0.6), t["bass_gain"])
     for bar in range(BARS):
-        for pos, kind in JANGGU:
-            put(bar * BAR + pos * EIGHTH, janggu(kind), 1.0)
+        for pos, kind in t["janggu"]:
+            put(bar * bar_sec + pos * eighth, janggu(kind), 1.0)
+    for bar in t["gong_bars"]:
+        put(bar * bar_sec, sx.gong(98, 2.6, 0.015), 0.3)
     # 이음새: 끝을 넘은 꼬리를 앞으로 겹침 → 반복될 때 끊김 없음
-    loop_n = int(SR * LOOP_SEC)
+    loop_n = int(SR * loop_sec(track))
     loop = out[:loop_n].copy()
     tail = out[loop_n:]
     loop[:len(tail)] += tail
@@ -139,14 +175,19 @@ def write(x: np.ndarray, name: str = "yard") -> Path:
     return wav
 
 
-def main() -> int:
-    x = render()
-    warns = check(x)
-    path = write(x)
-    rms = 20 * np.log10(np.sqrt(np.mean(x ** 2)))
-    print(f"[{'확인 필요' if warns else 'OK'}] {path.relative_to(ROOT)}: {len(x) / SR:.1f}초, RMS {rms:.1f}dB {' '.join(warns)}")
-    return 1 if warns else 0
+def main(names: list[str]) -> int:
+    bad = 0
+    for name in TRACKS:
+        if names and name not in names:
+            continue
+        x = render(name)
+        warns = check(x)
+        path = write(x, name)
+        rms = 20 * np.log10(np.sqrt(np.mean(x ** 2)))
+        print(f"[{'확인 필요' if warns else 'OK'}] {path.relative_to(ROOT)}: {len(x) / SR:.1f}초, RMS {rms:.1f}dB {' '.join(warns)}")
+        bad += bool(warns)
+    return bad
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

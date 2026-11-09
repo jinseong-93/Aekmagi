@@ -28,6 +28,17 @@ class MakeBgmTest(unittest.TestCase):
             self.assertLess(bar, make_bgm.BARS)
         self.assertEqual(make_bgm.MELODY[-1][2][0], "G", "끝은 으뜸음(솔)으로 — 처음으로 자연스럽게 돌아감")
 
+    def test_tense_track(self):
+        """긴장 곡(2026-11-09): 수치 검사 통과, 원래 곡보다 빠르고(장단이 짧음) 북·장구가 촘촘, 라(A) 중심 계면조."""
+        x = make_bgm.render("yard_tense")
+        self.assertEqual(make_bgm.check(x), [])
+        self.assertLess(make_bgm.TRACKS["yard_tense"]["eighth"], make_bgm.TRACKS["yard"]["eighth"])
+        self.assertGreater(len(make_bgm.TENSE_JANGGU), len(make_bgm.JANGGU))
+        for bar, pos, note, dur, _ in make_bgm.TENSE_MELODY:
+            self.assertIn(note[0], {"A", "C", "D", "E"}, note)
+            self.assertLessEqual(pos + dur, 12)
+        self.assertEqual(make_bgm.TENSE_MELODY[-1][2][0], "A", "라로 끝나 처음으로 돌아감")
+
     def test_deterministic(self):
         self.assertTrue(np.array_equal(self.x, make_bgm.render()))
 

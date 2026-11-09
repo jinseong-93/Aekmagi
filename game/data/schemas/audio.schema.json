@@ -49,6 +49,8 @@
       "type": "object",
       "required": [
         "autoplay",
+        "tense",
+        "crossfade_sec",
         "tracks"
       ],
       "additionalProperties": false,
@@ -70,6 +72,13 @@
               }
             }
           }
+        },
+        "tense": {
+          "type": "string"
+        },
+        "crossfade_sec": {
+          "type": "number",
+          "minimum": 0
         }
       }
     }
