@@ -1,0 +1,214 @@
+{
+  "id": "stage_13",
+  "name": "13. 두억시니 장사",
+  "seed": 13013,
+  "big_waves": [
+    {
+      "time": 194,
+      "label": "두억시니가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 22,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 40,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 60.0,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 66.0,
+      "spirit": "dueoksini",
+      "lane": 3
+    },
+    {
+      "time": 72.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 78.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 84.0,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 90.0,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 96.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 102.0,
+      "spirit": "dueoksini",
+      "lane": 3
+    },
+    {
+      "time": 108.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 114.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 130.0,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 138.0,
+      "spirit": "dueoksini",
+      "lane": 3
+    },
+    {
+      "time": 146.0,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 154.0,
+      "spirit": "dueoksini",
+      "lane": 4
+    },
+    {
+      "time": 162.0,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 170.0,
+      "spirit": "dueoksini",
+      "lane": 3
+    },
+    {
+      "time": 200.1,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 200.1,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 201.0,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 201.1,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 202.0,
+      "spirit": "dueoksini",
+      "lane": 4
+    },
+    {
+      "time": 202.1,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 203.0,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 203.2,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 204.1,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 204.2,
+      "spirit": "dueoksini",
+      "lane": 3
+    },
+    {
+      "time": 205.0,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 205.2,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 206.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 206.0,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 207.1,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 207.1,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 208.2,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 208.2,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 209.0,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 209.1,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 210.2,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 210.2,
+      "spirit": "dueoksini",
+      "lane": 0
+    }
+  ],
+  "yard": "shrine"
+}

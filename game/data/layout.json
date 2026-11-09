@@ -23,7 +23,14 @@
     "water_ghost": "#4f8f9a",
     "dokkaebi": "#d9772b",
     "geuseundae": "#3a2f5c",
-    "shadow_small": "#5a4f80"
+    "shadow_small": "#5a4f80",
+    "eomnamu": "#8b6a3e",
+    "chae": "#d9a54a",
+    "salt_jar": "#6b4430",
+    "dueoksini": "#6f8098",
+    "yagwanggwi": "#2e3560",
+    "bulgasari": "#55606e",
+    "imugi": "#2f6f73"
   },
   "projectile_colors": {
     "default": "#ff7a1f",
@@ -128,6 +135,8 @@
     "mist_alpha": 0.5
   },
   "lane_warning": {"start_cells": 2.0, "length_cells": 2.5, "max_alpha": 0.5, "pulse_hz_min": 1.0, "pulse_hz_max": 2.6, "amakki_hint_danger": 0.5},
+  "yard2_fx": {"thorn_color": "#f3e3b8", "salt_color": "#ffffff", "salt_grains": 9, "salt_sec": 0.45, "count_text": "하나, 둘, 셋…", "count_color": "#fff1d0", "steal_text": "부적 -%d", "steal_color": "#ff6b5a", "hop_sec": 0.35, "hop_arc_px": 40, "dust_color": "#b9ae9a"},
+  "yards": {"folk": {"name": "해질녘 마당", "bg": "yard_folk", "gate_frac": 0.709, "usable_frac": 0.94}, "shrine": {"name": "산속 서낭당", "bg": "shrine", "gate_frac": 0.71, "usable_frac": 0.94}},
   "scene_fade": {"out_sec": 0.18, "in_sec": 0.28, "color": "#1a110d"},
   "amakki": {
     "w": 40,
@@ -145,7 +154,9 @@
     "geuseundae": 1.2,
     "shadow_small": 0.7,
     "honbul": 0.8,
-    "water_ghost": 1.15
+    "water_ghost": 1.15,
+    "bulgasari": 0.85,
+    "imugi": 1.25
   },
   "glow": {
     "honbul": {

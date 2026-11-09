@@ -25,7 +25,9 @@ func after_each() -> void:
 
 
 func test_open_locked_cleared_next() -> void:
-	assert_eq(screen.slots.size(), DataDB.stage_order.size())
+	assert_eq(screen.slots.size(), 10, "한 마당(탭)에 10칸")
+	assert_eq(screen.current_yard, "folk", "다음 마당이 마당 1에 있으면 마당 1 탭")
+	assert_true(screen.tabs["shrine"].disabled, "마당 1을 다 못 지키면 마당 2 탭은 잠김")
 	assert_false(screen.slots["stage_01"].disabled, "1 열림")
 	assert_false(screen.slots["stage_03"].disabled, "2를 지켰으니 3 열림")
 	assert_true(screen.slots["stage_04"].disabled, "4는 잠김")
@@ -62,3 +64,23 @@ func test_background_hides_watermark() -> void:
 	var bg: TextureRect = screen.bg
 	assert_lte(bg.position.x, 0.0)
 	assert_gte(bg.position.x + bg.size.x * usable, vp.x - 0.5, "워터마크 자리는 화면 밖")
+
+
+## 2026-11-09 마당 2: 탭으로 마당을 바꾸면 그 마당의 10칸(11~20)이 나오고, 마당 1을 다 지키면 마당 2 탭이 열린다.
+func test_yard_tabs_switch() -> void:
+	for i in 10:
+		SaveManager.mark_cleared(DataDB.stage_order[i])
+	var s2: Control = load("res://scenes/stage_select.tscn").instantiate()
+	add_child_autofree(s2)
+	await wait_seconds(0.5)
+	assert_eq(s2.current_yard, "shrine", "다음에 할 마당(11)이 있는 탭으로 시작")
+	assert_false(s2.tabs["shrine"].disabled)
+	assert_true(s2.slots.has("stage_11") and s2.slots.has("stage_20"))
+	assert_false(s2.slots["stage_11"].disabled, "11 열림")
+	s2.tabs["folk"].pressed.emit()
+	await wait_process_frames(2)
+	assert_true(s2.slots.has("stage_01") and not s2.slots.has("stage_11"), "마당 1 탭")
+	for id in s2.slots:
+		var r: Rect2 = s2.slots[id].get_global_rect()
+		for t in s2.tabs.values():
+			assert_false(r.intersects(t.get_global_rect()), "탭이 칸과 안 겹침")

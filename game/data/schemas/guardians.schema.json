@@ -62,7 +62,10 @@
                     "slow",
                     "smash",
                     "produce",
-                    "block"
+                    "block",
+                    "thorns",
+                    "count_stop",
+                    "salt"
                   ]
                 }
               }

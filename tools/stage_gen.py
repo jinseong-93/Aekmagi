@@ -21,6 +21,7 @@ STAGE_DIR = ROOT / "game/data/stages"
 LANES = 5
 
 E, H, W, G = "egg_ghost", "honbul", "water_ghost", "geuseundae"
+D, Y, B, I = "dueoksini", "yagwanggwi", "bulgasari", "imugi"   # 마당 2(2026-11-09)
 
 # 스테이지마다 확정된 강도(tune_stages.py가 찾은 값). --all이 이 값으로 만든다.
 ROWS = 5   # game/data/balance.json grid.rows와 같아야 함(테스트가 확인)
@@ -39,6 +40,17 @@ STAGE_K: dict[str, float] = {
     "stage_08": 0.6,   # 목표 못 맞춤(섞기 판). 무더기 1.5배 뒤 0.74부터 실패
     "stage_09": 0.56,   # 목표 못 맞춤(섞기 판). 무더기 1.5배 뒤 0.70부터 실패
     "stage_10": 1.7,   # 목표 만족(2.12부터 실패)
+    # 마당 2 — 임시 1.0(봇 조정 전)
+    "stage_11": 1.0,
+    "stage_12": 1.0,
+    "stage_13": 1.0,
+    "stage_14": 1.0,
+    "stage_15": 1.0,
+    "stage_16": 1.0,
+    "stage_17": 1.0,
+    "stage_18": 1.0,
+    "stage_19": 1.0,
+    "stage_20": 1.0,
 }
 
 # 구성: 단계(phase) 목록. 각 단계는
@@ -151,6 +163,108 @@ PLANS: dict[str, dict] = {
         ],
         "big": [(125, "그슨대가 나타났다!"), (199, "마지막 백귀야행!")],
     },
+    # ---------------- 마당 2 "산속 서낭당" (2026-11-09, 사용자: "5번까지 쭉 진행해줘") ----------------
+    # 짝: 엄나무(12) ↔ 두억시니(13) / 체(14) ↔ 야광귀(15) / 소금 단지(16) ↔ 불가사리(17) / 18·19 섞기 / 20 이무기
+    "stage_11": {  # 새 마당 익히기: 마당 1 잡귀를 섞어 산길에서
+        "name": "11. 서낭당 고갯길", "seed": 11011, "yard": "shrine",
+        "intro": [(20, E, 2), (34, H, 1)],
+        "phases": [
+            {"start": 50, "n": 12, "gap": 5, "mix": [E, H, W], "lanes": "random"},
+            {"start": 125, "n": 12, "gap": 0.5, "mix": [E, W, H], "lanes": [1, 3], "group": 6},
+            {"start": 200, "n": 24, "gap": 0.4, "mix": [E, H, W, H], "lanes": [0, 2, 4, 1, 3], "group": 3},
+        ],
+        "big": [(194, "고갯길에 잡귀가 몰려온다!")],
+    },
+    "stage_12": {  # 엄나무 배우기: 단단하고 세게 무는 물귀신 떼가 한 줄씩 → 가시 울타리로 버티며 깎기
+        "name": "12. 가시 울타리", "seed": 12012, "yard": "shrine",
+        "intro": [(20, W, 2), (36, E, 1)],
+        "phases": [
+            {"start": 55, "n": 8, "gap": 6, "mix": [W, E], "lanes": "random"},
+            {"start": 120, "n": 12, "gap": 1.0, "mix": [W, W, E], "lanes": [1, 3, 2], "group": 4},
+            {"start": 200, "n": 22, "gap": 0.45, "mix": [W, E, H], "lanes": [0, 2, 4, 1, 3], "group": 3},
+        ],
+        "big": [(194, "물귀신 떼가 몰려온다!")],
+    },
+    "stage_13": {  # 두억시니: 장승을 금방 부수는 장사 → 엄나무 가시로
+        "name": "13. 두억시니 장사", "seed": 13013, "yard": "shrine",
+        "intro": [(22, E, 2), (40, D, 2)],
+        "phases": [
+            {"start": 60, "n": 10, "gap": 6, "mix": [E, D, H], "lanes": "random"},
+            {"start": 130, "n": 6, "gap": 8, "mix": [D], "lanes": [1, 3, 0, 4]},
+            {"start": 200, "n": 22, "gap": 0.5, "mix": [E, D, W, H], "lanes": [0, 2, 4, 1, 3], "group": 2},
+        ],
+        "big": [(194, "두억시니가 몰려온다!")],
+    },
+    "stage_14": {  # 체 배우기: 혼불 줄몰이(뛰어넘는 잡귀) → 체로 붙잡기
+        "name": "14. 체 거는 밤", "seed": 14014, "yard": "shrine",
+        "intro": [(20, H, 2), (32, H, 4)],
+        "phases": [
+            {"start": 50, "n": 12, "gap": 4, "mix": [H, E], "lanes": "random"},
+            {"start": 120, "n": 15, "gap": 1.0, "mix": [H], "lanes": [4, 1, 3], "group": 5},
+            {"start": 200, "n": 24, "gap": 0.4, "mix": [H, E, W, H], "lanes": [0, 2, 4, 1, 3], "group": 2},
+        ],
+        "big": [(194, "혼불 떼가 몰려온다!")],
+    },
+    "stage_15": {  # 야광귀: 걸개의 부적을 훔침 → 체·장승으로 막기
+        "name": "15. 야광귀 오는 밤", "seed": 15015, "yard": "shrine",
+        "intro": [(22, E, 2), (38, Y, 1)],
+        "phases": [
+            {"start": 55, "n": 12, "gap": 4.5, "mix": [Y, E, H], "lanes": "random"},
+            {"start": 125, "n": 10, "gap": 1.0, "mix": [Y], "lanes": [0, 4, 2], "group": 5},
+            {"start": 200, "n": 24, "gap": 0.45, "mix": [Y, E, D, H], "lanes": [0, 2, 4, 1, 3], "group": 2},
+        ],
+        "big": [(194, "야광귀가 몰려온다!")],
+    },
+    "stage_16": {  # 소금 단지 배우기: 가까이 붙는 무더기 → 소금으로 밀어내기
+        "name": "16. 소금 뿌리기", "seed": 16016, "yard": "shrine",
+        "intro": [(20, E, 2), (34, W, 1)],
+        "phases": [
+            {"start": 50, "n": 12, "gap": 4.5, "mix": [E, W, Y], "lanes": "random"},
+            {"start": 120, "n": 16, "gap": 0.5, "mix": [E, W, E, H], "lanes": [1, 3], "group": 8},
+            {"start": 200, "n": 24, "gap": 0.45, "mix": [E, D, W, Y], "lanes": [0, 2, 4, 1, 3], "group": 3},
+        ],
+        "big": [(194, "잡귀 무더기가 몰려온다!")],
+    },
+    "stage_17": {  # 불가사리: 해태 불꽃에 덜 다치고 먹으면 커짐 → 소금 단지로
+        "name": "17. 쇠 먹는 불가사리", "seed": 17017, "yard": "shrine",
+        "intro": [(22, E, 2), (40, B, 2)],
+        "phases": [
+            {"start": 60, "n": 10, "gap": 6, "mix": [B, E, H], "lanes": "random"},
+            {"start": 130, "n": 6, "gap": 7, "mix": [B], "lanes": [1, 3, 0, 4, 2]},
+            {"start": 200, "n": 22, "gap": 0.5, "mix": [B, E, D, Y], "lanes": [0, 2, 4, 1, 3], "group": 2},
+        ],
+        "big": [(194, "불가사리가 몰려온다!")],
+    },
+    "stage_18": {  # 섞기 1: 마당 2 잡귀가 흩어져 옴
+        "name": "18. 안개 낀 산길", "seed": 18018, "yard": "shrine",
+        "intro": [(20, E, 2), (34, Y, 1)],
+        "phases": [
+            {"start": 50, "n": 14, "gap": 4.5, "mix": [D, Y, B, H, E], "lanes": "random"},
+            {"start": 125, "n": 12, "gap": 0.5, "mix": [E, W, H], "lanes": [0, 3], "group": 6},
+            {"start": 200, "n": 26, "gap": 0.4, "mix": [D, Y, B, E, H], "lanes": [0, 2, 4, 1, 3], "group": 2},
+        ],
+        "big": [(194, "산길에 백귀야행이 몰려온다!")],
+    },
+    "stage_19": {  # 섞기 2: 모두 섞인 무더기
+        "name": "19. 서낭당 백귀야행", "seed": 19019, "yard": "shrine",
+        "intro": [(20, E, 2), (30, H, 3)],
+        "phases": [
+            {"start": 45, "n": 14, "gap": 4, "mix": [D, Y, B, W, H], "lanes": "random"},
+            {"start": 110, "n": 14, "gap": 0.5, "mix": [W, H, E, Y], "lanes": [1, 3], "group": 6},
+            {"start": 205, "n": 30, "gap": 0.35, "mix": [D, Y, B, H, E], "lanes": [0, 1, 2, 3, 4, 2], "group": 3},
+        ],
+        "big": [(199, "백귀야행이 몰려온다!")],
+    },
+    "stage_20": {  # 보스: 이무기가 줄을 옮겨 다님 → 여러 줄에 공격수
+        "name": "20. 이무기", "seed": 20020, "yard": "shrine",
+        "intro": [(20, E, 2), (35, Y, 1), (130, I, 2)],
+        "phases": [
+            {"start": 145, "n": 10, "gap": 4, "mix": [D, Y, B, H], "lanes": "random"},
+            {"start": 140, "n": 8, "gap": 0.5, "mix": [E, H], "lanes": [0, 4], "group": 4},
+            {"start": 205, "n": 24, "gap": 0.4, "mix": [D, Y, B, H], "lanes": [0, 1, 3, 4, 2], "group": 3},
+        ],
+        "big": [(125, "이무기가 나타났다!"), (199, "마지막 백귀야행!")],
+    },
 }
 
 
@@ -198,6 +312,7 @@ def build(stage_id: str, k: float, legacy: bool = False) -> dict:
         "seed": plan["seed"],
         "big_waves": [{"time": t, "label": label} for t, label in plan["big"]],
         "spawns": spawns,
+        **({"yard": plan["yard"]} if "yard" in plan else {}),
     }
 
 

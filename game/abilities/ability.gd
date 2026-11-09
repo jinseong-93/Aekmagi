@@ -30,6 +30,21 @@ func can_pass(_guardian_def: Dictionary) -> bool:
 	return false
 
 
+## (수호물) 잡귀가 이 수호물을 무는 틱마다(엄나무 가시·체). 마당 2(2026-11-09).
+func on_bitten(_sim: BattleSim, _guardian, _spirit, _dt: float) -> void:
+	pass
+
+
+## (잡귀) 받는 피해 배수. element: 투사체 속성("fire" 등, 없으면 ""). 불가사리는 불에 덜 다침.
+func damage_factor(_element: String) -> float:
+	return 1.0
+
+
+## (잡귀) 물던 수호물을 부숴 먹었을 때(불가사리 커지기).
+func on_ate_guardian(_sim: BattleSim, _spirit) -> void:
+	pass
+
+
 ## 이 유닛이 쏘는 투사체에 실을 효과(예: 감속). 없으면 빈 Dictionary.
 func projectile_effect() -> Dictionary:
 	return {}

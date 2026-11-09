@@ -15,6 +15,9 @@ const INK := Color("#3a2418")
 const SEAL := Color("#b8322a")
 
 var slots := {}          # stage_id → Button
+var yard_ids: Array = []   # 마당 탭 순서
+var tabs := {}            # 마당 id → 탭 버튼
+var current_yard := ""
 var next_stage := ""     # 다음에 할(열렸고 아직 못 지킨 첫) 마당
 var bg: TextureRect
 
@@ -47,14 +50,66 @@ func _ready() -> void:
 		if SaveManager.is_unlocked(id, DataDB.stage_order) and not SaveManager.is_cleared(id):
 			next_stage = id
 			break
+	# 마당 탭(2026-11-09 마당 2): 마당마다 10칸. 처음엔 다음에 할 마당이 있는 탭
+	for id in DataDB.stage_order:
+		var y := yard_id_of(id)
+		if not yard_ids.has(y):
+			yard_ids.append(y)
+	var start_yard: String = yard_id_of(next_stage) if next_stage != "" else str(yard_ids[-1])
+	_build_tabs(vp, back.position.x)
+	show_yard(start_yard)
+
+
+func yard_id_of(stage_id: String) -> String:
+	return str(DataDB.get_stage(stage_id).get("yard", "folk"))
+
+
+func _build_tabs(vp: Vector2, right_x: float) -> void:
+	var w := 300.0
+	var x := right_x - 40.0 - yard_ids.size() * (w + 16.0)
+	for y in yard_ids:
+		var cfg: Dictionary = DataDB.layout["yards"][y]
+		var b := Hud.make_button(cfg["name"], Color("#e8dccb"))
+		b.size = Vector2(w, 72)
+		b.position = Vector2(x, 62)
+		b.add_theme_font_size_override("font_size", 28)
+		var open := SaveManager.is_unlocked(_first_stage_of(y), DataDB.stage_order)
+		b.disabled = not open
+		b.pressed.connect(func():
+			Audio.play_sfx("ui_tap")
+			show_yard(y))
+		add_child(b)
+		tabs[y] = b
+		x += w + 16.0
+
+
+func _first_stage_of(y: String) -> String:
+	for id in DataDB.stage_order:
+		if yard_id_of(id) == y:
+			return id
+	return DataDB.stage_order[0]
+
+
+## 한 마당의 10칸만 보여 줌(탭).
+func show_yard(y: String) -> void:
+	current_yard = y
+	for k in tabs:
+		var on: bool = k == y
+		var c := UiStyle.GOLD if on else Color("#e8dccb")
+		tabs[k].add_theme_stylebox_override("normal", UiStyle.box(c, c.darkened(0.4), 4, 18))
+	for id in slots:
+		slots[id].queue_free()
+	slots.clear()
+	var vp := get_viewport_rect().size
+	var ids: Array = DataDB.stage_order.filter(func(id): return yard_id_of(id) == y)
 	var total_w := COLS * SLOT.x + (COLS - 1) * GAP
 	var safe := UiStyle.safe_left_px(vp)
 	var x0 := safe + (vp.x - safe - total_w) * 0.5
-	var rows := ceili(DataDB.stage_order.size() / float(COLS))
+	var rows := ceili(ids.size() / float(COLS))
 	var y0 := maxf(190.0, (vp.y - rows * SLOT.y - (rows - 1) * GAP) * 0.5 + 60.0)
-	for i in DataDB.stage_order.size():
-		var id: String = DataDB.stage_order[i]
-		var slot := _make_slot(id, i + 1)
+	for i in ids.size():
+		var id: String = ids[i]
+		var slot := _make_slot(id, DataLoader.stage_number(id))
 		slot.position = Vector2(x0 + (i % COLS) * (SLOT.x + GAP), y0 + (i / COLS) * (SLOT.y + GAP))
 		slot.pivot_offset = SLOT * 0.5
 		add_child(slot)
@@ -151,8 +206,10 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	for ev in stage.get("spawns", []):
 		if not spirits.has(ev["spirit"]):
 			spirits.append(ev["spirit"])
+	# 많으면(마당 2 섞기 판은 6종까지) 칸 폭에 맞게 그림을 줄임
+	var px := minf(ICON_PX, (SLOT.x - 40.0) / maxf(spirits.size(), 1) - 6.0)
 	for i in spirits.size():
-		b.add_child(_icon(spirits[i], Vector2(20 + i * (ICON_PX + 6), 108)))
+		b.add_child(_icon(spirits[i], Vector2(20 + i * (px + 6), 108 + (ICON_PX - px) * 0.5), px))
 
 	# 새 수호물(이 마당에서 처음 쓰는 카드)
 	var new_cards: Array = []

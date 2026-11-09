@@ -1,0 +1,279 @@
+{
+  "id": "stage_14",
+  "name": "14. 체 거는 밤",
+  "seed": 14014,
+  "big_waves": [
+    {
+      "time": 194,
+      "label": "혼불 떼가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 32,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 50.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 54.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 58.0,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 62.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 66.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 70.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 74.0,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 78.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 82.0,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 86.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 90.0,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 94.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 120.0,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 120.1,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 120.2,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 120.3,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 120.3,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 125.1,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 125.1,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 125.1,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 125.2,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 125.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 130.0,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 130.0,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 130.0,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 130.1,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 130.3,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 200.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 200.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 200.9,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 201.0,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 201.8,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 201.8,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 202.6,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 202.6,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 203.3,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 203.4,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 204.0,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 204.2,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 204.9,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 204.9,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 205.7,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 205.7,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 206.5,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 206.5,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 207.3,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 207.4,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 208.3,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 208.3,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 209.0,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 209.1,
+      "spirit": "honbul",
+      "lane": 2
+    }
+  ],
+  "yard": "shrine"
+}

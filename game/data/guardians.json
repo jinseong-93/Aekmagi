@@ -31,7 +31,8 @@
           "damage": 20,
           "interval_sec": 1.5,
           "range_cells": 9.0,
-          "projectile_speed_cells": 6.0
+          "projectile_speed_cells": 6.0,
+          "element": "fire"
         }
       ],
       "desc": "자기 줄 앞으로 불꽃을 쏴요.",
@@ -92,6 +93,59 @@
       "can_place_on_spirit": true,
       "desc": "놓으면 주변 3×3 칸을 한 번 크게 후려치고 떠나요.",
       "lore": "도깨비는 사람을 해치는 귀신이라기보다 장난을 좋아하는 존재로 그려져요. 씨름이나 내기를 즐기고, 방망이를 두드리면 금은보화가 나온다는 '도깨비방망이' 이야기가 유명하지요."
+    },
+    {
+      "id": "eomnamu",
+      "name": "엄나무 가지",
+      "cost": 75,
+      "cooldown_sec": 20.0,
+      "hp": 1500,
+      "unlock_stage": 12,
+      "abilities": [
+        {
+          "type": "thorns",
+          "dps": 40,
+          "tick_sec": 0.5
+        }
+      ],
+      "desc": "튼튼한 가시 울타리예요. 물어뜯는 잡귀는 가시에 찔려 다쳐요.",
+      "lore": "엄나무(음나무)는 줄기에 굵은 가시가 돋은 나무예요. 옛사람들은 엄나무 가지를 대문 위나 문설주에 걸어 두면 잡귀가 가시에 걸려 집 안으로 들어오지 못한다고 믿었어요."
+    },
+    {
+      "id": "chae",
+      "name": "체",
+      "cost": 50,
+      "cooldown_sec": 15.0,
+      "hp": 400,
+      "unlock_stage": 14,
+      "blocks_leap": true,
+      "abilities": [
+        {
+          "type": "count_stop",
+          "stun_sec": 3.0
+        }
+      ],
+      "desc": "처음 와서 문 잡귀는 체 구멍을 세느라 잠깐 꼼짝 못 해요. 뛰어넘는 잡귀도 못 넘어요.",
+      "lore": "설날 밤에는 야광귀가 내려와 사람들의 신발을 신어 보고 맞는 것을 훔쳐 간다고 했어요. 그래서 마루 벽이나 문에 체를 걸어 두었는데, 야광귀가 체의 구멍을 세다가 날이 새면 달아난다고 전해져요."
+    },
+    {
+      "id": "salt_jar",
+      "name": "소금 단지",
+      "cost": 100,
+      "cooldown_sec": 7.5,
+      "hp": 300,
+      "unlock_stage": 16,
+      "abilities": [
+        {
+          "type": "salt",
+          "interval_sec": 3.0,
+          "range_cells": 1.6,
+          "damage": 45,
+          "knockback_cells": 0.6
+        }
+      ],
+      "desc": "가까이 온 잡귀에게 소금을 뿌려 다치게 하고 뒤로 밀어내요. 불이 아니라 불가사리에게도 잘 들어요.",
+      "lore": "소금은 예부터 나쁜 기운을 쫓는다고 여겨, 궂은일이 있거나 반갑지 않은 손님이 다녀가면 문 앞에 소금을 뿌렸어요. 장을 담그는 소금 단지는 집집마다 소중히 두는 살림이었지요."
     }
   ]
 }

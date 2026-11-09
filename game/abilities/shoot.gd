@@ -16,5 +16,5 @@ func tick(sim: BattleSim, unit, dt: float) -> void:
 		return
 	if not sim.has_target_ahead(unit.row, unit.center_x(), params["range_cells"]):
 		return
-	sim.fire_projectile(unit, params["damage"], params["projectile_speed_cells"])
+	sim.fire_projectile(unit, params["damage"], params["projectile_speed_cells"], str(params.get("element", "")))
 	_cooldown = params["interval_sec"]

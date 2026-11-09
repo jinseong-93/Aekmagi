@@ -60,7 +60,11 @@
                     "puddle",
                     "grow",
                     "split",
-                    "leap"
+                    "leap",
+                    "fire_resist",
+                    "devour",
+                    "steal",
+                    "lane_hop"
                   ]
                 }
               }

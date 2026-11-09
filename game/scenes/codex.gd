@@ -7,9 +7,10 @@ extends Control
 const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
 const SEAL := Color("#b8322a")
-const TILE := Vector2(150, 176)
-const TILE_GAP := 16.0
-const ICON_PX := 104.0
+const TILE := Vector2(126, 148)   # 마당 2로 칸이 늘어 6칸씩 두 줄(2026-11-09)
+const TILE_GAP := 12.0
+const ICON_PX := 88.0
+const PER_ROW := 6
 
 var tiles := {}          # id → Button
 var selected := ""
@@ -44,14 +45,15 @@ func _ready() -> void:
 		var i := 0
 		for id in section[2]:
 			var t := _make_tile(id, section[1] == "spirit")
-			t.position = Vector2(left + i * (TILE.x + TILE_GAP), y)
+			t.position = Vector2(left + (i % PER_ROW) * (TILE.x + TILE_GAP), y + (i / PER_ROW) * (TILE.y + TILE_GAP))
 			add_child(t)
 			tiles[id] = t
 			if first == "" and is_met(id):
 				first = id
 			i += 1
-		y += TILE.y + 40.0
-	var dx := left + 5 * (TILE.x + TILE_GAP) + 40.0
+		var lines := int(ceil(float(i) / PER_ROW))
+		y += lines * (TILE.y + TILE_GAP) + 28.0
+	var dx := left + PER_ROW * (TILE.x + TILE_GAP) + 28.0
 	detail = Panel.new()
 	detail.add_theme_stylebox_override("panel", UiStyle.box(PAPER, Color("#8a6a4a"), 5, 24))
 	detail.position = Vector2(dx, 190)
@@ -77,9 +79,9 @@ func _make_tile(id: String, is_spirit: bool) -> Button:
 		icon.modulate = Color(0, 0, 0, 0.55)   # 못 만난 것: 검은 그림자
 	b.add_child(icon)
 	var def: Dictionary = DataDB.spirits[id] if is_spirit else DataDB.guardians[id]
-	var nm := UiStyle.label(def["name"] if met else "???", 24, INK if met else Color(INK, 0.5), 0)
+	var nm := UiStyle.label(def["name"] if met else "???", 21, INK if met else Color(INK, 0.5), 0)
 	nm.size = Vector2(TILE.x, 34)
-	nm.position = Vector2(0, TILE.y - 46)
+	nm.position = Vector2(0, TILE.y - 42)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_child(nm)

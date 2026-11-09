@@ -12,6 +12,14 @@ const TYPES := {
 	"grow": preload("res://abilities/grow.gd"),
 	"split": preload("res://abilities/split.gd"),
 	"leap": preload("res://abilities/leap.gd"),
+	# 마당 2(2026-11-09)
+	"thorns": preload("res://abilities/thorns.gd"),
+	"count_stop": preload("res://abilities/count_stop.gd"),
+	"salt": preload("res://abilities/salt.gd"),
+	"fire_resist": preload("res://abilities/fire_resist.gd"),
+	"devour": preload("res://abilities/devour.gd"),
+	"steal": preload("res://abilities/steal.gd"),
+	"lane_hop": preload("res://abilities/lane_hop.gd"),
 }
 
 

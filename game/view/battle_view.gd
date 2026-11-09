@@ -18,7 +18,17 @@ var _selected_card := ""
 var _bg_texture: Texture2D
 var lane_warning: LaneWarningView   # 줄 위험 경고(바닥 띠라 캐릭터보다 뒤)
 
-const BG_PATH := "res://assets/bg/yard_folk.png"   # 민속촌 마당(2026-11-08). 원본 art_raw/bg/yard_folk.png
+const BG_PATH := "res://assets/bg/yard_folk.png"   # 민속촌 마당(2026-11-08). 원본 art_raw/bg/yard_folk.png — 메뉴 화면들의 배경
+var yard: Dictionary   # 이 판의 마당(data/layout.json yards — 스테이지의 yard, 없으면 folk)
+
+
+## 스테이지의 마당 설정(배경 그림·문 위치). 마당 2(2026-11-09)부터 스테이지마다 다름.
+static func yard_of(stage: Dictionary, L: Dictionary) -> Dictionary:
+	return L["yards"].get(str(stage.get("yard", "folk")), L["yards"]["folk"])
+
+
+static func yard_bg_path(y: Dictionary) -> String:
+	return "res://assets/bg/%s.png" % y["bg"]
 
 
 func setup(battle: BattleSim, layout: BattleLayout) -> void:
@@ -29,8 +39,9 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	_shots = Node2D.new()
 	_drops = Node2D.new()
 	_fx = Node2D.new()
-	if ResourceLoader.exists(BG_PATH):
-		_bg_texture = load(BG_PATH)
+	yard = yard_of(sim.stage, lay.L)
+	if ResourceLoader.exists(yard_bg_path(yard)):
+		_bg_texture = load(yard_bg_path(yard))
 	_build_gate_mist()   # 캐릭터보다 뒤
 	lane_warning = LaneWarningView.new()
 	lane_warning.setup(sim, lay)
@@ -59,6 +70,12 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.spirit_split.connect(_on_spirit_died)   # 분열해 사라질 때도 흩어지는 연출
 	sim.spirit_split.connect(_on_spirit_split)
 	sim.battle_ended.connect(_on_battle_ended)
+	# 마당 2 능력 연출(2026-11-09)
+	sim.thorns_pricked.connect(func(_g, sp): _impact(_spirit_pos(sp), Color.html(lay.L["yard2_fx"]["thorn_color"])))
+	sim.spirit_stunned.connect(_on_spirit_stunned)
+	sim.salt_thrown.connect(_on_salt_thrown)
+	sim.talisman_stolen.connect(_on_talisman_stolen)
+	sim.spirit_hopped.connect(_on_spirit_hopped)
 	queue_redraw()
 
 
@@ -218,9 +235,8 @@ static func bg_rect(tex_size: Vector2, vp: Vector2, spawn_px: float, gate_frac: 
 
 
 func _bg_rect() -> Rect2:
-	var sc: Dictionary = lay.L["scene"]
 	return bg_rect(_bg_texture.get_size(), lay.viewport_size, lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"])),
-		float(sc["bg_gate_center_frac"]), float(sc["bg_usable_width_frac"]))
+		float(yard["gate_frac"]), float(yard["usable_frac"]))
 
 
 ## 문 앞 보라 안개: 그림 속 문 가운데에서 왼쪽으로 옅어지며 마당 몇 칸까지 흘러듦. 잡귀가 어디서 오는지 보이게.
@@ -230,7 +246,7 @@ func _build_gate_mist() -> void:
 	var gate_x := lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"]))
 	if _bg_texture != null:
 		var r := _bg_rect()
-		gate_x = r.position.x + r.size.x * float(lay.L["scene"]["bg_gate_center_frac"])
+		gate_x = r.position.x + r.size.x * float(yard["gate_frac"])
 	var g := lay.grid_rect()
 	var top := g.position.y - float(cfg["rise_px"])
 	var x0 := gate_x - float(cfg["reach_px"])
@@ -270,7 +286,14 @@ func _process(_delta: float) -> void:
 			var hop := 0.0
 			if sim.is_leaping(s):  # 수호물 위를 뛰어넘는 중: 칸 안 위치에 따라 포물선
 				hop = sin(PI * (sx - floor(sx))) * float(lay.L["anim"]["leap_height_px"])
-			v.position = Vector2(lay.x_to_px(sx), lay.row_feet_y(s.row) - hop)
+			var feet_y := lay.row_feet_y(s.row)
+			if _row_hops.has(s.uid):   # 옆 줄로 옮기는 중(이무기): 앞 줄에서 작은 포물선으로
+				var h: Array = _row_hops[s.uid]
+				var k := clampf((Time.get_ticks_msec() / 1000.0 - h[1]) / float(lay.L["yard2_fx"]["hop_sec"]), 0.0, 1.0)
+				feet_y = lerpf(h[0], feet_y, k) - sin(PI * k) * float(lay.L["yard2_fx"]["hop_arc_px"])
+				if k >= 1.0:
+					_row_hops.erase(s.uid)
+			v.position = Vector2(lay.x_to_px(sx), feet_y - hop)
 			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
 			v.scale = Vector2.ONE * spirit_visual_scale(float(display_scale.get(s.def_id, 1.0)), s.size_factor, lay.L, lay.cell)
 			if s.attacking:
@@ -631,6 +654,75 @@ func _on_amakki_used(row: int) -> void:
 	_shake(10.0, 0.25)
 	Haptics.buzz("emergency", lay.L)
 	Audio.play_sfx("emergency")
+
+
+var _row_hops := {}   # uid → [시작 발 y, 시작 시각(실제 초)]
+
+
+func _spirit_pos(sp: BattleSim.Spirit) -> Vector2:
+	return Vector2(lay.x_to_px(sp.x), lay.row_center_y(sp.row) - lay.cell * 0.1)
+
+
+## 체: 잡귀 머리 위에 "하나, 둘, 셋…"이 멈춘 시간 동안 떠 있음.
+func _on_spirit_stunned(sp: BattleSim.Spirit, sec: float) -> void:
+	var fx: Dictionary = lay.L["yard2_fx"]
+	var l := UiStyle.label(fx["count_text"], 24, Color.html(fx["count_color"]), 8)
+	l.size = l.get_minimum_size()
+	l.position = Vector2(lay.x_to_px(sp.x) - l.size.x * 0.5, lay.row_feet_y(sp.row) - lay.cell * 1.05)
+	_fx.add_child(l)
+	var real_sec := sec / float(sim.balance["game_speed"])
+	var t := create_tween()
+	t.tween_property(l, "position:y", l.position.y - 12.0, real_sec).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 0.3).set_delay(maxf(real_sec - 0.3, 0.0))
+	t.tween_callback(l.queue_free)
+	Audio.play_sfx("reject")
+
+
+## 소금: 흰 알갱이가 앞(오른쪽)으로 흩어짐.
+func _on_salt_thrown(g: BattleSim.Guardian, range_cells: float) -> void:
+	var fx: Dictionary = lay.L["yard2_fx"]
+	var from := Vector2(lay.x_to_px(g.center_x() + 0.2), lay.row_center_y(g.row) - lay.cell * 0.15)
+	var sec := float(fx["salt_sec"])
+	for i in int(fx["salt_grains"]):
+		var grain := ColorRect.new()
+		grain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		grain.color = Color.html(fx["salt_color"])
+		grain.size = Vector2(7, 7)
+		grain.position = from
+		_fx.add_child(grain)
+		var k := float(i) / maxf(float(fx["salt_grains"]) - 1.0, 1.0)
+		var to := from + Vector2(lay.cell * range_cells * (0.55 + 0.45 * k), lay.cell * (k - 0.5) * 0.7)
+		var t := create_tween().set_parallel()
+		t.tween_property(grain, "position", to, sec).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		t.tween_property(grain, "modulate:a", 0.0, sec * 0.5).set_delay(sec * 0.5)
+		t.chain().tween_callback(grain.queue_free)
+	Audio.play_sfx("shoot_light")
+
+
+## 야광귀: 훔친 만큼 붉은 글자.
+func _on_talisman_stolen(sp: BattleSim.Spirit, amount: int, col: int) -> void:
+	if amount <= 0:
+		return
+	var fx: Dictionary = lay.L["yard2_fx"]
+	var r := lay.cell_rect(sp.row, col)
+	var l := UiStyle.label(fx["steal_text"] % amount, 30, Color.html(fx["steal_color"]), 8)
+	l.size = l.get_minimum_size()
+	l.position = Vector2(r.get_center().x - l.size.x * 0.5, r.position.y)
+	_fx.add_child(l)
+	var t := create_tween().set_parallel()
+	t.tween_property(l, "position:y", l.position.y - 40.0, 0.9).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
+	t.chain().tween_callback(l.queue_free)
+	Audio.play_sfx("reject")
+
+
+## 이무기: 옆 줄로 휙 — 앞 줄에 먼지, 작은 포물선으로 옮겨 감.
+func _on_spirit_hopped(sp: BattleSim.Spirit, from_row: int) -> void:
+	_row_hops[sp.uid] = [lay.row_feet_y(from_row), Time.get_ticks_msec() / 1000.0]
+	var dust := Color.html(lay.L["yard2_fx"]["dust_color"])
+	_impact(Vector2(lay.x_to_px(sp.x), lay.row_feet_y(from_row) - 10.0), dust)
+	_impact(Vector2(lay.x_to_px(sp.x), lay.row_feet_y(sp.row) - 10.0), dust)
+	Audio.play_sfx("split")
 
 
 func _on_battle_ended(_won: bool, _row: int) -> void:

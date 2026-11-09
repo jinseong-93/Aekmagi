@@ -27,6 +27,12 @@ signal drop_spawned(d: Drop)
 signal drop_removed(d: Drop, collected: bool)
 signal big_wave_warning(label: String)
 signal amakki_used(row: int)   # 플레이어가 액막이를 쓴 줄
+# 마당 2(2026-11-09) 능력 — 화면 연출용
+signal thorns_pricked(g: Guardian, s: Spirit)            # 엄나무 가시에 찔림
+signal spirit_stunned(s: Spirit, sec: float)              # 체 구멍 세는 중
+signal salt_thrown(g: Guardian, range_cells: float)       # 소금 뿌림
+signal talisman_stolen(s: Spirit, amount: int, col: int)  # 야광귀가 부적을 훔침
+signal spirit_hopped(s: Spirit, from_row: int)            # 이무기가 옆 줄로
 signal battle_ended(won: bool, breached_row: int)
 
 enum Result { PLAYING, WON, LOST }
@@ -65,6 +71,7 @@ class Spirit:
 	var size_factor := 1.0   # 커진 비율(화면 크기에도 씀)
 	var slow_factor := 1.0   # 1 = 정상, 0.5 = 절반 속도
 	var slow_left := 0.0     # 감속 남은 초
+	var stun_left := 0.0     # 꼼짝 못 하는 남은 초(체 구멍 세기)
 	var abilities: Array[Ability] = []
 
 
@@ -79,6 +86,7 @@ class Projectile:
 	var source_id := ""         # 쏜 수호물 id (화면에서 색 고르기용)
 	var hit := false            # 잡귀를 맞혀서 사라졌나(화면: 명중 불꽃)
 	var effects: Dictionary = {} # 맞으면 걸 효과(예: slow_factor, slow_sec)
+	var element := ""            # 속성("fire" 등) — 불가사리는 불에 덜 다침
 
 
 class Drop:
@@ -297,7 +305,7 @@ func has_target_ahead(row: int, from_x: float, range_cells: float) -> bool:
 	return false
 
 
-func fire_projectile(from: Guardian, damage: float, speed: float) -> void:
+func fire_projectile(from: Guardian, damage: float, speed: float, element: String = "") -> void:
 	var p := Projectile.new()
 	p.uid = _new_uid()
 	p.row = from.row
@@ -306,6 +314,7 @@ func fire_projectile(from: Guardian, damage: float, speed: float) -> void:
 	p.speed = speed
 	p.damage = damage
 	p.source_id = from.def_id
+	p.element = element
 	for ability in from.abilities:
 		p.effects.merge(ability.projectile_effect(), true)
 	projectiles.append(p)
@@ -361,6 +370,64 @@ func spend_guardian(g: Guardian) -> void:
 	g.alive = false
 	grid[g.row][g.col] = null
 	guardian_spent.emit(g)
+
+
+## 엄나무 가시: 무는 잡귀에게 피해(불 아님).
+func thorn_hit(g: Guardian, s: Spirit, damage: float) -> void:
+	if not s.alive:
+		return
+	thorns_pricked.emit(g, s)
+	_damage_spirit(s, damage)
+
+
+## 체: 잡귀를 sec 동안 꼼짝 못 하게(걷기·물기 멈춤). 더 긴 쪽이 남음.
+func stun_spirit(s: Spirit, sec: float, _by: Guardian = null) -> void:
+	s.stun_left = maxf(s.stun_left, sec)
+	s.attacking = false
+	spirit_stunned.emit(s, sec)
+
+
+## 소금 단지: 앞 range_cells 안 같은 줄 잡귀 모두에게 피해 + 뒤로 밀기(등장 자리보다 멀리는 안 밀림).
+func salt_burst(g: Guardian, range_cells: float, damage: float, knockback: float) -> void:
+	salt_thrown.emit(g, range_cells)
+	var from_x := g.center_x() - 0.5
+	var spawn_x: float = balance["lane"]["spawn_x_cells"]
+	for sp in spirits.duplicate():
+		if sp.alive and sp.row == g.row and sp.x > from_x and sp.x <= g.center_x() + range_cells:
+			_damage_spirit(sp, damage)
+			if sp.alive:
+				sp.x = minf(sp.x + knockback, spawn_x)
+
+
+## 부적을 만드는 수호물인가(야광귀가 노림).
+func is_producer(g: Guardian) -> bool:
+	for a in guardian_defs[g.def_id]["abilities"]:
+		if a["type"] == "produce":
+			return true
+	return false
+
+
+## 야광귀: 가진 부적에서 amount까지 훔침(0 아래로는 안 내려감).
+func steal_talisman(s: Spirit, amount: int, col: int) -> void:
+	var take := mini(amount, talisman)
+	if take > 0:
+		_add_talisman(-take)
+	talisman_stolen.emit(s, take, col)
+
+
+## 이무기: 위나 아래 옆 줄로(시드 고정 난수, 가장자리면 안쪽으로). 물던 것은 놓음.
+func hop_lane(s: Spirit) -> void:
+	var options := []
+	if s.row > 0:
+		options.append(s.row - 1)
+	if s.row < rows - 1:
+		options.append(s.row + 1)
+	if options.is_empty():
+		return
+	var from := s.row
+	s.row = options[_rng.randi_range(0, options.size() - 1)]
+	s.attacking = false
+	spirit_hopped.emit(s, from)
 
 
 ## 감속 걸기. 중첩 없음: 더 강한(작은) 배수만 남기고, 남은 시간은 더 긴 쪽.
@@ -495,7 +562,10 @@ func _tick_projectiles() -> void:
 		if target != null:
 			p.hit = true
 			p.x = clampf(target.x - radius, p.prev_x, p.x)  # 맞은 자리(잡귀 몸 앞)
-			_damage_spirit(target, p.damage)
+			var factor := 1.0
+			for ab in target.abilities:
+				factor *= ab.damage_factor(p.element)
+			_damage_spirit(target, p.damage * factor)
 			if target.alive and p.effects.has("slow_factor"):
 				apply_slow(target, p.effects["slow_factor"], p.effects["slow_sec"])
 			_remove_projectile(p)
@@ -540,14 +610,28 @@ func _tick_spirits() -> void:
 			if s.slow_left <= 0.0:
 				s.slow_left = 0.0
 				s.slow_factor = 1.0
+		if s.stun_left > 0.0:
+			# 꼼짝 못 함(체 구멍 세기): 걷지도 물지도 않음. 능력(커지기 등)은 계속
+			s.stun_left = maxf(s.stun_left - dt, 0.0)
+			s.attacking = false
+			for ability in s.abilities:
+				ability.tick(self, s, dt)
+			closest_spirit_x = minf(closest_spirit_x, s.x)
+			continue
 		var blocker := _blocking_guardian(s, contact)
 		s.attacking = blocker != null
 		if blocker != null:
 			blocker.hp -= s.dps * s.slow_factor * dt
 			guardian_hit.emit(blocker)
-			if blocker.hp <= 0.0:
+			for ga in blocker.abilities:
+				ga.on_bitten(self, blocker, s, dt)   # 엄나무 가시·체
+			if not s.alive:
+				continue   # 가시에 찔려 사라짐
+			if blocker.hp <= 0.0 and blocker.alive:
 				_kill_guardian(blocker)
-		else:
+				for ab in s.abilities:
+					ab.on_ate_guardian(self, s)   # 불가사리 커지기
+		elif s.stun_left <= 0.0:
 			s.x -= s.speed * s.slow_factor * dt
 		# 능력은 걷든 먹든 매 틱(커지기 등). 웅덩이는 칸이 바뀔 때만 남으므로 먹는 중엔 아무 일 없음.
 		for ability in s.abilities:

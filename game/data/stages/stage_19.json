@@ -1,0 +1,314 @@
+{
+  "id": "stage_19",
+  "name": "19. 서낭당 백귀야행",
+  "seed": 19019,
+  "big_waves": [
+    {
+      "time": 199,
+      "label": "백귀야행이 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 30,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 45.0,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 49.0,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 53.0,
+      "spirit": "bulgasari",
+      "lane": 3
+    },
+    {
+      "time": 57.0,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 61.0,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 65.0,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 69.0,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 73.0,
+      "spirit": "bulgasari",
+      "lane": 0
+    },
+    {
+      "time": 77.0,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 81.0,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 85.0,
+      "spirit": "dueoksini",
+      "lane": 3
+    },
+    {
+      "time": 89.0,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 93.0,
+      "spirit": "bulgasari",
+      "lane": 0
+    },
+    {
+      "time": 97.0,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 110.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.1,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 110.3,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 110.3,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 110.3,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 113.0,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 113.0,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 113.0,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 113.1,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 113.2,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 113.3,
+      "spirit": "water_ghost",
+      "lane": 3
+    },
+    {
+      "time": 116.1,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 116.1,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 205.1,
+      "spirit": "bulgasari",
+      "lane": 0
+    },
+    {
+      "time": 205.2,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 205.2,
+      "spirit": "yagwanggwi",
+      "lane": 0
+    },
+    {
+      "time": 206.1,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 206.3,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 206.3,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 207.2,
+      "spirit": "yagwanggwi",
+      "lane": 2
+    },
+    {
+      "time": 207.2,
+      "spirit": "bulgasari",
+      "lane": 2
+    },
+    {
+      "time": 207.2,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 208.2,
+      "spirit": "dueoksini",
+      "lane": 3
+    },
+    {
+      "time": 208.2,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 208.4,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 209.2,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 209.5,
+      "spirit": "bulgasari",
+      "lane": 4
+    },
+    {
+      "time": 209.5,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 210.3,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 210.4,
+      "spirit": "yagwanggwi",
+      "lane": 2
+    },
+    {
+      "time": 210.5,
+      "spirit": "bulgasari",
+      "lane": 2
+    },
+    {
+      "time": 211.4,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 211.5,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 211.6,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 212.4,
+      "spirit": "bulgasari",
+      "lane": 1
+    },
+    {
+      "time": 212.5,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 212.5,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 213.5,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 213.6,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 213.6,
+      "spirit": "yagwanggwi",
+      "lane": 2
+    },
+    {
+      "time": 214.5,
+      "spirit": "bulgasari",
+      "lane": 3
+    },
+    {
+      "time": 214.5,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 214.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    }
+  ],
+  "yard": "shrine"
+}

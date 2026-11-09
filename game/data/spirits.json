@@ -81,6 +81,74 @@
       "speed_cells_per_sec": 0.3,
       "attack_dps": 38,
       "first_stage": 10
+    },
+    {
+      "id": "dueoksini",
+      "name": "두억시니",
+      "desc": "느리지만 무는 힘이 아주 세서 장승도 금방 부숴요. 엄나무 가시에 물면 오히려 다쳐요.",
+      "hp": 1400,
+      "speed_cells_per_sec": 0.15,
+      "attack_dps": 70,
+      "first_stage": 13,
+      "lore": "두억시니는 사람을 짓누르고 해친다는 힘센 귀신으로 전해져요. 덩치가 크고 성질이 사나워 마주치지 않는 것이 상책이라 했지요."
+    },
+    {
+      "id": "yagwanggwi",
+      "name": "야광귀",
+      "desc": "빠르게 수호물을 뛰어넘어 부적 걸개의 부적을 훔쳐 가요. 체와 장승은 못 넘어요.",
+      "hp": 150,
+      "speed_cells_per_sec": 0.45,
+      "attack_dps": 20,
+      "first_stage": 15,
+      "abilities": [
+        {
+          "type": "leap"
+        },
+        {
+          "type": "steal",
+          "amount": 25
+        }
+      ],
+      "lore": "야광귀는 설날 밤 하늘에서 내려와 사람들의 신발을 신어 보고, 발에 맞는 신발을 훔쳐 간다는 귀신이에요. 신발을 잃은 사람은 그해 운이 나쁘다고 해서 신발을 방 안에 감춰 두었대요."
+    },
+    {
+      "id": "bulgasari",
+      "name": "불가사리",
+      "desc": "해태 불꽃에 덜 다치고, 수호물을 부숴 먹을 때마다 커져요. 소금 단지가 잘 들어요.",
+      "hp": 900,
+      "speed_cells_per_sec": 0.15,
+      "attack_dps": 30,
+      "first_stage": 17,
+      "abilities": [
+        {
+          "type": "fire_resist",
+          "factor": 0.4
+        },
+        {
+          "type": "devour",
+          "step": 0.25,
+          "max_factor": 2.0
+        }
+      ],
+      "lore": "불가사리는 쇠붙이를 먹고 점점 자라났다는 상상의 짐승이에요. 몸이 쇠처럼 단단해 불로도 죽일 수 없었다고 해서 '불가살이(죽일 수 없다)'라는 이름이 붙었다는 이야기도 있어요."
+    },
+    {
+      "id": "imugi",
+      "name": "이무기",
+      "desc": "몸이 아주 튼튼하고, 몇 초마다 옆 줄로 몸을 옮겨요. 여러 줄을 함께 지켜야 해요.",
+      "hp": 6000,
+      "speed_cells_per_sec": 0.1,
+      "attack_dps": 50,
+      "first_stage": 20,
+      "boss": true,
+      "spawn_sfx": "boss_appear",
+      "abilities": [
+        {
+          "type": "lane_hop",
+          "interval_sec": 12.0
+        }
+      ],
+      "lore": "이무기는 용이 되기 전, 깊은 물속에서 천 년을 기다리는 큰 뱀이에요. 여의주를 얻지 못하면 끝내 용이 되지 못한다고 전해져요."
     }
   ]
 }

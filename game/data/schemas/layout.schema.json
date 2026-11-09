@@ -27,7 +27,9 @@
     "main_menu",
     "amakki",
     "scene_fade",
-    "lane_warning"
+    "lane_warning",
+    "yard2_fx",
+    "yards"
   ],
   "additionalProperties": false,
   "properties": {
@@ -763,6 +765,40 @@
         "amakki_hint_danger": {
           "type": "number",
           "exclusiveMinimum": 0
+        }
+      }
+    },
+    "yard2_fx": {
+      "type": "object"
+    },
+    "yards": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "bg",
+          "gate_frac",
+          "usable_frac"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bg": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "gate_frac": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "usable_frac": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
         }
       }
     }

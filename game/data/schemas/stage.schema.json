@@ -75,6 +75,13 @@
           }
         }
       }
+    },
+    "yard": {
+      "type": "string",
+      "enum": [
+        "folk",
+        "shrine"
+      ]
     }
   }
 }
