@@ -60,6 +60,7 @@ func _ready() -> void:
 	# (2026-11-09 사용자: "1번 음악 진행해줘")
 	sim.big_wave_warning.connect(_on_big_wave_music)
 	sim.spirit_spawned.connect(_on_spawn_music)
+	sim.spirit_spawned.connect(func(s): _met[s.def_id] = true)   # 도감: 만난 잡귀(끝날 때 저장)
 	Audio.play_music_role("autoplay")   # 앞 판이 긴장 곡에서 끝났어도 새 판은 원래 곡으로
 	if TutorialView.should_show(stage_id, DataDB.tutorial):
 		tutorial = TutorialView.new()
@@ -74,6 +75,7 @@ func _ready() -> void:
 		intro.closed.connect(func(): intro = null)
 
 
+var _met := {}   # 이 판에서 나온 잡귀 id
 var intro: IntroCard   # 새 잡귀·수호물 소개(열려 있을 때만)
 var sim_usec_last_frame := 0   # 성능 측정용: 이번 프레임에 시뮬레이션 계산에 쓴 시간(µs)
 
@@ -153,6 +155,7 @@ func _on_spawn_music(s: BattleSim.Spirit) -> void:
 
 func _on_battle_ended(won: bool, _row: int) -> void:
 	Audio.play_music_role("autoplay")
+	SaveManager.mark_met(_met.keys())
 	_select("")
 	Haptics.buzz("win" if won else "lose", DataDB.layout)
 	Audio.play_sfx("win" if won else "lose")
@@ -194,6 +197,7 @@ func _end_slowmo() -> void:
 ## 슬로모션 도중 화면을 떠나도 게임 속도가 느린 채로 남지 않게.
 func _exit_tree() -> void:
 	Audio.play_music_role("autoplay")
+	SaveManager.mark_met(_met.keys())   # 판 도중에 나가도 만난 잡귀는 도감에
 	if get_tree().paused:
 		get_tree().paused = false   # 멈춘 채로 다른 화면에 가면 그 화면이 얼어 버림
 	if _time_scale_before_slowmo >= 0.0:

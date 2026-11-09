@@ -4,6 +4,7 @@ extends Control
 
 var start_button: Button
 var settings_button: Button
+var codex_button: Button
 var title: Control   # 로고 그림(assets/ui/title_logo.png)이 있으면 그림, 없으면 글자
 const LOGO_PATH := "res://assets/ui/title_logo.png"
 var units: Array[UnitView] = []
@@ -80,6 +81,14 @@ func _ready() -> void:
 		Audio.play_sfx("ui_tap")
 		add_child(SettingsPanel.new()))
 	add_child(settings_button)
+	# 도감(설정 왼쪽) — 로드맵 2d
+	codex_button = Hud.make_button("도감", Color("#e8dccb"))
+	codex_button.size = settings_button.size
+	codex_button.position = settings_button.position - Vector2(codex_button.size.x + 20, 0)
+	codex_button.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		SceneFader.go_to("res://scenes/codex.tscn"))
+	add_child(codex_button)
 	_intro(tag)
 
 

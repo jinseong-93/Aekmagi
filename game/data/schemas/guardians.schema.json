@@ -18,7 +18,8 @@
           "hp",
           "unlock_stage",
           "abilities",
-          "desc"
+          "desc",
+          "lore"
         ],
         "additionalProperties": false,
         "properties": {
@@ -74,6 +75,10 @@
             "type": "boolean"
           },
           "desc": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lore": {
             "type": "string",
             "minLength": 1
           }

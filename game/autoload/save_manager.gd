@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func default_data() -> Dictionary:
-	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings(), "stars": {}, "seen_intros": []}
+	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings(), "stars": {}, "seen_intros": [], "met_spirits": []}
 
 
 ## 설정 기본값(배경음·효과음·진동 모두 켜짐). 예전 저장 파일에 없거나 일부만 있으면 이 값으로 채운다.
@@ -90,6 +90,29 @@ func mark_intro_seen(id: String) -> void:
 	if not data["seen_intros"].has(id):
 		data["seen_intros"].append(id)
 		save()
+
+
+## 도감(로드맵 2d): 판에서 한 번이라도 나온 잡귀. 판이 끝나거나 화면을 떠날 때 한꺼번에 저장.
+func mark_met(ids: Array) -> void:
+	if not data.get("met_spirits") is Array:
+		data["met_spirits"] = []
+	var changed := false
+	for id in ids:
+		if not data["met_spirits"].has(id):
+			data["met_spirits"].append(id)
+			changed = true
+	if changed:
+		save()
+
+
+func has_met_spirit(id: String) -> bool:
+	return data.get("met_spirits", []).has(id) or has_seen_intro(id)
+
+
+## 수호물은 그 카드가 열린 마당에 들어갈 수 있으면 만난 것.
+func has_met_guardian(id: String, guardians: Dictionary, stage_order: Array) -> bool:
+	var n := int(guardians[id]["unlock_stage"])
+	return n <= 1 or (n - 1 <= stage_order.size() and is_unlocked(stage_order[n - 1], stage_order))
 
 
 func total_stars() -> int:

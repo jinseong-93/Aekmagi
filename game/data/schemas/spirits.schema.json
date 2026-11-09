@@ -17,7 +17,8 @@
           "speed_cells_per_sec",
           "attack_dps",
           "first_stage",
-          "desc"
+          "desc",
+          "lore"
         ],
         "additionalProperties": false,
         "properties": {
@@ -73,6 +74,10 @@
             "type": "boolean"
           },
           "desc": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lore": {
             "type": "string",
             "minLength": 1
           }
