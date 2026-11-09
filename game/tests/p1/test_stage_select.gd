@@ -76,6 +76,7 @@ func test_yard_tabs_switch() -> void:
 	assert_eq(s2.current_yard, "shrine", "다음에 할 마당(11)이 있는 탭으로 시작")
 	assert_false(s2.tabs["shrine"].disabled)
 	assert_true(s2.slots.has("stage_11") and s2.slots.has("stage_20"))
+	assert_eq(s2.bg.texture.resource_path, BattleView.yard_bg_path(DataDB.layout["yards"]["shrine"]), "마당 2 배경")
 	assert_false(s2.slots["stage_11"].disabled, "11 열림")
 	s2.tabs["folk"].pressed.emit()
 	await wait_process_frames(2)

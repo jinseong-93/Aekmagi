@@ -90,9 +90,23 @@ func _first_stage_of(y: String) -> String:
 	return DataDB.stage_order[0]
 
 
+## 마당 그림을 그 마당 것으로(탭을 바꾸면 배경도 바뀜).
+func _set_bg(y: String) -> void:
+	var cfg: Dictionary = DataDB.layout["yards"][y]
+	var path := BattleView.yard_bg_path(cfg)
+	if not ResourceLoader.exists(path):
+		return
+	var vp := get_viewport_rect().size
+	bg.texture = load(path)
+	var r := BattleView.bg_rect(bg.texture.get_size(), vp, vp.x, float(cfg["gate_frac"]), float(cfg["usable_frac"]))
+	bg.position = r.position
+	bg.size = r.size
+
+
 ## 한 마당의 10칸만 보여 줌(탭).
 func show_yard(y: String) -> void:
 	current_yard = y
+	_set_bg(y)
 	for k in tabs:
 		var on: bool = k == y
 		var c := UiStyle.GOLD if on else Color("#e8dccb")
@@ -130,15 +144,10 @@ func _build_background(vp: Vector2) -> void:
 	add_child(base)
 	bg = TextureRect.new()
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if ResourceLoader.exists(BattleView.BG_PATH):
-		bg.texture = load(BattleView.BG_PATH)
-		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg.stretch_mode = TextureRect.STRETCH_SCALE
-		var sc: Dictionary = DataDB.layout["scene"]
-		var r := BattleView.bg_rect(bg.texture.get_size(), vp, vp.x, float(sc["bg_gate_center_frac"]), float(sc["bg_usable_width_frac"]))
-		bg.position = r.position
-		bg.size = r.size
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
 	add_child(bg)
+	_set_bg("folk")
 	var dim := ColorRect.new()
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dim.color = Color(0.08, 0.05, 0.04, 0.55)
