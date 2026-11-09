@@ -4,7 +4,7 @@
   "seed": 8008,
   "big_waves": [
     {
-      "time": 199,
+      "time": 197.8,
       "label": "물귀신 떼가 몰려온다!"
     }
   ],
@@ -120,92 +120,92 @@
       "lane": 3
     },
     {
-      "time": 205.2,
+      "time": 204.0,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 205.2,
+      "time": 204.0,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 205.2,
+      "time": 204.0,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 207.1,
+      "time": 205.9,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 207.2,
+      "time": 206.0,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 207.2,
+      "time": 206.0,
       "spirit": "water_ghost",
       "lane": 3
     },
     {
-      "time": 209.2,
+      "time": 208.0,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 209.3,
+      "time": 208.1,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 209.3,
+      "time": 208.1,
       "spirit": "water_ghost",
       "lane": 0
     },
     {
-      "time": 211.2,
+      "time": 210.0,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 211.2,
+      "time": 210.0,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 211.3,
+      "time": 210.1,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 213.2,
+      "time": 212.0,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 213.2,
+      "time": 212.0,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 213.3,
+      "time": 212.1,
       "spirit": "water_ghost",
       "lane": 4
     },
     {
-      "time": 215.1,
+      "time": 213.9,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 215.1,
+      "time": 213.9,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 215.2,
+      "time": 214.0,
       "spirit": "egg_ghost",
       "lane": 1
     }

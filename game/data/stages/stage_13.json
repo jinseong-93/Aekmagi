@@ -4,7 +4,7 @@
   "seed": 13013,
   "big_waves": [
     {
-      "time": 194,
+      "time": 182.2,
       "label": "두억시니가 몰려온다!"
     }
   ],
@@ -75,77 +75,77 @@
       "lane": 4
     },
     {
-      "time": 200.1,
+      "time": 188.3,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 200.1,
+      "time": 188.3,
       "spirit": "dueoksini",
       "lane": 0
     },
     {
-      "time": 201.4,
+      "time": 189.6,
       "spirit": "water_ghost",
       "lane": 2
     },
     {
-      "time": 201.5,
+      "time": 189.7,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 202.9,
+      "time": 191.1,
       "spirit": "dueoksini",
       "lane": 4
     },
     {
-      "time": 203.0,
+      "time": 191.2,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 204.3,
+      "time": 192.5,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 204.5,
+      "time": 192.7,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 205.8,
+      "time": 194.0,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 205.9,
+      "time": 194.1,
       "spirit": "dueoksini",
       "lane": 3
     },
     {
-      "time": 207.2,
+      "time": 195.4,
       "spirit": "water_ghost",
       "lane": 0
     },
     {
-      "time": 207.4,
+      "time": 195.6,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 208.6,
+      "time": 196.8,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 208.6,
+      "time": 196.8,
       "spirit": "dueoksini",
       "lane": 2
     },
     {
-      "time": 210.1,
+      "time": 198.3,
       "spirit": "water_ghost",
       "lane": 4
     }

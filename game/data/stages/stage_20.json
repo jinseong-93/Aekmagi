@@ -24,6 +24,21 @@
       "lane": 1
     },
     {
+      "time": 59.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 83.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 107.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
       "time": 130,
       "spirit": "imugi",
       "lane": 2

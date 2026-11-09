@@ -154,7 +154,7 @@ PLANS: dict[str, dict] = {
         "big": [(199, "백귀야행이 몰려온다!")],
     },
     "stage_10": {  # 보스: 그슨대가 가운데 줄로 → 호위 → 마지막 웨이브. 2026-11-08 하늘 부적을 없앤 뒤 60초엔 아직 막을 화력이 안 돼 130초로 늦춤
-        "name": "10. 그슨대", "seed": 10010,
+        "name": "10. 그슨대", "seed": 10010, "hold_until": 130,
         "intro": [(20, E, 2), (35, H, 1), (130, G, 2)],
         "phases": [
             {"start": 145, "n": 10, "gap": 4, "mix": [H, E, W], "lanes": "random"},
@@ -256,7 +256,7 @@ PLANS: dict[str, dict] = {
         "big": [(199, "백귀야행이 몰려온다!")],
     },
     "stage_20": {  # 보스: 이무기가 줄을 옮겨 다님 → 여러 줄에 공격수
-        "name": "20. 이무기", "seed": 20020, "yard": "shrine",
+        "name": "20. 이무기", "seed": 20020, "yard": "shrine", "hold_until": 130,
         "intro": [(20, E, 2), (35, Y, 1), (130, I, 2)],
         "phases": [
             {"start": 145, "n": 10, "gap": 4, "mix": [D, Y, B, H], "lanes": "random"},
@@ -271,6 +271,47 @@ PLANS: dict[str, dict] = {
 def _pick(seed: int, phase: int, i: int) -> random.Random:
     """단계·순번마다 따로 고정된 난수. 강도 k로 마릿수가 바뀌어도 i번째 잡귀의 줄·흔들림은 그대로다."""
     return random.Random(f"{seed}-{phase}-{i}")
+
+
+# 빈 시간 맞추기(2026-11-09 사용자: "7스테이지에서 중간쯤 백귀야행이오기전에 몬스터가 안오는 시간이 긴것같아 이 구간 줄여줘 …
+# 전체적인 평균으로 맞혀줘, 8스테이지는 적당하다는 느김 받았어"): 8스테이지 값이 기준.
+MAX_GAP = 24.0     # 잡귀와 잡귀 사이 가장 긴 공백(게임 초) — 8스테이지 최대 공백
+PRE_WARN = 19.0    # 백귀야행 경고 직전 조용한 시간 상한 — 8스테이지
+
+
+def pace(events: list, bigs: list, plan: dict, seed: int) -> tuple[list, list]:
+    """공백이 MAX_GAP을 넘으면 뒤의 잡귀·경고를 그만큼 앞으로 당긴다(판이 짧아지고 빈 시간이 사라짐).
+    보스 판(plan["hold_until"]): 보스가 나오기 전 구간은 당기지 않고(방어를 갖출 시간) 달걀귀신을 드문드문 채운다."""
+    events = sorted(events, key=lambda e: e[0])
+    bigs = sorted(bigs, key=lambda b: b[0])
+    hold = float(plan.get("hold_until", 0.0))
+    # 1) 보스 전 빈 구간 채우기
+    fill = []
+    for (a, _, _), (b, _, _) in zip(events, events[1:]):
+        t = a + MAX_GAP
+        while a < hold and t < b - 1.0:
+            fill.append((round(t, 1), "egg_ghost", _pick(seed, 99, len(fill)).randrange(ROWS)))
+            t += MAX_GAP
+    events = sorted(events + fill, key=lambda e: e[0])
+    # 2) 긴 공백 당기기(보스 전 구간 제외)
+    i = 1
+    while i < len(events):
+        prev = events[i - 1][0]
+        gap = events[i][0] - prev
+        if gap > MAX_GAP and prev >= hold:
+            d = gap - MAX_GAP
+            events = events[:i] + [(round(t - d, 1), sp, l) for t, sp, l in events[i:]]
+            bigs = [(round(t - d, 1) if t > prev else t, lb) for t, lb in bigs]
+        i += 1
+    # 3) 경고 직전 조용한 시간
+    for bi in range(len(bigs)):
+        bt = bigs[bi][0]
+        before = [t for t, _, _ in events if t < bt]
+        if before and bt - before[-1] > PRE_WARN and before[-1] >= hold:
+            d = bt - before[-1] - PRE_WARN
+            events = [(round(t - d, 1) if t >= bt else t, sp, l) for t, sp, l in events]
+            bigs = [(round(t - d, 1) if t >= bt else t, lb) for t, lb in bigs]
+    return events, bigs
 
 
 def build(stage_id: str, k: float, legacy: bool = False) -> dict:
@@ -300,6 +341,9 @@ def build(stage_id: str, k: float, legacy: bool = False) -> dict:
                 continue
             t += gap * group if group > 1 else gap
     events.sort(key=lambda e: e[0])
+    bigs = list(plan["big"])
+    if not legacy:
+        events, bigs = pace(events, bigs, plan, plan["seed"])
     spawns = []
     for t, s, l in events:
         e = {"time": t, "spirit": s}
@@ -310,7 +354,7 @@ def build(stage_id: str, k: float, legacy: bool = False) -> dict:
         "id": stage_id,
         "name": plan["name"],
         "seed": plan["seed"],
-        "big_waves": [{"time": t, "label": label} for t, label in plan["big"]],
+        "big_waves": [{"time": t, "label": label} for t, label in bigs],
         "spawns": spawns,
         **({"yard": plan["yard"]} if "yard" in plan else {}),
     }

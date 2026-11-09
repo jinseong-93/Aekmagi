@@ -4,7 +4,7 @@
   "seed": 1001,
   "big_waves": [
     {
-      "time": 190,
+      "time": 174.7,
       "label": "백귀야행이 몰려온다!"
     }
   ],
@@ -185,152 +185,152 @@
       "lane": 1
     },
     {
-      "time": 196.0,
+      "time": 180.7,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 196.3,
+      "time": 181.0,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 196.5,
+      "time": 181.2,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 196.8,
+      "time": 181.5,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 197.1,
+      "time": 181.8,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 197.3,
+      "time": 182.0,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 197.6,
+      "time": 182.3,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 197.9,
+      "time": 182.6,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 198.1,
+      "time": 182.8,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 198.4,
+      "time": 183.1,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 198.7,
+      "time": 183.4,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 198.9,
+      "time": 183.6,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 199.2,
+      "time": 183.9,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 199.5,
+      "time": 184.2,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 199.7,
+      "time": 184.4,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 200.0,
+      "time": 184.7,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 200.3,
+      "time": 185.0,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 200.5,
+      "time": 185.2,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 200.8,
+      "time": 185.5,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 201.1,
+      "time": 185.8,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 201.3,
+      "time": 186.0,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 201.6,
+      "time": 186.3,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 201.9,
+      "time": 186.6,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 202.1,
+      "time": 186.8,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 202.4,
+      "time": 187.1,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 202.7,
+      "time": 187.4,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 202.9,
+      "time": 187.6,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 203.2,
+      "time": 187.9,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 203.5,
+      "time": 188.2,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 203.7,
+      "time": 188.4,
       "spirit": "egg_ghost",
       "lane": 4
     }

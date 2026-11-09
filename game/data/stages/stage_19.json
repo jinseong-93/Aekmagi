@@ -4,7 +4,7 @@
   "seed": 19019,
   "big_waves": [
     {
-      "time": 199,
+      "time": 128.2,
       "label": "백귀야행이 몰려온다!"
     }
   ],
@@ -60,42 +60,42 @@
       "lane": 1
     },
     {
-      "time": 205.1,
+      "time": 134.3,
       "spirit": "bulgasari",
       "lane": 0
     },
     {
-      "time": 205.2,
+      "time": 134.4,
       "spirit": "dueoksini",
       "lane": 0
     },
     {
-      "time": 205.2,
+      "time": 134.4,
       "spirit": "yagwanggwi",
       "lane": 0
     },
     {
-      "time": 209.2,
+      "time": 138.4,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 209.5,
+      "time": 138.7,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 209.5,
+      "time": 138.7,
       "spirit": "dueoksini",
       "lane": 1
     },
     {
-      "time": 213.5,
+      "time": 142.7,
       "spirit": "yagwanggwi",
       "lane": 2
     },
     {
-      "time": 213.5,
+      "time": 142.7,
       "spirit": "bulgasari",
       "lane": 2
     }

@@ -4,7 +4,7 @@
   "seed": 2002,
   "big_waves": [
     {
-      "time": 180,
+      "time": 167.1,
       "label": "백귀야행이 몰려온다!"
     }
   ],
@@ -110,102 +110,102 @@
       "lane": 1
     },
     {
-      "time": 186.0,
+      "time": 173.1,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 186.0,
+      "time": 173.1,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 186.1,
+      "time": 173.2,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 186.1,
+      "time": 173.2,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 190.9,
+      "time": 178.0,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 191.0,
+      "time": 178.1,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 191.1,
+      "time": 178.2,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 191.1,
+      "time": 178.2,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 195.9,
+      "time": 183.0,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 196.0,
+      "time": 183.1,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 196.0,
+      "time": 183.1,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 196.0,
+      "time": 183.1,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 200.8,
+      "time": 187.9,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 200.8,
+      "time": 187.9,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 200.9,
+      "time": 188.0,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 200.9,
+      "time": 188.0,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 205.6,
+      "time": 192.7,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 205.6,
+      "time": 192.7,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 205.8,
+      "time": 192.9,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 205.8,
+      "time": 192.9,
       "spirit": "egg_ghost",
       "lane": 2
     }

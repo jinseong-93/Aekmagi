@@ -4,7 +4,7 @@
   "seed": 11011,
   "big_waves": [
     {
-      "time": 194,
+      "time": 146.3,
       "label": "고갯길에 잡귀가 몰려온다!"
     }
   ],
@@ -60,127 +60,127 @@
       "lane": 4
     },
     {
-      "time": 125.0,
+      "time": 124.0,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 125.1,
+      "time": 124.1,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 125.1,
+      "time": 124.1,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 125.2,
+      "time": 124.2,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 125.2,
+      "time": 124.2,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 125.3,
+      "time": 124.3,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 129.3,
+      "time": 128.3,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 129.5,
+      "time": 128.5,
       "spirit": "water_ghost",
       "lane": 3
     },
     {
-      "time": 200.2,
+      "time": 152.5,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 200.2,
+      "time": 152.5,
       "spirit": "water_ghost",
       "lane": 0
     },
     {
-      "time": 200.3,
+      "time": 152.6,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 201.8,
+      "time": 154.1,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 201.8,
+      "time": 154.1,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 201.9,
+      "time": 154.2,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 203.6,
+      "time": 155.9,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 203.7,
+      "time": 156.0,
       "spirit": "water_ghost",
       "lane": 4
     },
     {
-      "time": 203.7,
+      "time": 156.0,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 205.3,
+      "time": 157.6,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 205.3,
+      "time": 157.6,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 205.4,
+      "time": 157.7,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 207.0,
+      "time": 159.3,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 207.0,
+      "time": 159.3,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 207.1,
+      "time": 159.4,
       "spirit": "water_ghost",
       "lane": 3
     },
     {
-      "time": 208.7,
+      "time": 161.0,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 208.8,
+      "time": 161.1,
       "spirit": "egg_ghost",
       "lane": 0
     }

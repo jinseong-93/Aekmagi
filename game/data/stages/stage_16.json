@@ -4,7 +4,7 @@
   "seed": 16016,
   "big_waves": [
     {
-      "time": 194,
+      "time": 132.2,
       "label": "잡귀 무더기가 몰려온다!"
     }
   ],
@@ -45,92 +45,92 @@
       "lane": 0
     },
     {
-      "time": 120.0,
+      "time": 114.0,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 120.1,
+      "time": 114.1,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 120.2,
+      "time": 114.2,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 120.2,
+      "time": 114.2,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 120.2,
+      "time": 114.2,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 120.2,
+      "time": 114.2,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 120.3,
+      "time": 114.3,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 200.1,
+      "time": 138.3,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 200.1,
+      "time": 138.3,
       "spirit": "dueoksini",
       "lane": 0
     },
     {
-      "time": 200.1,
+      "time": 138.3,
       "spirit": "water_ghost",
       "lane": 0
     },
     {
-      "time": 203.2,
+      "time": 141.4,
       "spirit": "yagwanggwi",
       "lane": 2
     },
     {
-      "time": 203.2,
+      "time": 141.4,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 203.3,
+      "time": 141.5,
       "spirit": "dueoksini",
       "lane": 2
     },
     {
-      "time": 206.1,
+      "time": 144.3,
       "spirit": "yagwanggwi",
       "lane": 4
     },
     {
-      "time": 206.2,
+      "time": 144.4,
       "spirit": "water_ghost",
       "lane": 4
     },
     {
-      "time": 206.2,
+      "time": 144.4,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 209.2,
+      "time": 147.4,
       "spirit": "dueoksini",
       "lane": 1
     },
     {
-      "time": 209.2,
+      "time": 147.4,
       "spirit": "water_ghost",
       "lane": 1
     }
