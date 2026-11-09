@@ -16,6 +16,8 @@
 ## [배경] `shrine` → `art_raw/bg/shrine.png`
 > 마당 1(민속촌 마당)과 같은 배치 규칙: 위 1/6 띠에 풍경, 아래 5/6은 텅 빈 바닥, 오른쪽 3/4 지점에 좁은 입구 + 안개.
 > 마당 1 교훈: 숫자를 많이 쓰면 구역 띠를 그려 버림 → 숫자는 최소, "가이드 선 그리지 말 것".
+> 시도 기록: ① (2026-11-09) 컨셉 좋음(돌무더기·오색천 신목·소나무·산능선·안개 산길) — 사용자: "컨셉은 좋아, 근데 위 상단이 너무 기니깐 건물 배치하면 이상할것가아". 풍경이 높이의 약 49%까지 내려옴(마당 1 배경은 약 28%에서 바닥 시작, 게임의 맨 윗줄은 화면 높이 약 25%부터). 1024×459 저해상도. → ① 그림을 첨부해 "풍경만 위로 줄여" 고치기:
+> `Edit the attached image. Keep exactly the same art style, colors, dusk-to-night lighting and all the same elements (stone cairn, sacred tree with five-colored cloth strips, pine trees, mountain ridges, misty path opening between pine trees on the right, stars). Change only the layout: shrink all of the scenery and move it up, so that the line where the flat clearing begins is at about one fifth of the image height from the top. Everything (cairn, trees, mountains, sky) must fit in that top fifth, drawn smaller and further away. The lower four fifths of the image must be the open, empty, flat clearing with nothing standing on it. Keep it a flat, straight-on front view. Keep the misty path opening at the same horizontal position on the right. Do not draw any guide lines, zone bands or frames. No text, no watermark. High resolution, very wide 20:9.`
 
 ```
 Match the art style of the attached reference image (ink line weight, brush variation, saturated colors, one step of shading), but draw a background scene with no characters at all.
