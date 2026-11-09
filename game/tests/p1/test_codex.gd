@@ -76,6 +76,7 @@ func test_every_entry_text_fits() -> void:
 		assert_lte(c.content_bottom, c.detail.size.y - 20.0, "%s 글이 창 안" % id)
 		for l in c.detail.find_children("*", "Label", true, false):
 			assert_lte(l.position.x + l.get_minimum_size().x, c.detail.size.x, "%s 글자가 옆으로 안 넘침" % id)
+			assert_false(l.text.contains("\n·"), "%s 줄 맨 앞에 ·가 매달리지 않음" % id)
 	for id in c.tiles:
 		for l in c.tiles[id].find_children("*", "Label", true, false):
 			assert_lte(l.get_minimum_size().x, c.TILE.x, "%s 칸 이름이 안 넘침" % id)

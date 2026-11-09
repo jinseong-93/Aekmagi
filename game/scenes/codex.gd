@@ -141,14 +141,15 @@ func _show_detail(id: String) -> void:
 		_detail_box.add_child(hint)
 		return
 	var speed := float(DataDB.balance["game_speed"])
-	var stats := Hud.stat_line(def, is_spirit, speed) + " · 체력 %d" % int(def["hp"])
-	if not is_spirit:
-		stats = "부적 %d · " % int(def["cost"]) + stats
-	stats = UiStyle.wrap_words(stats, UiStyle.FONT_REGULAR, 24, detail.size.x - tx - pad)   # 청사초롱처럼 길면 두 줄(그림 아래로는 안 내려감)
-	var st := UiStyle.label(stats, 24, Color(INK, 0.75), 0)
-	st.add_theme_font_override("font", UiStyle.FONT_REGULAR)
-	st.position = Vector2(tx, pad + 116)
-	_detail_box.add_child(st)
+	# 두 줄: 비용·체력 / 공격 수치(한 줄에 몰면 청사초롱처럼 길 때 "· 체력"이 다음 줄 맨 앞에 매달림 — 2026-11-09 화면 확인)
+	var base := ("부적 %d · " % int(def["cost"]) if not is_spirit else "") + "체력 %d" % int(def["hp"])
+	var sy := pad + 116.0
+	for line_text in [base, Hud.stat_line(def, is_spirit, speed)]:
+		var st := UiStyle.label(line_text, 24, Color(INK, 0.75), 0)
+		st.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+		st.position = Vector2(tx, sy)
+		_detail_box.add_child(st)
+		sy += 36.0
 	y = _paragraph(def["desc"], 28, INK, pad, y, w)
 	y += 24.0
 	var line := ColorRect.new()
