@@ -31,6 +31,10 @@ var shooter := ""
 var wall := ""
 var slow_shooter := ""   # 공격 + 감속(청사초롱)
 var smasher := ""        # 범위 한 방(도깨비)
+var thorn_wall := ""     # 가시 벽(엄나무) — 세게 무는 잡귀 줄의 벽 (마당 2, 2026-11-09)
+var stopper := ""        # 멈추게 하는 벽(체) — 뛰어넘는 잡귀 줄의 벽
+var salter := ""         # 소금 단지 — 불에 덜 다치는 잡귀(불가사리) 줄의 공격수 앞
+const HEAVY_BITER_DPS := 50.0   # 이만큼 세게 무는 잡귀가 있는 줄엔 가시 벽
 var strategy := "balanced"   # "balanced" | "wall"
 
 
@@ -51,8 +55,65 @@ func _init(battle: BattleSim) -> void:
 			slow_shooter = id
 		elif types.has("shoot") and shooter == "":
 			shooter = id
+		elif types.has("thorns") and thorn_wall == "":
+			thorn_wall = id
+		elif types.has("count_stop") and stopper == "":
+			stopper = id
+		elif types.has("salt") and salter == "":
+			salter = id
 		elif types.is_empty() and wall == "":
 			wall = id
+
+
+## 이 줄에 세울 벽 카드: 세게 무는 잡귀가 있으면 가시 벽, 아니면 장승(없으면 있는 것).
+func _wall_for(row: int) -> String:
+	if thorn_wall != "":
+		for s in sim.spirits:
+			if s.row == row and s.dps >= HEAVY_BITER_DPS:
+				return thorn_wall
+	if wall != "":
+		return wall
+	return thorn_wall if thorn_wall != "" else stopper
+
+
+func _has_wall_card() -> bool:
+	return wall != "" or thorn_wall != "" or stopper != ""
+
+
+func _is_blocker(def_id: String) -> bool:
+	return def_id != "" and (def_id == wall or def_id == thorn_wall or def_id == stopper or def_id == salter)
+
+
+func _walls_in(row: int) -> int:
+	var n := 0
+	for col in sim.cols:
+		var g := sim.guardian_at(row, col)
+		if g != null and (g.def_id == wall or g.def_id == thorn_wall or g.def_id == stopper):
+			n += 1
+	return n
+
+
+## 불에 덜 다치는 잡귀(불가사리)가 오는 줄: 공격수 앞에 소금 단지.
+func _try_salt() -> bool:
+	if salter == "":
+		return false
+	for row in _rows_by_urgency():
+		if _count(row, salter) > 0:
+			continue
+		for s in sim.spirits:
+			if s.row == row and _resists_fire(s):
+				var col := _front_col(row) + 1
+				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(salter, row, col):
+					return true
+				break
+	return false
+
+
+func _resists_fire(s) -> bool:
+	for a in sim.spirit_defs[s.def_id].get("abilities", []):
+		if a["type"] == "fire_resist":
+			return true
+	return false
 
 
 func step() -> void:
@@ -65,7 +126,7 @@ func step() -> void:
 			if _nearest_spirit_x(row) < AMAKKI_X:
 				sim.use_amakki(row)
 				break
-	if strategy == "wall" and wall != "":
+	if strategy == "wall" and _has_wall_card():
 		_try_build_wall_spam()
 	else:
 		_try_build()
@@ -75,6 +136,15 @@ func step() -> void:
 func _try_build_wall_spam() -> void:
 	if smasher != "" and _try_smash():
 		return
+	if _try_salt():
+		return
+	# 0.5) 뛰어넘는 잡귀가 오는 줄: 체(있으면)로 먼저
+	if stopper != "":
+		for row in _rows_by_urgency():
+			if _leapers_in(row) > 0 and not _has_leap_wall_in_front(row):
+				var c := mini(WALL_SPAM_COL, int(_nearest_spirit_x(row)) - 2)
+				if c >= 1 and sim.place(stopper, row, c):
+					return
 	# 1) 잡귀가 있는데 버티는 장승이 없는 줄(담장에 가까운 줄부터)
 	for row in _rows_by_urgency():
 		if _spirits_in(row) == 0:
@@ -85,7 +155,7 @@ func _try_build_wall_spam() -> void:
 			# 잡귀가 이미 그 칸 가까이 왔으면 한 칸씩 뒤로
 			while col >= 1 and (sim.guardian_at(row, col) != null or _nearest_spirit_x(row) <= col + 1.0):
 				col -= 1
-			if col >= 1 and sim.place(wall, row, col):
+			if col >= 1 and sim.place(_wall_for(row), row, col):
 				return
 	# 2) 걸개 5개까지
 	if producer != "":
@@ -118,7 +188,7 @@ func _strongest_wall(row: int) -> BattleSim.Guardian:
 	var best: BattleSim.Guardian = null
 	for col in sim.cols:
 		var g := sim.guardian_at(row, col)
-		if g != null and g.def_id == wall and (best == null or g.hp > best.hp):
+		if g != null and (g.def_id == wall or g.def_id == thorn_wall or g.def_id == stopper) and (best == null or g.hp > best.hp):
 			best = g
 	return best
 
@@ -127,12 +197,15 @@ func _try_build() -> void:
 	# 0) 무더기: 3×3에 잡귀가 CLUMP_MIN 이상 모인 곳에 도깨비
 	if smasher != "" and _try_smash():
 		return
-	# 0.5) 뛰어넘는 잡귀(혼불)가 오는 줄: 공격수 앞에 뛰어넘기를 막는 벽(장승)이 없으면 먼저 세움
-	if wall != "" and sim.guardian_defs[wall].get("blocks_leap", false):
+	if _try_salt():
+		return
+	# 0.5) 뛰어넘는 잡귀(혼불·야광귀)가 오는 줄: 공격수 앞에 뛰어넘기를 막는 벽이 없으면 먼저 세움(체가 있으면 체 — 싸고 멈추게 함)
+	var leap_wall := stopper if stopper != "" else (wall if wall != "" and sim.guardian_defs[wall].get("blocks_leap", false) else "")
+	if leap_wall != "":
 		for row in _rows_by_urgency():
 			if _leapers_in(row) > 0 and not _has_leap_wall_in_front(row):
 				var col := _front_col(row) + 1
-				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(wall, row, col):
+				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(leap_wall, row, col):
 					return
 	# 1) 잡귀가 있는데 공격수가 없는 줄 — 담장에 가장 가까이 온 잡귀가 있는 줄부터(가장 급한 곳)
 	var urgent := -1
@@ -147,11 +220,11 @@ func _try_build() -> void:
 			_place_first(shooter, urgent, [PRODUCER_COL])
 		return
 	# 2) 압박받는 줄(잡귀 2마리 이상, 또는 공격수 3칸 안까지 옴)에만 벽 — 공격수 바로 앞 칸
-	if wall != "":
+	if _has_wall_card():
 		for row in sim.rows:
-			if _count(row, wall) == 0 and _under_pressure(row):
+			if _walls_in(row) == 0 and _under_pressure(row):
 				var col := _front_col(row) + 1
-				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(wall, row, col):
+				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(_wall_for(row), row, col):
 					return
 	# 3) 생산
 	if producer != "":
@@ -176,10 +249,10 @@ func _try_build() -> void:
 		if _place_first(card, best_row, SHOOTER_COLS):
 			return
 	# 5) 남는 부적으로 벽(공격수 앞)
-	if wall != "" and sim.talisman >= SPARE_TALISMAN_FOR_EXTRA_WALL:
+	if _has_wall_card() and sim.talisman >= SPARE_TALISMAN_FOR_EXTRA_WALL:
 		for row in sim.rows:
 			var col := _front_col(row) + 1
-			if _count(row, wall) == 0 and col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(wall, row, col):
+			if _walls_in(row) == 0 and col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(_wall_for(row), row, col):
 				return
 
 
@@ -192,7 +265,7 @@ func _front_col(row: int) -> int:
 	var front := 0
 	for col in sim.cols:
 		var g := sim.guardian_at(row, col)
-		if g != null and g.def_id != wall:
+		if g != null and not _is_blocker(g.def_id):
 			front = col
 	return front
 
