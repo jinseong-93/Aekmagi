@@ -156,6 +156,18 @@ class ImportArtTest(unittest.TestCase):
         green = (a[..., 1] > a[..., 0] + 25) & (a[..., 1] > a[..., 2] + 25) & (a[..., 3] > 128)
         self.assertEqual(int(green.sum()), 0, "갇힌 초록 틈이 남음")
 
+    def test_holes_keep_boxes_keep_pure_white_eyes(self):
+        """holes_keep_boxes: 상자 안 흰 조각(순백 눈 흰자)은 남기고 밖의 흰 틈(체 그물 구멍)은 지운다. 2026-11-09 체"""
+        img = Image.new("RGB", (600, 700), (253, 253, 253))
+        d = ImageDraw.Draw(img)
+        d.ellipse((100, 100, 500, 650), fill=(200, 150, 80), outline=(20, 20, 20), width=10)
+        d.ellipse((180, 200, 260, 280), fill=(253, 253, 253), outline=(20, 20, 20), width=6)   # 그물 구멍(지움)
+        d.ellipse((330, 450, 380, 490), fill=(253, 253, 253), outline=(20, 20, 20), width=6)   # 순백 눈(남김)
+        r = import_art.Report("t")
+        out = np.asarray(import_art.remove_solid_background(img, 48, 1.0, True, r, [[300, 420, 420, 520]]))
+        self.assertLess(out[240, 220, 3], 20, "상자 밖 흰 틈은 지움")
+        self.assertGreater(out[470, 355, 3], 200, "상자 안 흰 눈은 남김")
+
     def test_holes_remove_white_gap_but_keep_cream_eyes(self):
         """--holes는 배경과 같은 순백 틈만 지우고, 크림색 눈 흰자는 남긴다(2026-11-08 도깨비)."""
         img = Image.new("RGB", (600, 700), (253, 253, 253))

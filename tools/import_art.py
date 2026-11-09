@@ -109,7 +109,8 @@ class Report:
     out_path: Path | None = None
 
 
-def remove_solid_background(img: Image.Image, tolerance: float, soft: float, holes: bool, report: Report) -> Image.Image:
+def remove_solid_background(img: Image.Image, tolerance: float, soft: float, holes: bool, report: Report,
+                            holes_keep_boxes: list | None = None) -> Image.Image:
     rgba = np.asarray(img.convert("RGBA")).astype(np.float32)
     rgb = rgba[..., :3]
     border = border_pixels(rgb)
@@ -136,7 +137,12 @@ def remove_solid_background(img: Image.Image, tolerance: float, soft: float, hol
             ys, xs = np.nonzero(rem)
             part = flood_from_seed(rem, ys[0], xs[0])
             rem &= ~part
-            if np.linalg.norm(rgb[part].mean(axis=0) - bg) < HOLE_COLOR_TOLERANCE:
+            # holes_keep_boxes: 원본 좌표 [x0, y0, x1, y1] 안에 가운데가 있는 조각은 남김 — 배경과 같은 흰색 눈 흰자 등.
+            # (2026-11-09 체: 그물 구멍은 지우고 얼굴의 눈은 남김. 크기로는 못 가름 — 그물 가장자리 조각이 눈보다 작음)
+            pys, pxs = np.nonzero(part)
+            cy, cx = float(pys.mean()), float(pxs.mean())
+            keep = any(b[0] <= cx <= b[2] and b[1] <= cy <= b[3] for b in (holes_keep_boxes or []))
+            if not keep and np.linalg.norm(rgb[part].mean(axis=0) - bg) < HOLE_COLOR_TOLERANCE:
                 background |= part
     elif enclosed_ratio > 0.005:
         report.warnings.append(f"먹선 안쪽에 배경색 영역 {enclosed_ratio:.1%} — 팔·다리 틈이면 --holes, 흰 몸통이면 무시")
@@ -277,7 +283,8 @@ def import_char(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
     elif args.rembg:
         cut = remove_with_rembg(img, report)
     else:
-        cut = remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report)
+        cut = remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report,
+                                opts.get("holes_keep_boxes"))
     cut = remove_small_islands(cut, report)
     cut = trim(cut, report)
     target_h = int(cfg["char_height_px"])
@@ -329,7 +336,8 @@ def import_ui(src: Path, dst_dir: Path, args) -> Report:
     img.load()
     report.src_size = img.size
     cut = img.convert("RGBA") if has_transparent_background(img) else \
-        remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report)
+        remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report,
+                                opts.get("holes_keep_boxes"))
     cut = remove_small_islands(cut, report)
     cut = trim(cut, report)
     h = int(opts.get("height", cut.height))
