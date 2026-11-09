@@ -7,7 +7,8 @@
     "lane",
     "game_speed",
     "amakki",
-    "stars"
+    "stars",
+    "fast_forward_scale"
   ],
   "additionalProperties": false,
   "properties": {
@@ -135,6 +136,10 @@
           }
         }
       }
+    },
+    "fast_forward_scale": {
+      "type": "number",
+      "exclusiveMinimum": 1
     }
   }
 }

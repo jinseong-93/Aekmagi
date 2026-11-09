@@ -3,6 +3,7 @@ extends Control
 ## 상단 카드바(부적 수·카드·잡귀 진행), 큰 웨이브 경고, 승리/패배 화면.
 ## 버튼 입력은 시그널로 battle.gd에 넘긴다. 판정 없음.
 
+signal fast_pressed
 signal card_pressed(card_id: String)
 signal retry_pressed
 signal next_pressed
@@ -30,6 +31,7 @@ var _shown_talisman := 0
 var _count_tween: Tween
 const MENU_Z := 100
 var menu_button: Button
+var fast_button: Button   # 빨리 감기(▶▶, 켜면 금빛)
 var pause_menu: Control   # 열려 있을 때만(닫으면 null)
 
 
@@ -140,9 +142,24 @@ func _build_bar() -> void:
 		menu_pressed.emit())
 	add_child(menu_button)
 
-	# 잡귀 진행 (메뉴 버튼 왼쪽)
+	# 빨리 감기 (메뉴 버튼 왼쪽): ▶▶ 그림(글꼴에 기호가 없을 수 있어 직접 그림)
+	fast_button = Button.new()
+	fast_button.size = Vector2(mb, mb)
+	fast_button.position = Vector2(menu_button.position.x - mb - 16.0, menu_button.position.y)
+	fast_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var arrows := FastIcon.new()
+	arrows.size = fast_button.size
+	arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fast_button.add_child(arrows)
+	fast_button.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		fast_pressed.emit())
+	add_child(fast_button)
+	set_fast(false)
+
+	# 잡귀 진행 (빨리 감기 버튼 왼쪽)
 	_progress_w = 300.0
-	var px := menu_button.position.x - _progress_w - 32.0
+	var px := fast_button.position.x - _progress_w - 32.0
 	_progress_label = UiStyle.label("", 26, UiStyle.TEXT, 4)
 	_progress_label.size = Vector2(_progress_w, 40)
 	_progress_label.position = Vector2(px, bar_h * 0.5 - 44)
@@ -159,6 +176,28 @@ func _build_bar() -> void:
 	_progress_fill.color = Color("#9a86d8")
 	_progress_fill.size = Vector2(0, 16)
 	back.add_child(_progress_fill)
+
+
+## 빨리 감기 버튼 모양: 켜면 금빛 바탕 + 진한 화살표, 끄면 메뉴 버튼과 같은 어두운 바탕.
+func set_fast(on: bool) -> void:
+	var bg := UiStyle.GOLD if on else Color("#241712")
+	var line := UiStyle.GOLD.darkened(0.35) if on else UiStyle.BAR_LINE
+	fast_button.add_theme_stylebox_override("normal", UiStyle.box(bg, line, 3, 14))
+	fast_button.add_theme_stylebox_override("hover", UiStyle.box(bg.lightened(0.08), line, 3, 14))
+	fast_button.add_theme_stylebox_override("pressed", UiStyle.box(bg.darkened(0.2), line, 3, 14))
+	var icon: FastIcon = fast_button.get_child(0)
+	icon.color = Color("#3a2418") if on else UiStyle.TEXT
+	icon.queue_redraw()
+
+
+class FastIcon extends Control:
+	var color := Color.WHITE
+
+	func _draw() -> void:
+		var s := size
+		for k in 2:   # 삼각형 두 개(▶▶)
+			var x0 := s.x * (0.24 + 0.24 * k)
+			draw_colored_polygon(PackedVector2Array([Vector2(x0, s.y * 0.3), Vector2(x0 + s.x * 0.26, s.y * 0.5), Vector2(x0, s.y * 0.7)]), color)
 
 
 ## 정보 창: 카드를 고르면 그 수호물, 놓인 수호물·잡귀를 누르면 그것의 이름·수치·설명.

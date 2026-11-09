@@ -3,6 +3,7 @@ extends Node
 
 var current_stage_id: String = ""
 var selected_cards: PackedStringArray = []
+var fast_forward := false   # 빨리 감기 켜 둔 채로 다음 판에 가도 그대로(앱을 끄면 꺼짐)
 
 
 func start_stage(stage_id: String, cards: PackedStringArray) -> void:

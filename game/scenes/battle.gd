@@ -44,6 +44,10 @@ func _ready() -> void:
 	hud.select_pressed.connect(func(): _leave_to("res://scenes/stage_select.tscn"))
 	hud.main_pressed.connect(func(): _leave_to("res://scenes/main_menu.tscn"))
 	hud.menu_pressed.connect(open_menu)
+	hud.fast_pressed.connect(func():
+		GameState.fast_forward = not GameState.fast_forward
+		hud.set_fast(GameState.fast_forward))
+	hud.set_fast(GameState.fast_forward)
 	hud.resume_pressed.connect(close_menu)
 	hud.settings_pressed.connect(func(): hud.show_settings())
 	# Esc(PC)로 메뉴 열고 닫기 — 멈춘 동안에도 들어야 해서 따로 둔 노드가 받는다
@@ -69,7 +73,8 @@ var sim_usec_last_frame := 0   # 성능 측정용: 이번 프레임에 시뮬레
 func _process(delta: float) -> void:
 	# 실제 1초에 게임 시간이 game_speed초 흐름(모든 것이 같이 빨라져 밸런스는 그대로).
 	# 2026-11-08 사용자: "게임 진행이 너무 느린것같아" → 1.5배
-	_acc += delta * float(DataDB.balance["game_speed"])
+	# 빨리 감기(2026-11-09 로드맵 2b): 틱을 더 자주 돌릴 뿐이라 판 결과는 같음(연출 Tween은 실제 시간 그대로)
+	_acc += delta * float(DataDB.balance["game_speed"]) * (float(DataDB.balance["fast_forward_scale"]) if GameState.fast_forward else 1.0)
 	var n := 0
 	var t0 := Time.get_ticks_usec()
 	while _acc >= sim.dt and n < MAX_TICKS_PER_FRAME:
