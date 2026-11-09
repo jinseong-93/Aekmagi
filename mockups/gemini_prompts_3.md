@@ -176,3 +176,16 @@ Colors: cold deep teal and dark blue-green body, pale aqua belly, a faint silver
 Pose: rearing up and leaning toward the LEFT, about to slither forward.
 Mood: proud, menacing and powerful, but still cute and readable, not gory.
 ```
+
+---
+
+## 2026-11-09 잡귀 다시 쓰기 (사용자: "두억시니는 적이니깐 왼쪽을 봐야하는거 아냐 ?", "야광귀도 오른쪽보고있어 … 프롬프트 다시 줘바")
+> 1차 결과: 두억시니는 근육이 자세한 서양 오우거풍(귀여운 비율 아님, 머리 작음) + 오른쪽을 봄. 야광귀는 그림은 좋았으나 오른쪽을 봄(→ 가져올 때 좌우 뒤집기로 써도 됨).
+> 바꾼 점: ① **해태 + 물귀신 그림 두 장 첨부**(선은 해태, 귀여운 잡귀 비율·찬 색은 물귀신) ② 방향을 여러 방식으로 겹쳐 씀: "얼굴·코가 그림 왼쪽 가장자리를 향함 / 오른쪽에서 왼쪽으로 / 등·꼬리는 오른쪽" ③ 근육·오우거·트롤 금지.
+> 블록 본문은 대화에 준 그대로(두억시니·야광귀·불가사리·이무기). 공통 머리말:
+
+```
+Match the ink line style of the FIRST attached image exactly: the same ink line weight and brush variation, the same single-step shading and the same amount of detail.
+Match the character proportions and enemy look of the SECOND attached image: a cute, chunky, big-headed enemy in cold colors. Draw a different character, not either reference.
+```
+> 방향 문장(공통 형식): `IMPORTANT direction: it walks from the right side of the image toward the LEFT edge. Its face, nose and eyes point toward the LEFT edge of the image; its back/tail is on the right side.`
