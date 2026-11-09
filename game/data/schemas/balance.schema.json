@@ -6,7 +6,8 @@
     "economy",
     "lane",
     "game_speed",
-    "amakki"
+    "amakki",
+    "stars"
   ],
   "additionalProperties": false,
   "properties": {
@@ -102,6 +103,36 @@
         "damage": {
           "type": "number",
           "minimum": 0
+        }
+      }
+    },
+    "stars": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "no_amakki",
+              "far_from_wall"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cells": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
         }
       }
     }

@@ -115,6 +115,7 @@ var drops: Array[Drop] = []
 var card_cooldowns: Dictionary = {}   # card_id → 남은 초
 var seed_used := 0   # 이 판의 시드(봇이 "다른 사람처럼" 굴 때 씀)
 var amakki_left := 0                  # 이 판에 남은 액막이(플레이어가 줄을 골라 씀)
+var closest_spirit_x := INF           # 이 판에서 잡귀가 담장에 가장 가까이 온 거리(칸) — 별 판정용
 var puddles: Dictionary = {}          # Vector2i(row, col) → {expire, factor}
 var spirits_defeated := 0             # 퇴치한 잡귀 수(분열은 퇴치 아님)
 var extra_spawned := 0                # 웨이브 밖에서 생긴 잡귀(분열 등)
@@ -254,6 +255,10 @@ func tick() -> void:
 	_tick_spirits()
 	if result == Result.PLAYING and is_all_spawned() and spirits.is_empty():
 		_end(true, -1)
+
+
+func amakki_used_count() -> int:
+	return int(balance["amakki"]["charges"]) - amakki_left
 
 
 func is_all_spawned() -> bool:
@@ -547,6 +552,7 @@ func _tick_spirits() -> void:
 		# 능력은 걷든 먹든 매 틱(커지기 등). 웅덩이는 칸이 바뀔 때만 남으므로 먹는 중엔 아무 일 없음.
 		for ability in s.abilities:
 			ability.tick(self, s, dt)
+		closest_spirit_x = minf(closest_spirit_x, s.x)
 		if blocker == null and s.x <= 0.0:
 			_breach(s.row)
 			if result != Result.PLAYING:

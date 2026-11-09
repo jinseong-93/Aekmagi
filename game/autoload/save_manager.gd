@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func default_data() -> Dictionary:
-	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings()}
+	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings(), "stars": {}}
 
 
 ## 설정 기본값(배경음·효과음·진동 모두 켜짐). 예전 저장 파일에 없거나 일부만 있으면 이 값으로 채운다.
@@ -52,6 +52,39 @@ func load_save() -> void:
 
 func is_cleared(stage_id: String) -> bool:
 	return data["cleared_stages"].has(stage_id)
+
+
+## 이 마당에서 받은 별(조건마다 true/false). 한 번 받은 별은 계속 남는다(판마다 가장 좋은 것을 합침).
+func get_stars(stage_id: String, n: int = 3) -> Array:
+	var got: Array = data.get("stars", {}).get(stage_id, [])
+	var out := []
+	for i in n:
+		out.append(i < got.size() and bool(got[i]))
+	return out
+
+
+## 새로 받은 별이 있으면 저장하고 true.
+func record_stars(stage_id: String, earned: Array) -> bool:
+	if not data.has("stars") or not data["stars"] is Dictionary:
+		data["stars"] = {}
+	var old := get_stars(stage_id, earned.size())
+	var merged := []
+	var changed := false
+	for i in earned.size():
+		merged.append(old[i] or bool(earned[i]))
+		changed = changed or (merged[i] and not old[i])
+	if changed:
+		data["stars"][stage_id] = merged
+		save()
+	return changed
+
+
+func total_stars() -> int:
+	var n := 0
+	for id in data.get("stars", {}):
+		for e in data["stars"][id]:
+			n += int(bool(e))
+	return n
 
 
 func mark_cleared(stage_id: String) -> void:

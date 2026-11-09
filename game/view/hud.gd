@@ -409,6 +409,9 @@ func _thicken_gate_fog() -> void:
 var result_panel: Panel   # 테스트·확인용
 
 
+var result_stars: Array[StarIcon] = []   # 결과 패널의 별(테스트용)
+
+
 func show_result(won: bool, info: Dictionary) -> void:
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.0)
@@ -417,12 +420,14 @@ func show_result(won: bool, info: Dictionary) -> void:
 	add_child(dim)
 
 	var unlocked: Array = info.get("unlocked_ids", [])
+	var stars: Array = info.get("stars", [])        # 이번 판에 받은 별(조건마다 bool) — 이길 때만
+	var star_h := 118.0 if won and not stars.is_empty() else 0.0
 	var paper := Color("#f1e2bf")
 	var ink := Color("#3a2418")
 	var seal := Color("#b8322a")
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", UiStyle.box(paper, Color("#8a6a4a"), 5, 24))
-	panel.size = Vector2(800, 570 if won and not unlocked.is_empty() else 420)
+	panel.size = Vector2(800, (570 if won and not unlocked.is_empty() else 420) + star_h)
 	panel.position = (lay.viewport_size - panel.size) * 0.5
 	panel.pivot_offset = panel.size * 0.5
 	dim.add_child(panel)
@@ -446,10 +451,28 @@ func show_result(won: bool, info: Dictionary) -> void:
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(stats)
 
+	# 별 3개: 조건 글자와 함께, 패널이 뜬 뒤 하나씩 톡(받은 것만 금빛)
+	var star_nodes: Array[StarIcon] = []
+	if star_h > 0.0:
+		var conds: Array = sim.balance["stars"]
+		var cw := 230.0
+		var sx0 := (panel.size.x - conds.size() * cw) * 0.5
+		for i in conds.size():
+			var st := StarIcon.make(bool(stars[i]), 64.0)
+			st.position = Vector2(sx0 + i * cw + (cw - 64.0) * 0.5, 228)
+			st.scale = Vector2.ZERO
+			panel.add_child(st)
+			star_nodes.append(st)
+			var cl := UiStyle.label(conds[i]["text"], 22, ink if stars[i] else Color(ink, 0.45), 0)
+			cl.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+			cl.size = Vector2(cw, 32)
+			cl.position = Vector2(sx0 + i * cw, 298)
+			cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			panel.add_child(cl)
 	if won and not unlocked.is_empty():
 		var cap := UiStyle.label("새 수호물", 26, seal, 0)
 		cap.size = Vector2(panel.size.x, 36)
-		cap.position = Vector2(0, 232)
+		cap.position = Vector2(0, 232 + star_h)
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		panel.add_child(cap)
 		var w := 150.0
@@ -457,11 +480,11 @@ func show_result(won: bool, info: Dictionary) -> void:
 		for i in unlocked.size():
 			var id: String = unlocked[i]
 			var icon := UiStyle.char_icon(id, 84.0)
-			icon.position = Vector2(x0 + i * w + (w - 84.0) * 0.5, 268)
+			icon.position = Vector2(x0 + i * w + (w - 84.0) * 0.5, 268 + star_h)
 			panel.add_child(icon)
 			var nm := UiStyle.label(sim.guardian_defs[id]["name"], 24, ink, 0)
 			nm.size = Vector2(w, 34)
-			nm.position = Vector2(x0 + i * w, 354)
+			nm.position = Vector2(x0 + i * w, 354 + star_h)
 			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			panel.add_child(nm)
 
@@ -521,6 +544,11 @@ func show_result(won: bool, info: Dictionary) -> void:
 	t.parallel().tween_property(stamp, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_property(panel, "position:y", panel.position.y + 6.0, 0.05)   # 도장 찍는 순간 패널이 살짝 눌림
 	t.tween_property(panel, "position:y", panel.position.y, 0.1)
+	for st in star_nodes:   # 도장 뒤 별이 하나씩 톡(받은 별은 방울 소리)
+		t.tween_property(st, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if st.earned:
+			t.parallel().tween_callback(Audio.play_sfx.bind("collect"))
+	result_stars = star_nodes
 
 
 ## 잠깐 멈춤 메뉴. 게임이 멈춘(tree.paused) 동안에도 눌리도록 WHEN_PAUSED.

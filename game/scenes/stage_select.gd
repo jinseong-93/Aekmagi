@@ -7,6 +7,9 @@ const COLS := 5
 const SLOT := Vector2(300, 250)
 const GAP := 36.0
 const ICON_PX := 58.0
+const STAR_PX := 30.0
+
+var star_total: Label
 const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
 const SEAL := Color("#b8322a")
@@ -23,6 +26,15 @@ func _ready() -> void:
 	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	title.position = Vector2(80.0 + UiStyle.safe_left_px(vp), 50)   # 노치 피함
 	add_child(title)
+	# 모은 별 합계(제목 오른쪽)
+	var star_max: int = DataDB.stage_order.size() * DataDB.balance["stars"].size()
+	var big := StarIcon.make(true, 52.0)
+	big.position = Vector2(title.position.x + title.get_minimum_size().x + 40.0, 62)
+	add_child(big)
+	star_total = UiStyle.label("%d / %d" % [SaveManager.total_stars(), star_max], 40, Color("#fff1d0"), 10)
+	star_total.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+	star_total.position = Vector2(big.position.x + 62.0, 58)
+	add_child(star_total)
 	var back := Hud.make_button("처음으로", Color("#e8dccb"))
 	back.size = Vector2(240, 84)
 	back.position = Vector2(vp.x - back.size.x - 80, 56)
@@ -156,6 +168,12 @@ func _make_slot(stage_id: String, number: int) -> Button:
 
 	if cleared:
 		b.add_child(_cleared_seal())
+		# 받은 별(왼쪽 아래 — 새 수호물 그림 아래)
+		var got := SaveManager.get_stars(stage_id, DataDB.balance["stars"].size())
+		for i in got.size():
+			var st := StarIcon.make(got[i], STAR_PX)
+			st.position = Vector2(20 + i * (STAR_PX + 4), SLOT.y - STAR_PX - 12)
+			b.add_child(st)
 	if is_next:
 		var t := b.create_tween().set_loops()
 		t.tween_property(b, "self_modulate", Color(1.12, 1.08, 0.95), 0.8).set_trans(Tween.TRANS_SINE)

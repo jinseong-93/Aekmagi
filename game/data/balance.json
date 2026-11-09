@@ -13,5 +13,10 @@
     "spirit_contact_cells": 0.8,
     "spirit_radius_cells": 0.3
   },
-  "amakki": { "charges": 1, "damage": 1000 }
+  "amakki": { "charges": 1, "damage": 1000 },
+  "stars": [
+    { "type": "clear", "text": "마당 지키기" },
+    { "type": "no_amakki", "text": "액막이 없이" },
+    { "type": "far_from_wall", "cells": 2.0, "text": "담장 2칸 밖에서" }
+  ]
 }
