@@ -335,6 +335,22 @@ def import_ui(src: Path, dst_dir: Path, args) -> Report:
     img = Image.open(src)
     img.load()
     report.src_size = img.size
+    if opts.get("keep_bg"):
+        # 화면 끝까지 꽉 찬 띠(카드바 나무): 바탕을 지우지 않고 crop(워터마크 피하기)만 → 좌우 거울 이어 붙이기
+        cut = img.convert("RGBA")
+        report.method = "바탕 유지"
+        if opts.get("crop"):
+            cut = cut.crop(tuple(opts["crop"]))
+        if opts.get("mirror_tile_x"):
+            cut = mirror_tile_x(cut, report)
+        h = int(opts.get("height", cut.height))
+        out = resize_to_height(cut, h)
+        report.out_size = out.size
+        if not args.dry_run:
+            dst_dir.mkdir(parents=True, exist_ok=True)
+            report.out_path = dst_dir / f"{src.stem}.png"
+            out.save(report.out_path, optimize=True)
+        return report
     cut = img.convert("RGBA") if has_transparent_background(img) else \
         remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report,
                                 opts.get("holes_keep_boxes"))
@@ -385,6 +401,15 @@ def mirror_lr(img: Image.Image, report: Report) -> Image.Image:
     out.paste(left, (0, 0))
     out.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (hw, 0))
     report.method += " + 왼쪽 절반 좌우 대칭 복사"
+    return out
+
+
+def mirror_tile_x(img: Image.Image, report: Report) -> Image.Image:
+    """옆으로 되풀이할 띠: [그림 | 좌우 뒤집은 그림]으로 이어 붙여 양 끝이 반드시 맞게(이음매 없음). 2026-11-10"""
+    out = Image.new("RGBA", (img.width * 2, img.height))
+    out.paste(img, (0, 0))
+    out.paste(img.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (img.width, 0))
+    report.method += " + 좌우 거울 이어 붙이기"
     return out
 
 

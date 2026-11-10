@@ -34,7 +34,8 @@
     "title_font_min_px",
     "panel_skin",
     "card_skin",
-    "button_skin"
+    "button_skin",
+    "bar_skin"
   ],
   "additionalProperties": false,
   "properties": {
@@ -928,6 +929,16 @@
         "tile": {"type": "boolean"},
         "inner_frac": {"type": "number", "minimum": 0},
         "dark_center": {"type": "boolean"}
+      }
+    },
+    "bar_skin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texture", "margin_frac", "tile"],
+      "properties": {
+        "texture": {"type": "string"},
+        "margin_frac": {"type": "number", "minimum": 0},
+        "tile": {"type": "boolean"}
       }
     },
     "button_skin": {

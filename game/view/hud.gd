@@ -47,20 +47,32 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	_talisman_label.text = str(sim.talisman)
 
 
+var bar_panel: Panel   # 카드바 바탕(테스트용)
+
+
 func _build_bar() -> void:
 	var bar_h := float(lay.L["card_bar_px"])
 	var bar := Panel.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_theme_stylebox_override("panel", UiStyle.box(Color(UiStyle.BAR_BG, float(lay.L["scene"]["bar_alpha"])), Color.TRANSPARENT, 0, 0))
+	# 나무 들보 + 단청 띠 그림(2026-11-10 사용자: "B 하나씩 진행하자" ④). 없으면 반투명 단색 + 금줄.
+	var wood := UiStyle.skin_box("bar_skin")
+	bar.add_theme_stylebox_override("panel", wood if wood else UiStyle.box(Color(UiStyle.BAR_BG, float(lay.L["scene"]["bar_alpha"])), Color.TRANSPARENT, 0, 0))
 	bar.size = Vector2(lay.viewport_size.x, bar_h)
 	add_child(bar)
+	bar_panel = bar
+	if wood:
+		_build_bar_items(bar_h)
+		return
 	var line := ColorRect.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.color = UiStyle.BAR_LINE
 	line.size = Vector2(lay.viewport_size.x, 4)
 	line.position = Vector2(0, bar_h - 4)
 	add_child(line)
+	_build_bar_items(bar_h)
 
+
+func _build_bar_items(bar_h: float) -> void:
 	var card_size := Vector2(lay.L["card_size_px"]["w"], lay.L["card_size_px"]["h"])
 	var top := (bar_h - card_size.y) * 0.5
 	var x := lay.safe_left + 16.0

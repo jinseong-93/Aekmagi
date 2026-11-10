@@ -103,6 +103,27 @@ class ImportArtTest(unittest.TestCase):
         self.assertTrue(np.array_equal(out, out[:, ::-1]), "좌우 대칭")
         self.assertFalse(np.array_equal(out, out[::-1, :]), "위아래는 뒤집지 않음(아래 턱 유지)")
 
+    def test_ui_strip_keep_bg_mirror_tile(self):
+        """띠(keep_bg + crop + mirror_tile_x): 바탕을 지우지 않고 워터마크 쪽을 잘라낸 뒤 좌우 거울로 이어 붙여 양 끝이 맞음. 2026-11-10"""
+        (self.raw / "ui").mkdir(parents=True)
+        img = Image.new("RGB", (400, 60), (70, 45, 35))
+        d = ImageDraw.Draw(img)
+        d.rectangle((0, 45, 399, 52), fill=(180, 60, 50))
+        d.rectangle((10, 0, 30, 20), fill=(120, 80, 60))     # 왼쪽만 있는 결
+        img.putpixel((390, 48), (255, 255, 255))            # 워터마크 흉내
+        img.save(self.raw / "ui/test_strip.png")
+        old = import_art.char_options
+        import_art.char_options = lambda name: {"keep_bg": True, "crop": [0, 0, 380, 60], "mirror_tile_x": True} if name == "test_strip" else {}
+        try:
+            self.run_tool("test_strip")
+        finally:
+            import_art.char_options = old
+        out = np.asarray(Image.open(self.game / "assets/ui/test_strip.png")).astype(int)
+        self.assertEqual(out.shape[:2], (60, 760))
+        self.assertTrue((out[..., 3] == 255).all(), "바탕 유지(투명 없음)")
+        self.assertTrue(np.array_equal(out[:, 0], out[:, -1]), "양 끝이 같아 이음매 없음")
+        self.assertFalse((out[..., :3] == 255).all(axis=2).any(), "워터마크 잘림")
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)

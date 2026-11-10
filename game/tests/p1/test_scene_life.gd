@@ -56,3 +56,22 @@ func test_projectile_has_tail_but_bursts_do_not() -> void:
 	var tailed := ProjectileView.baked(Color.ORANGE, 32.0, true)
 	var round := ProjectileView.baked(Color.ORANGE, 32.0, false)
 	assert_gt(tailed.get_width(), round.get_width() * 1.4, "날아가는 투사체는 꼬리만큼 길다")
+
+
+## QA: bar_skin_seamless — 카드바 바탕은 나무 들보·단청 띠 그림을 옆으로 되풀이하고(양 끝이 맞아 이음매 없음),
+## 그림이 없으면 반투명 단색 + 금줄.
+func test_card_bar_uses_wood_strip() -> void:
+	var b := await _open("stage_02")
+	var sb = b.hud.bar_panel.get_theme_stylebox("panel")
+	assert_true(sb is StyleBoxTexture, "bar_wood.png가 있으면 나무 띠")
+	assert_eq((sb as StyleBoxTexture).axis_stretch_horizontal, StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT, "늘이지 않고 되풀이")
+	var img: Image = (sb as StyleBoxTexture).texture.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var worst := 0.0
+	for y in img.get_height():
+		var a := img.get_pixel(0, y)
+		var c := img.get_pixel(w - 1, y)
+		worst = maxf(worst, maxf(absf(a.r - c.r), maxf(absf(a.g - c.g), absf(a.b - c.b))))
+	assert_lt(worst, 0.1, "왼쪽 끝과 오른쪽 끝이 같아 이어 붙여도 이음매가 안 보임")
