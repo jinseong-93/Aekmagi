@@ -4,7 +4,7 @@
   "seed": 19019,
   "big_waves": [
     {
-      "time": 128.2,
+      "time": 127.1,
       "label": "백귀야행이 몰려온다!"
     }
   ],
@@ -25,78 +25,83 @@
       "lane": 0
     },
     {
-      "time": 61.0,
+      "time": 58.3,
       "spirit": "yagwanggwi",
       "lane": 1
     },
     {
-      "time": 77.0,
+      "time": 71.7,
       "spirit": "bulgasari",
       "lane": 3
     },
     {
-      "time": 93.0,
+      "time": 85.0,
       "spirit": "water_ghost",
       "lane": 2
     },
     {
-      "time": 110.1,
+      "time": 109.0,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 110.1,
+      "time": 109.0,
       "spirit": "yagwanggwi",
       "lane": 1
     },
     {
-      "time": 110.3,
+      "time": 109.2,
       "spirit": "water_ghost",
       "lane": 1
     },
     {
-      "time": 110.3,
+      "time": 109.2,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 134.3,
+      "time": 133.2,
       "spirit": "bulgasari",
       "lane": 0
     },
     {
-      "time": 134.4,
+      "time": 133.3,
       "spirit": "dueoksini",
       "lane": 0
     },
     {
-      "time": 134.4,
+      "time": 133.3,
       "spirit": "yagwanggwi",
       "lane": 0
     },
     {
-      "time": 138.4,
+      "time": 136.6,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 138.7,
+      "time": 136.9,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 138.7,
+      "time": 136.9,
       "spirit": "dueoksini",
       "lane": 1
     },
     {
-      "time": 142.7,
+      "time": 140.2,
       "spirit": "yagwanggwi",
       "lane": 2
     },
     {
-      "time": 142.7,
+      "time": 140.2,
       "spirit": "bulgasari",
+      "lane": 2
+    },
+    {
+      "time": 140.2,
+      "spirit": "honbul",
       "lane": 2
     }
   ],

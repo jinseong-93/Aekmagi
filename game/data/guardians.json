@@ -140,7 +140,7 @@
           "type": "salt",
           "interval_sec": 3.0,
           "range_cells": 1.6,
-          "damage": 45,
+          "damage": 90,
           "knockback_cells": 0.6
         }
       ],

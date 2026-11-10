@@ -132,14 +132,14 @@
       "id": "bulgasari",
       "name": "불가사리",
       "desc": "해태 불꽃에 덜 다치고, 수호물을 부숴 먹을 때마다 커져요. 소금 단지가 잘 들어요.",
-      "hp": 900,
+      "hp": 700,
       "speed_cells_per_sec": 0.15,
       "attack_dps": 30,
       "first_stage": 17,
       "abilities": [
         {
           "type": "fire_resist",
-          "factor": 0.4
+          "factor": 0.3
         },
         {
           "type": "devour",
