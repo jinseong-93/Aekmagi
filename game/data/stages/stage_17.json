@@ -5,7 +5,7 @@
   "big_waves": [
     {
       "time": 173.0,
-      "label": "불가사리가 몰려온다!"
+      "label": "잡귀 무더기가 몰려온다!"
     }
   ],
   "spawns": [
@@ -56,7 +56,7 @@
     },
     {
       "time": 179.1,
-      "spirit": "bulgasari",
+      "spirit": "dueoksini",
       "lane": 0
     },
     {
@@ -66,27 +66,27 @@
     },
     {
       "time": 181.3,
-      "spirit": "dueoksini",
+      "spirit": "yagwanggwi",
       "lane": 2
     },
     {
       "time": 181.3,
-      "spirit": "yagwanggwi",
+      "spirit": "egg_ghost",
       "lane": 2
     },
     {
       "time": 183.6,
-      "spirit": "bulgasari",
+      "spirit": "honbul",
       "lane": 4
     },
     {
       "time": 183.7,
-      "spirit": "egg_ghost",
+      "spirit": "yagwanggwi",
       "lane": 4
     },
     {
       "time": 185.7,
-      "spirit": "yagwanggwi",
+      "spirit": "egg_ghost",
       "lane": 1
     },
     {
@@ -96,7 +96,7 @@
     },
     {
       "time": 188.0,
-      "spirit": "bulgasari",
+      "spirit": "yagwanggwi",
       "lane": 3
     },
     {

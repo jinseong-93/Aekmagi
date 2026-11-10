@@ -25,23 +25,38 @@
       "lane": 2
     },
     {
-      "time": 68.0,
+      "time": 64.0,
       "spirit": "yagwanggwi",
       "lane": 4
     },
     {
-      "time": 86.0,
+      "time": 78.0,
       "spirit": "bulgasari",
       "lane": 3
     },
     {
-      "time": 104.0,
+      "time": 92.0,
       "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 106.0,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 120.0,
+      "spirit": "dueoksini",
       "lane": 0
     },
     {
       "time": 125.1,
       "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 125.2,
+      "spirit": "egg_ghost",
       "lane": 0
     },
     {
