@@ -145,3 +145,21 @@ func test_slots_fallback_without_frame() -> void:
 	skin["texture"] = saved
 	assert_eq(s.slot_size, s.SLOT, "틀이 없으면 칸 크기 그대로")
 	assert_true(s.slots["stage_01"].get_theme_stylebox("normal") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")
+
+
+## 마당 탭: 고른 탭만 금빛 구름 판 그림(다른 주요 버튼과 같음), 나머지는 단색, 잠긴 탭은 어두운 상자 + 흐린 글자.
+## 탭을 바꾸면 그림도 따라 바뀐다. (2026-11-10 사용자: "탭 버튼 맞추고")
+func test_tabs_gold_skin_follows_selection() -> void:
+	assert_true(screen.tabs["folk"].get_theme_stylebox("normal") is StyleBoxTexture, "고른 탭은 구름 판")
+	var locked: Button = screen.tabs["shrine"]
+	assert_true(locked.has_theme_stylebox_override("disabled"), "잠긴 탭은 기본 회색 상자가 아님")
+	assert_eq(locked.get_theme_color("font_disabled_color"), UiStyle.TEXT_DIM)
+	var s := await _all_yards_screen()
+	assert_true(s.tabs["shrine"].get_theme_stylebox("normal") is StyleBoxTexture)
+	assert_true(s.tabs["folk"].get_theme_stylebox("normal") is StyleBoxFlat, "안 고른 탭은 단색")
+	s.tabs["folk"].pressed.emit()
+	await wait_process_frames(2)
+	assert_true(s.tabs["folk"].get_theme_stylebox("normal") is StyleBoxTexture, "탭을 바꾸면 그림도 옮겨 감")
+	assert_true(s.tabs["shrine"].get_theme_stylebox("pressed") is StyleBoxFlat, "눌림 상자도 단색으로 돌아옴")
+	for t in s.tabs.values():
+		assert_lte(t.get_combined_minimum_size().x, t.size.x, "그림 때문에 탭이 커지지 않음")

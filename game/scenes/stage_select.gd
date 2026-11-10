@@ -6,6 +6,8 @@ extends Control
 const COLS := 5
 const SLOT := Vector2(300, 250)       # 칸 안 내용이 차지하는 크기
 const FRAME_PAD := Vector2(10, 6)     # 나무 틀이 있으면 칸을 이만큼(사방) 키워 내용이 틀에 붙지 않게
+const TAB_OFF := Color("#e8dccb")
+const TAB_LOCKED := Color(0.16, 0.11, 0.09, 0.85)   # 잠긴 마당 칸과 같은 색
 const NAME_PX := 30
 const NAME_MIN_PX := 24               # 긴 이름은 여기까지 줄여서 넣음(그래도 넘치면 …)
 var slot_size := SLOT                 # 칸 전체 크기(틀 포함)
@@ -75,12 +77,15 @@ func _build_tabs(vp: Vector2, right_x: float) -> void:
 	var x := right_x - 40.0 - yard_ids.size() * (w + 16.0)
 	for y in yard_ids:
 		var cfg: Dictionary = DataDB.layout["yards"][y]
-		var b := Hud.make_button(cfg["name"], Color("#e8dccb"))
+		var b := Hud.make_button(cfg["name"], TAB_OFF)
 		b.size = Vector2(w, 72)
 		b.position = Vector2(x, 62)
 		b.add_theme_font_size_override("font_size", 28)
 		var open := SaveManager.is_unlocked(_first_stage_of(y), DataDB.stage_order)
 		b.disabled = not open
+		# 잠긴 탭: Godot 기본 회색 상자 대신 잠긴 마당 칸과 같은 어두운 상자 + 흐린 글자
+		b.add_theme_stylebox_override("disabled", UiStyle.box(TAB_LOCKED, Color(1, 1, 1, 0.1), 3, 18))
+		b.add_theme_color_override("font_disabled_color", UiStyle.TEXT_DIM)
 		b.pressed.connect(func():
 			Audio.play_sfx("ui_tap")
 			show_yard(y))
@@ -115,8 +120,8 @@ func show_yard(y: String) -> void:
 	_set_bg(y)
 	for k in tabs:
 		var on: bool = k == y
-		var c := UiStyle.GOLD if on else Color("#e8dccb")
-		tabs[k].add_theme_stylebox_override("normal", UiStyle.box(c, c.darkened(0.4), 4, 18))
+		# 고른 탭은 다른 금빛 주요 버튼과 같은 구름 판, 나머지는 베이지 단색(2026-11-10 사용자: "탭 버튼 맞추고")
+		Hud.style_button(tabs[k], UiStyle.GOLD if on else TAB_OFF)
 	for id in slots:
 		slots[id].queue_free()
 	slots.clear()

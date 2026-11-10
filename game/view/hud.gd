@@ -687,6 +687,12 @@ static func make_button(text: String, color: Color) -> Button:
 	b.add_theme_color_override("font_pressed_color", Color("#2b1d17"))
 	b.add_theme_color_override("font_hover_color", Color("#2b1d17"))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	style_button(b, color)
+	return b
+
+
+## 버튼 바탕만 입힘(금빛이면 구름 판 그림, 아니면 단색 상자). 탭처럼 고른 상태에 따라 바탕을 바꿀 때도 씀.
+static func style_button(b: Button, color: Color) -> void:
 	var skin := UiStyle.skin_box("button_skin") if color == UiStyle.GOLD else null
 	if skin:
 		# 금빛 주요 버튼은 구름 무늬 옻칠 판 그림(2026-11-10 사용자: "B 하나씩 진행하자" ③). 눌림·올림은 밝기만.
@@ -698,8 +704,7 @@ static func make_button(text: String, color: Color) -> Button:
 			var k := float(st[state + "_brightness"])
 			s2.modulate_color = Color(k, k, k)
 			b.add_theme_stylebox_override(state, s2)
-		return b
+		return
 	b.add_theme_stylebox_override("normal", UiStyle.box(color, color.darkened(0.4), 4, 18))
 	b.add_theme_stylebox_override("hover", UiStyle.box(color.lightened(0.1), color.darkened(0.4), 4, 18))
 	b.add_theme_stylebox_override("pressed", UiStyle.box(color.darkened(0.15), color.darkened(0.5), 4, 18))
-	return b
