@@ -106,7 +106,7 @@ static func wood_inner_px(sb: StyleBoxTexture) -> float:
 
 
 ## 카드바의 작은 칸·버튼(부적 수·빨리 감기·메뉴)을 카드와 같은 나무 틀로. 2026-11-10 사용자: "남은 곳도 하나씩 맞춰줘" ①
-## target이 Button이면 normal·hover·pressed(밝기만 바뀜), Panel이면 panel에 틀 그림을 입히고,
+## target이 Button이면 normal·hover·pressed(밝기만 바뀜)·disabled, Panel이면 panel에 틀 그림을 입히고,
 ## 틀 안 진한 바탕(Panel)을 맨 뒤 자식으로 깔아 돌려준다(색을 바꾸려면 set_wood_fill).
 ## 틀 그림이 없으면 아무것도 안 하고 null — 부르는 쪽의 단색 상자가 그대로 남는다(아트 규칙).
 static func add_wood_frame(target: Control, fill: Color) -> Panel:
@@ -121,6 +121,7 @@ static func add_wood_frame(target: Control, fill: Color) -> Panel:
 			var k := float(skin[state + "_brightness"])
 			s2.modulate_color = Color(k, k, k)
 			target.add_theme_stylebox_override(state, s2)
+		target.add_theme_stylebox_override("disabled", sb)
 	else:
 		target.add_theme_stylebox_override("panel", sb)
 	var inner := wood_inner_px(sb)
