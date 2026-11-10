@@ -925,13 +925,15 @@
     "card_skin": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["texture", "margin_frac", "tile", "inner_frac", "dark_center"],
+      "required": ["texture", "margin_frac", "tile", "inner_frac", "dark_center", "hover_brightness", "pressed_brightness"],
       "properties": {
         "texture": {"type": "string"},
         "margin_frac": {"type": "number", "exclusiveMinimum": 0},
         "tile": {"type": "boolean"},
         "inner_frac": {"type": "number", "minimum": 0},
-        "dark_center": {"type": "boolean"}
+        "dark_center": {"type": "boolean"},
+        "hover_brightness": {"type": "number", "exclusiveMinimum": 0},
+        "pressed_brightness": {"type": "number", "exclusiveMinimum": 0}
       }
     },
     "bar_skin": {

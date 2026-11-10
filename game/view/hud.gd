@@ -30,9 +30,15 @@ var _selected := ""
 var _shown_talisman := 0
 var _count_tween: Tween
 const MENU_Z := 100
+const BOX_DARK := Color("#241712")   # 카드바 작은 칸(부적 수·빨리 감기·메뉴)의 진한 바탕
 var menu_button: Button
 var fast_button: Button   # 빨리 감기(▶▶, 켜면 금빛)
+var fast_fill: Panel      # 나무 틀 안 바탕(틀 그림이 있을 때만) — 켜면 이것이 금빛
+var _fast_icon: FastIcon
 var pause_menu: Control   # 열려 있을 때만(닫으면 null)
+var pause_panel: Panel    # 멈춤 메뉴의 창(테스트용, 메뉴와 함께 지워짐)
+const PAUSE_INK := Color("#3a2418")
+const PAUSE_SECONDARY := Color("#d9c9ad")   # 한지 위 보조 버튼(결과 창 "마당 고르기"와 같은 색)
 
 
 func setup(battle: BattleSim, layout: BattleLayout) -> void:
@@ -80,11 +86,12 @@ func _build_bar_items(bar_h: float) -> void:
 	# 부적 수
 	_talisman_box = Panel.new()
 	_talisman_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_talisman_box.add_theme_stylebox_override("panel", UiStyle.box(Color("#241712"), UiStyle.BAR_LINE, 3, 14))
+	_talisman_box.add_theme_stylebox_override("panel", UiStyle.box(BOX_DARK, UiStyle.BAR_LINE, 3, 14))
 	_talisman_box.size = Vector2(176, card_size.y)
 	_talisman_box.position = Vector2(x, top)
 	_talisman_box.pivot_offset = _talisman_box.size * 0.5
 	add_child(_talisman_box)
+	UiStyle.add_wood_frame(_talisman_box, BOX_DARK)   # 카드와 같은 나무 틀(없으면 위의 단색 상자 그대로)
 	var icon := DropView.new()
 	icon.setup(58.0)
 	icon.position = Vector2(_talisman_box.size.x * 0.5, 44)
@@ -138,10 +145,11 @@ func _build_bar_items(bar_h: float) -> void:
 	menu_button = Button.new()
 	menu_button.size = Vector2(mb, mb)
 	menu_button.position = Vector2(lay.viewport_size.x - mb - 24.0, (bar_h - mb) * 0.5)
-	menu_button.add_theme_stylebox_override("normal", UiStyle.box(Color("#241712"), UiStyle.BAR_LINE, 3, 14))
+	menu_button.add_theme_stylebox_override("normal", UiStyle.box(BOX_DARK, UiStyle.BAR_LINE, 3, 14))
 	menu_button.add_theme_stylebox_override("hover", UiStyle.box(Color("#3a271d"), UiStyle.BAR_LINE, 3, 14))
 	menu_button.add_theme_stylebox_override("pressed", UiStyle.box(Color("#120b08"), UiStyle.BAR_LINE, 3, 14))
 	menu_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	UiStyle.add_wood_frame(menu_button, BOX_DARK)
 	for i in 3:
 		var line_bar := ColorRect.new()
 		line_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -159,10 +167,11 @@ func _build_bar_items(bar_h: float) -> void:
 	fast_button.size = Vector2(mb, mb)
 	fast_button.position = Vector2(menu_button.position.x - mb - 16.0, menu_button.position.y)
 	fast_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var arrows := FastIcon.new()
-	arrows.size = fast_button.size
-	arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fast_button.add_child(arrows)
+	_fast_icon = FastIcon.new()
+	_fast_icon.size = fast_button.size
+	_fast_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fast_button.add_child(_fast_icon)
+	fast_fill = UiStyle.add_wood_frame(fast_button, BOX_DARK)
 	fast_button.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
 		fast_pressed.emit())
@@ -191,15 +200,18 @@ func _build_bar_items(bar_h: float) -> void:
 
 
 ## 빨리 감기 버튼 모양: 켜면 금빛 바탕 + 진한 화살표, 끄면 메뉴 버튼과 같은 어두운 바탕.
+## 나무 틀 그림이 있으면 틀은 그대로 두고 틀 안 바탕만 바뀐다.
 func set_fast(on: bool) -> void:
-	var bg := UiStyle.GOLD if on else Color("#241712")
-	var line := UiStyle.GOLD.darkened(0.35) if on else UiStyle.BAR_LINE
-	fast_button.add_theme_stylebox_override("normal", UiStyle.box(bg, line, 3, 14))
-	fast_button.add_theme_stylebox_override("hover", UiStyle.box(bg.lightened(0.08), line, 3, 14))
-	fast_button.add_theme_stylebox_override("pressed", UiStyle.box(bg.darkened(0.2), line, 3, 14))
-	var icon: FastIcon = fast_button.get_child(0)
-	icon.color = Color("#3a2418") if on else UiStyle.TEXT
-	icon.queue_redraw()
+	var bg := UiStyle.GOLD if on else BOX_DARK
+	if fast_fill:
+		UiStyle.set_wood_fill(fast_fill, bg)
+	else:
+		var line := UiStyle.GOLD.darkened(0.35) if on else UiStyle.BAR_LINE
+		fast_button.add_theme_stylebox_override("normal", UiStyle.box(bg, line, 3, 14))
+		fast_button.add_theme_stylebox_override("hover", UiStyle.box(bg.lightened(0.08), line, 3, 14))
+		fast_button.add_theme_stylebox_override("pressed", UiStyle.box(bg.darkened(0.2), line, 3, 14))
+	_fast_icon.color = Color("#3a2418") if on else UiStyle.TEXT
+	_fast_icon.queue_redraw()
 
 
 class FastIcon extends Control:
@@ -617,20 +629,24 @@ func show_pause_menu() -> void:
 	pause_menu = dim
 	var items := [
 		["계속하기", UiStyle.GOLD, resume_pressed],
-		["다시 하기", Color("#e8dccb"), retry_pressed],
-		["마당 고르기", Color("#bfb3a6"), select_pressed],
-		["처음 화면", Color("#bfb3a6"), main_pressed],
-		["설정", Color("#bfb3a6"), settings_pressed],
+		["다시 하기", PAUSE_SECONDARY, retry_pressed],
+		["마당 고르기", PAUSE_SECONDARY, select_pressed],
+		["처음 화면", PAUSE_SECONDARY, main_pressed],
+		["설정", PAUSE_SECONDARY, settings_pressed],
 	]
 	var bw := 380.0
 	var bh := 88.0
 	var gap := 20.0
 	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.box(Color("#2b1d17"), UiStyle.GOLD, 6, 24))
+	# 한지 창(결과·설정과 같은 바탕, 2026-11-10 "남은 곳도 하나씩 맞춰줘" ②). 그림이 없으면 예전 어두운 상자.
+	var paper := UiStyle.skin_box("panel_skin")
+	panel.add_theme_stylebox_override("panel", paper if paper else UiStyle.box(Color("#2b1d17"), UiStyle.GOLD, 6, 24))
 	panel.size = Vector2(bw + 120.0, 140.0 + items.size() * (bh + gap) + 40.0)
 	panel.position = (lay.viewport_size - panel.size) * 0.5
 	dim.add_child(panel)
-	var title := UiStyle.label("잠깐 멈춤", 52, UiStyle.GOLD, 6)
+	pause_panel = panel
+	# 한지 위에서는 먹색 글자(테두리 없음), 어두운 상자 위에서는 금빛
+	var title := UiStyle.label("잠깐 멈춤", 52, PAUSE_INK if paper else UiStyle.GOLD, 0 if paper else 6)
 	title.size = Vector2(panel.size.x, 80)
 	title.position = Vector2(0, 36)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

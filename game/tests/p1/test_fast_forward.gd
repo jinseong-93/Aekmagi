@@ -43,7 +43,9 @@ func test_state_carries_to_next_battle_and_button_shows_it() -> void:
 	var b2: Node2D = load("res://scenes/battle.tscn").instantiate()
 	add_child_autofree(b2)
 	await wait_process_frames(2)
-	var box: StyleBoxFlat = b2.hud.fast_button.get_theme_stylebox("normal")
+	# 나무 틀 그림이 있으면 틀 안 바탕이, 없으면 버튼 상자가 금빛
+	var lit: Control = b2.hud.fast_fill if b2.hud.fast_fill else b2.hud.fast_button
+	var box: StyleBoxFlat = lit.get_theme_stylebox("panel" if b2.hud.fast_fill else "normal")
 	assert_eq(box.bg_color, UiStyle.GOLD, "다음 판에도 켜진 모양")
 
 
