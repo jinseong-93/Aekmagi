@@ -96,3 +96,39 @@ func test_stage_select_routes_to_loadout() -> void:
 	SceneFader.change_fn = SceneFader._change_scene
 	assert_eq(went, ["res://scenes/loadout.tscn"], "카드가 많은 판은 출진 준비로")
 	assert_eq(GameState.current_stage_id, "stage_17")
+
+
+## 출진 준비 카드는 카드바 카드와 같은 나무 틀 + 진한 바탕이고, 고른 카드만 금빛 테두리가 맨 위에 보인다.
+## 틀 그림이 없으면 예전 한지색 상자. (2026-11-10 "남은 곳도 하나씩 맞춰줘" ③)
+func _open_loadout() -> Control:
+	GameState.current_stage_id = "stage_17"
+	var s: Control = load("res://scenes/loadout.tscn").instantiate()
+	add_child_autofree(s)
+	await wait_process_frames(1)
+	return s
+
+
+func test_tiles_use_card_frame_and_gold_on_chosen() -> void:
+	var s := await _open_loadout()
+	for id in s.tiles:
+		var b: Button = s.tiles[id]
+		assert_true(b.get_theme_stylebox("normal") is StyleBoxTexture, "%s 나무 틀" % id)
+		assert_eq(s.sels[id].visible, s.chosen.has(id), "%s 금빛 테두리는 고른 카드만" % id)
+		assert_eq(s.sels[id].get_index(), b.get_child_count() - 1, "테두리는 그림·글자 위")
+		assert_eq(s.sels[id].mouse_filter, Control.MOUSE_FILTER_IGNORE, "테두리가 탭을 막지 않음")
+		assert_eq(s.fills[id].get_index(), 0, "진한 바탕은 맨 뒤")
+	var first: String = s.chosen[0]
+	s.toggle(first)
+	assert_false(s.sels[first].visible, "빼면 테두리 사라짐")
+	assert_lt(s.tiles[first].modulate.r, 1.0, "안 고른 카드는 어둡게")
+
+
+func test_tiles_fallback_without_frame() -> void:
+	var skin: Dictionary = DataDB.layout["card_skin"]
+	var saved: String = skin["texture"]
+	skin["texture"] = "res://assets/ui/__none__.png"
+	var s := await _open_loadout()
+	skin["texture"] = saved
+	assert_true(s.sels.is_empty())
+	for id in s.tiles:
+		assert_true(s.tiles[id].get_theme_stylebox("normal") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")

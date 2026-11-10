@@ -4,8 +4,8 @@
   "seed": 17017,
   "big_waves": [
     {
-      "time": 173.0,
-      "label": "불가사리가 몰려온다!"
+      "time": 173.4,
+      "label": "잡귀 무더기가 몰려온다!"
     }
   ],
   "spawns": [
@@ -25,49 +25,54 @@
       "lane": 2
     },
     {
-      "time": 73.3,
+      "time": 70.9,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 86.7,
+      "time": 81.8,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 100.0,
+      "time": 92.7,
       "spirit": "bulgasari",
       "lane": 0
     },
     {
-      "time": 124.0,
-      "spirit": "bulgasari",
-      "lane": 1
-    },
-    {
-      "time": 139.6,
-      "spirit": "bulgasari",
-      "lane": 3
-    },
-    {
-      "time": 155.1,
-      "spirit": "bulgasari",
-      "lane": 0
-    },
-    {
-      "time": 179.1,
-      "spirit": "bulgasari",
-      "lane": 0
-    },
-    {
-      "time": 179.2,
+      "time": 103.6,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 181.3,
+      "time": 114.5,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 130.0,
+      "spirit": "bulgasari",
+      "lane": 1
+    },
+    {
+      "time": 142.7,
+      "spirit": "bulgasari",
+      "lane": 3
+    },
+    {
+      "time": 155.5,
+      "spirit": "bulgasari",
+      "lane": 0
+    },
+    {
+      "time": 179.5,
       "spirit": "dueoksini",
-      "lane": 2
+      "lane": 0
+    },
+    {
+      "time": 179.6,
+      "spirit": "egg_ghost",
+      "lane": 0
     },
     {
       "time": 181.3,
@@ -75,34 +80,49 @@
       "lane": 2
     },
     {
-      "time": 183.6,
-      "spirit": "bulgasari",
-      "lane": 4
-    },
-    {
-      "time": 183.7,
+      "time": 181.3,
       "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 183.2,
+      "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 185.7,
+      "time": 183.3,
       "spirit": "yagwanggwi",
+      "lane": 4
+    },
+    {
+      "time": 184.9,
+      "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 185.9,
+      "time": 185.1,
       "spirit": "dueoksini",
       "lane": 1
     },
     {
-      "time": 188.0,
-      "spirit": "bulgasari",
+      "time": 186.8,
+      "spirit": "yagwanggwi",
       "lane": 3
     },
     {
-      "time": 188.0,
+      "time": 186.8,
       "spirit": "egg_ghost",
       "lane": 3
+    },
+    {
+      "time": 188.5,
+      "spirit": "yagwanggwi",
+      "lane": 0
+    },
+    {
+      "time": 188.8,
+      "spirit": "honbul",
+      "lane": 0
     }
   ],
   "yard": "shrine"

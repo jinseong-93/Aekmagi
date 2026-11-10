@@ -100,6 +100,45 @@ static func skin_box(key: String) -> StyleBoxTexture:
 	return sb
 
 
+## 나무 틀(card_skin) 안쪽 두께: 틀 안 진한 바탕을 이만큼 들여서 깐다.
+static func wood_inner_px(sb: StyleBoxTexture) -> float:
+	return roundf(float(mini(sb.texture.get_width(), sb.texture.get_height())) * float(DataDB.layout["card_skin"]["inner_frac"]))
+
+
+## 카드바의 작은 칸·버튼(부적 수·빨리 감기·메뉴)을 카드와 같은 나무 틀로. 2026-11-10 사용자: "남은 곳도 하나씩 맞춰줘" ①
+## target이 Button이면 normal·hover·pressed(밝기만 바뀜)·disabled, Panel이면 panel에 틀 그림을 입히고,
+## 틀 안 진한 바탕(Panel)을 맨 뒤 자식으로 깔아 돌려준다(색을 바꾸려면 set_wood_fill).
+## 틀 그림이 없으면 아무것도 안 하고 null — 부르는 쪽의 단색 상자가 그대로 남는다(아트 규칙).
+static func add_wood_frame(target: Control, fill: Color) -> Panel:
+	var sb := skin_box("card_skin")
+	if sb == null:
+		return null
+	var skin: Dictionary = DataDB.layout["card_skin"]
+	if target is Button:
+		target.add_theme_stylebox_override("normal", sb)
+		for state in ["hover", "pressed"]:
+			var s2: StyleBoxTexture = sb.duplicate()
+			var k := float(skin[state + "_brightness"])
+			s2.modulate_color = Color(k, k, k)
+			target.add_theme_stylebox_override(state, s2)
+		target.add_theme_stylebox_override("disabled", sb)
+	else:
+		target.add_theme_stylebox_override("panel", sb)
+	var inner := wood_inner_px(sb)
+	var p := Panel.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.position = Vector2(inner, inner)
+	p.size = target.size - Vector2(inner, inner) * 2.0
+	target.add_child(p)
+	target.move_child(p, 0)
+	set_wood_fill(p, fill)
+	return p
+
+
+static func set_wood_fill(fill_panel: Panel, fill: Color) -> void:
+	fill_panel.add_theme_stylebox_override("panel", box(fill, Color(0, 0, 0, 0.5), 2, 4))
+
+
 ## 한지 창 안 글자·그림이 단청 띠에 닿지 않게 띄우는 안쪽 여백.
 static func panel_pad() -> float:
 	return float(DataDB.layout["panel_skin"]["content_pad_px"])

@@ -75,3 +75,39 @@ func test_card_bar_uses_wood_strip() -> void:
 		var c := img.get_pixel(w - 1, y)
 		worst = maxf(worst, maxf(absf(a.r - c.r), maxf(absf(a.g - c.g), absf(a.b - c.b))))
 	assert_lt(worst, 0.1, "왼쪽 끝과 오른쪽 끝이 같아 이어 붙여도 이음매가 안 보임")
+
+
+## QA: bar_boxes_wood_frame — 카드바의 부적 수 칸·빨리 감기·메뉴 버튼은 카드와 같은 나무 틀 + 틀 안 진한 바탕이고,
+## 빨리 감기를 켜면 틀 안 바탕만 금빛이 되며, 틀 그림이 없으면 단색 상자다. (2026-11-10 "남은 곳도 하나씩 맞춰줘" ①)
+func test_bar_boxes_use_card_frame() -> void:
+	var b := await _open("stage_02")
+	var hud: Hud = b.hud
+	var card: CardView = hud.find_children("*", "CardView", true, false)[0]
+	assert_eq((hud._talisman_box.get_theme_stylebox("panel") as StyleBoxTexture).texture, card._skin.texture, "부적 수 칸이 카드와 같은 틀 그림")
+	for btn in [hud.menu_button, hud.fast_button]:
+		assert_true(btn.get_theme_stylebox("normal") is StyleBoxTexture, "버튼도 나무 틀")
+		assert_lt((btn.get_theme_stylebox("pressed") as StyleBoxTexture).modulate_color.r, 1.0, "누르면 어두워짐")
+	for box in [hud._talisman_box, hud.menu_button, hud.fast_button]:
+		var fill: Panel = box.get_child(0)
+		assert_true(fill.get_theme_stylebox("panel") is StyleBoxFlat, "틀 안 진한 바탕이 맨 뒤")
+		assert_gt(fill.position.x, 0.0)
+		assert_true(Rect2(Vector2.ZERO, box.size).encloses(Rect2(fill.position, fill.size)), "바탕은 틀 안쪽에만")
+		assert_eq(fill.mouse_filter, Control.MOUSE_FILTER_IGNORE, "바탕이 탭을 막지 않음")
+	hud.set_fast(true)
+	assert_eq((hud.fast_fill.get_theme_stylebox("panel") as StyleBoxFlat).bg_color, UiStyle.GOLD, "켜면 틀 안이 금빛")
+	assert_true(hud.fast_button.get_theme_stylebox("normal") is StyleBoxTexture, "틀은 그대로")
+	hud.set_fast(false)
+	assert_eq((hud.fast_fill.get_theme_stylebox("panel") as StyleBoxFlat).bg_color, Hud.BOX_DARK)
+
+
+func test_bar_boxes_fallback_without_frame() -> void:
+	var skin: Dictionary = DataDB.layout["card_skin"]
+	var saved: String = skin["texture"]
+	skin["texture"] = "res://assets/ui/__none__.png"
+	var b := await _open("stage_02")
+	skin["texture"] = saved
+	assert_true(b.hud._talisman_box.get_theme_stylebox("panel") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")
+	assert_true(b.hud.menu_button.get_theme_stylebox("normal") is StyleBoxFlat)
+	assert_null(b.hud.fast_fill)
+	b.hud.set_fast(true)
+	assert_eq((b.hud.fast_button.get_theme_stylebox("normal") as StyleBoxFlat).bg_color, UiStyle.GOLD)

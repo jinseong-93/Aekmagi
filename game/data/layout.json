@@ -166,7 +166,7 @@
   "vignette": {"color": "#140a10", "inner": 0.55, "outer": 1.05, "strength": 0.5},
   "title_font_min_px": 40,
   "panel_skin": {"texture": "res://assets/ui/panel_hanji.png", "margin_frac": 0.165, "tile": true, "content_pad_px": 52},
-  "card_skin": {"texture": "res://assets/ui/card_frame.png", "margin_frac": 0.14, "tile": false, "inner_frac": 0.105, "dark_center": true},
+  "card_skin": {"texture": "res://assets/ui/card_frame.png", "margin_frac": 0.14, "tile": false, "inner_frac": 0.105, "dark_center": true, "hover_brightness": 1.08, "pressed_brightness": 0.85},
   "bar_skin": {"texture": "res://assets/ui/bar_wood.png", "margin_frac": 0.0, "tile": true},
   "button_skin": {"texture": "res://assets/ui/button_gold.png", "margin_x_frac": 0.18, "margin_y_frac": 0.0, "tile": false, "content_margin_px": 8, "hover_brightness": 1.08, "pressed_brightness": 0.85},
   "scene_fade": {"out_sec": 0.18, "in_sec": 0.28, "color": "#1a110d"},

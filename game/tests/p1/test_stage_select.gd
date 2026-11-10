@@ -85,3 +85,81 @@ func test_yard_tabs_switch() -> void:
 		var r: Rect2 = s2.slots[id].get_global_rect()
 		for t in s2.tabs.values():
 			assert_false(r.intersects(t.get_global_rect()), "탭이 칸과 안 겹침")
+
+
+## QA: slot_skin_frame — 마당 칸은 카드와 같은 나무 틀 + 틀 안 바탕이고, 내용(도장·이름·그림·별)은 틀 안쪽에 있으며,
+## 다음에 할 마당만 금빛 테두리가 맨 위에 보이고, 긴 이름은 줄여서 잘리지 않게 넣는다. 틀 그림이 없으면 단색 상자.
+## (2026-11-10 "남은 곳도 하나씩 맞춰줘" ④)
+func _all_yards_screen() -> Control:
+	for i in 16:
+		SaveManager.mark_cleared(DataDB.stage_order[i])
+	var s: Control = load("res://scenes/stage_select.tscn").instantiate()
+	add_child_autofree(s)
+	await wait_seconds(0.5)
+	return s
+
+
+func test_slots_use_card_frame_with_content_inside() -> void:
+	var inner := UiStyle.wood_inner_px(UiStyle.skin_box("card_skin"))
+	var vp := screen.get_viewport_rect().size
+	for id in screen.slots:
+		var b: Button = screen.slots[id]
+		assert_true(b.get_theme_stylebox("normal") is StyleBoxTexture, "%s 나무 틀" % id)
+		assert_true(b.get_theme_stylebox("disabled") is StyleBoxTexture, "%s 잠긴 칸도 틀" % id)
+		assert_true(Rect2(Vector2.ZERO, vp).encloses(b.get_global_rect()), "%s 칸이 화면 안" % id)
+		var box := Rect2(Vector2(inner, inner), b.size - Vector2(inner, inner) * 2.0)
+		for c in b.find_children("*", "Control", true, false):
+			if c.get_parent() == b or c.rotation != 0.0 or c.get_parent().rotation != 0.0:
+				continue   # 칸의 직접 자식(틀 안 바탕·내용 상자·금빛 테두리)과 비스듬한 도장은 빼고
+			var r := Rect2(c.global_position - b.global_position, c.size)
+			assert_true(box.grow(0.5).encloses(r), "%s의 %s가 틀 안쪽" % [id, c.get_class()])
+	var gold: Array = screen.slots["stage_03"].find_children("NextGold", "Panel", true, false)
+	assert_eq(gold.size(), 1, "다음에 할 마당엔 금빛 테두리")
+	assert_eq(gold[0].get_index(), screen.slots["stage_03"].get_child_count() - 1, "맨 위")
+	assert_eq(gold[0].mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_eq(screen.slots["stage_01"].find_children("NextGold", "Panel", true, false).size(), 0)
+
+
+func test_long_stage_names_fit_without_ellipsis() -> void:
+	var s := await _all_yards_screen()
+	for yard in s.yard_ids:
+		s.show_yard(yard)
+		await wait_process_frames(2)
+		for id in s.slots:
+			var full: String = DataDB.get_stage(id).get("name", id)
+			var short_name := full.get_slice(". ", 1) if full.contains(". ") else full
+			for l in s.slots[id].find_children("*", "Label", true, false):
+				if l.text == short_name:
+					var px: int = l.get_theme_font_size("font_size")
+					assert_lte(UiStyle.FONT.get_string_size(short_name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, l.size.x, "%s 이름이 안 잘림" % id)
+					assert_gte(px, s.NAME_MIN_PX)
+
+
+func test_slots_fallback_without_frame() -> void:
+	var skin: Dictionary = DataDB.layout["card_skin"]
+	var saved: String = skin["texture"]
+	skin["texture"] = "res://assets/ui/__none__.png"
+	var s: Control = load("res://scenes/stage_select.tscn").instantiate()
+	add_child_autofree(s)
+	await wait_process_frames(2)
+	skin["texture"] = saved
+	assert_eq(s.slot_size, s.SLOT, "틀이 없으면 칸 크기 그대로")
+	assert_true(s.slots["stage_01"].get_theme_stylebox("normal") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")
+
+
+## 마당 탭: 고른 탭만 금빛 구름 판 그림(다른 주요 버튼과 같음), 나머지는 단색, 잠긴 탭은 어두운 상자 + 흐린 글자.
+## 탭을 바꾸면 그림도 따라 바뀐다. (2026-11-10 사용자: "탭 버튼 맞추고")
+func test_tabs_gold_skin_follows_selection() -> void:
+	assert_true(screen.tabs["folk"].get_theme_stylebox("normal") is StyleBoxTexture, "고른 탭은 구름 판")
+	var locked: Button = screen.tabs["shrine"]
+	assert_true(locked.has_theme_stylebox_override("disabled"), "잠긴 탭은 기본 회색 상자가 아님")
+	assert_eq(locked.get_theme_color("font_disabled_color"), UiStyle.TEXT_DIM)
+	var s := await _all_yards_screen()
+	assert_true(s.tabs["shrine"].get_theme_stylebox("normal") is StyleBoxTexture)
+	assert_true(s.tabs["folk"].get_theme_stylebox("normal") is StyleBoxFlat, "안 고른 탭은 단색")
+	s.tabs["folk"].pressed.emit()
+	await wait_process_frames(2)
+	assert_true(s.tabs["folk"].get_theme_stylebox("normal") is StyleBoxTexture, "탭을 바꾸면 그림도 옮겨 감")
+	assert_true(s.tabs["shrine"].get_theme_stylebox("pressed") is StyleBoxFlat, "눌림 상자도 단색으로 돌아옴")
+	for t in s.tabs.values():
+		assert_lte(t.get_combined_minimum_size().x, t.size.x, "그림 때문에 탭이 커지지 않음")

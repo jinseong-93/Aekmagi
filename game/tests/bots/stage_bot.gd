@@ -102,8 +102,13 @@ func _try_salt() -> bool:
 			continue
 		for s in sim.spirits:
 			if s.row == row and _resists_fire(s):
-				var col := _front_col(row) + 1
-				if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(salter, row, col):
+				# 벽이 있으면 그 바로 뒤(소금은 가까이만 닿음 — 벽을 무는 잡귀에게 닿게), 없으면 공격수 앞
+				# (2026-11-10: 공격수 앞에만 놓으니 벽에서 두 칸 넘게 떨어져 소금이 안 닿았음)
+				var w := _strongest_wall(row)
+				var col := int(w.col) - 1 if w != null else _front_col(row) + 1
+				while w != null and col >= 1 and sim.guardian_at(row, col) != null:
+					col -= 1
+				if col >= 1 and col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(salter, row, col):
 					return true
 				break
 	return false
@@ -172,7 +177,7 @@ func _try_build_wall_spam() -> void:
 	# 3) 공격수: 잡귀가 많은 줄부터, 줄마다 3명까지
 	var best_row := -1
 	for row in sim.rows:
-		if _shooters(row) < SHOOTER_COLS.size():
+		if _shooters(row) < SHOOTER_COLS.size() and (_has_free_shooter_col(row) or not _is_rich()):
 			if best_row < 0 or _spirits_in(row) > _spirits_in(best_row) or \
 					(_spirits_in(row) == _spirits_in(best_row) and _shooters(row) < _shooters(best_row)):
 				best_row = row
@@ -237,7 +242,7 @@ func _try_build() -> void:
 	# 4) 공격수를 줄마다 고르게
 	var best_row := -1
 	for row in sim.rows:
-		if _shooters(row) < SHOOTER_COLS.size():
+		if _shooters(row) < SHOOTER_COLS.size() and (_has_free_shooter_col(row) or not _is_rich()):
 			if best_row < 0 or _shooters(row) < _shooters(best_row) or \
 					(_shooters(row) == _shooters(best_row) and _spirits_in(row) > _spirits_in(best_row)):
 				best_row = row
@@ -287,6 +292,21 @@ func _try_smash() -> bool:
 				best_n = n
 				best = Vector2i(row, col)
 	return best.x >= 0 and sim.place(smasher, best.x, best.y)
+
+
+## 이 줄의 공격수 자리(1~3열)에 빈 칸이 있나. 소금 단지·벽이 그 자리를 다 차지한 줄을 고르면
+## 부적이 쌓여도 아무것도 못 놓고 멈춘다(2026-11-10 17판: 부적 525를 들고 불가사리 한 마리를 100초 넘게 구경).
+## 부적이 넉넉할 때만 "자리가 찬 줄은 건너뛰고 다른 줄에" 놓는다. 빠듯할 땐 예전처럼 급한 줄만 보고 기다림
+## (늘 건너뛰게 했더니 5판에서 벽 살 부적까지 공격수에 써서 짐).
+func _is_rich() -> bool:
+	return sim.talisman >= SPARE_TALISMAN_FOR_EXTRA_WALL
+
+
+func _has_free_shooter_col(row: int) -> bool:
+	for col in SHOOTER_COLS:
+		if sim.guardian_at(row, col) == null:
+			return true
+	return false
 
 
 func _place_first(card: String, row: int, cols: Array) -> bool:

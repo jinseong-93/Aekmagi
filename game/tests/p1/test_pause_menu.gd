@@ -121,3 +121,30 @@ func test_menu_draws_above_tutorial() -> void:
 		if c != b2.hud.pause_menu and not b2.hud.pause_menu.is_ancestor_of(c) and c.is_visible_in_tree():
 			assert_lt(c.z_index, menu_z, "%s가 메뉴 위에 그려짐" % c.name)
 	get_tree().paused = false
+
+
+## 멈춤 메뉴 창은 결과·설정과 같은 한지 바탕이고, 버튼·제목은 단청 띠(창 안 여백) 안쪽에 있다.
+## 그림이 없으면 어두운 단색 상자. (2026-11-10 "남은 곳도 하나씩 맞춰줘" ②)
+func test_menu_uses_paper_panel() -> void:
+	battle.open_menu()
+	var panel: Panel = battle.hud.pause_panel
+	assert_true(panel.get_theme_stylebox("panel") is StyleBoxTexture, "한지 창")
+	var pad := UiStyle.panel_pad()
+	for b in panel.find_children("*", "Button", true, false):
+		assert_gte(b.position.x, pad, "%s 왼쪽이 띠에 안 닿음" % b.text)
+		assert_lte(b.position.x + b.size.x, panel.size.x - pad, "%s 오른쪽" % b.text)
+		assert_lte(b.position.y + b.size.y, panel.size.y - pad, "%s 아래" % b.text)
+	var gold := 0
+	for b in panel.find_children("*", "Button", true, false):
+		if b.get_theme_stylebox("normal") is StyleBoxTexture:
+			gold += 1
+	assert_eq(gold, 1, "금빛 주요 버튼은 계속하기 하나")
+
+
+func test_menu_fallback_without_paper() -> void:
+	var skin: Dictionary = DataDB.layout["panel_skin"]
+	var saved: String = skin["texture"]
+	skin["texture"] = "res://assets/ui/__none__.png"
+	battle.open_menu()
+	skin["texture"] = saved
+	assert_true(battle.hud.pause_panel.get_theme_stylebox("panel") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")

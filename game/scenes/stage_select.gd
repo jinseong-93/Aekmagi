@@ -4,7 +4,13 @@ extends Control
 ## 지킨 마당엔 붉은 "지킴" 도장, 다음에 할 마당은 금테가 은은히 빛남, 카드가 차례로 등장.
 
 const COLS := 5
-const SLOT := Vector2(300, 250)
+const SLOT := Vector2(300, 250)       # 칸 안 내용이 차지하는 크기
+const FRAME_PAD := Vector2(10, 6)     # 나무 틀이 있으면 칸을 이만큼(사방) 키워 내용이 틀에 붙지 않게
+const TAB_OFF := Color("#e8dccb")
+const TAB_LOCKED := Color(0.16, 0.11, 0.09, 0.85)   # 잠긴 마당 칸과 같은 색
+const NAME_PX := 30
+const NAME_MIN_PX := 24               # 긴 이름은 여기까지 줄여서 넣음(그래도 넘치면 …)
+var slot_size := SLOT                 # 칸 전체 크기(틀 포함)
 const GAP := 36.0
 const ICON_PX := 58.0
 const STAR_PX := 30.0
@@ -56,6 +62,8 @@ func _ready() -> void:
 		if not yard_ids.has(y):
 			yard_ids.append(y)
 	var start_yard: String = yard_id_of(next_stage) if next_stage != "" else str(yard_ids[-1])
+	if UiStyle.skin_box("card_skin"):
+		slot_size = SLOT + FRAME_PAD * 2.0
 	_build_tabs(vp, back.position.x)
 	show_yard(start_yard)
 
@@ -69,12 +77,15 @@ func _build_tabs(vp: Vector2, right_x: float) -> void:
 	var x := right_x - 40.0 - yard_ids.size() * (w + 16.0)
 	for y in yard_ids:
 		var cfg: Dictionary = DataDB.layout["yards"][y]
-		var b := Hud.make_button(cfg["name"], Color("#e8dccb"))
+		var b := Hud.make_button(cfg["name"], TAB_OFF)
 		b.size = Vector2(w, 72)
 		b.position = Vector2(x, 62)
 		b.add_theme_font_size_override("font_size", 28)
 		var open := SaveManager.is_unlocked(_first_stage_of(y), DataDB.stage_order)
 		b.disabled = not open
+		# 잠긴 탭: Godot 기본 회색 상자 대신 잠긴 마당 칸과 같은 어두운 상자 + 흐린 글자
+		b.add_theme_stylebox_override("disabled", UiStyle.box(TAB_LOCKED, Color(1, 1, 1, 0.1), 3, 18))
+		b.add_theme_color_override("font_disabled_color", UiStyle.TEXT_DIM)
 		b.pressed.connect(func():
 			Audio.play_sfx("ui_tap")
 			show_yard(y))
@@ -109,23 +120,23 @@ func show_yard(y: String) -> void:
 	_set_bg(y)
 	for k in tabs:
 		var on: bool = k == y
-		var c := UiStyle.GOLD if on else Color("#e8dccb")
-		tabs[k].add_theme_stylebox_override("normal", UiStyle.box(c, c.darkened(0.4), 4, 18))
+		# 고른 탭은 다른 금빛 주요 버튼과 같은 구름 판, 나머지는 베이지 단색(2026-11-10 사용자: "탭 버튼 맞추고")
+		Hud.style_button(tabs[k], UiStyle.GOLD if on else TAB_OFF)
 	for id in slots:
 		slots[id].queue_free()
 	slots.clear()
 	var vp := get_viewport_rect().size
 	var ids: Array = DataDB.stage_order.filter(func(id): return yard_id_of(id) == y)
-	var total_w := COLS * SLOT.x + (COLS - 1) * GAP
+	var total_w := COLS * slot_size.x + (COLS - 1) * GAP
 	var safe := UiStyle.safe_left_px(vp)
 	var x0 := safe + (vp.x - safe - total_w) * 0.5
 	var rows := ceili(ids.size() / float(COLS))
-	var y0 := maxf(190.0, (vp.y - rows * SLOT.y - (rows - 1) * GAP) * 0.5 + 60.0)
+	var y0 := maxf(190.0, (vp.y - rows * slot_size.y - (rows - 1) * GAP) * 0.5 + 60.0)
 	for i in ids.size():
 		var id: String = ids[i]
 		var slot := _make_slot(id, DataLoader.stage_number(id))
-		slot.position = Vector2(x0 + (i % COLS) * (SLOT.x + GAP), y0 + (i / COLS) * (SLOT.y + GAP))
-		slot.pivot_offset = SLOT * 0.5
+		slot.position = Vector2(x0 + (i % COLS) * (slot_size.x + GAP), y0 + (i / COLS) * (slot_size.y + GAP))
+		slot.pivot_offset = slot_size * 0.5
 		add_child(slot)
 		slots[id] = slot
 		# 등장: 차례로 톡
@@ -161,7 +172,7 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	var cleared := SaveManager.is_cleared(stage_id)
 	var is_next := stage_id == next_stage
 	var b := Button.new()
-	b.size = SLOT
+	b.size = slot_size
 	b.disabled = not open
 	var paper := PAPER if open else Color(0.16, 0.11, 0.09, 0.85)
 	var border := UiStyle.GOLD if is_next else (Color("#8a6a4a") if open else Color(1, 1, 1, 0.1))
@@ -171,6 +182,15 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	b.add_theme_stylebox_override("pressed", UiStyle.box(paper.darkened(0.1), border, bw, 18))
 	b.add_theme_stylebox_override("disabled", UiStyle.box(paper, border, bw, 18))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	# 카드와 같은 나무 틀 + 틀 안 한지색(잠긴 칸은 어두운 색) 바탕(2026-11-10 "남은 곳도 하나씩 맞춰줘" ④).
+	# 다음에 할 마당은 금빛 테두리를 맨 위에. 틀 그림이 없으면 위의 단색 상자 그대로.
+	var framed := UiStyle.add_wood_frame(b, paper) != null
+	# 내용은 틀 안쪽 상자(c)에 예전 자리 그대로
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.size = SLOT
+	c.position = (slot_size - SLOT) * 0.5
+	b.add_child(c)
 	b.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
 		_start(stage_id))
@@ -181,7 +201,7 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	stamp.add_theme_stylebox_override("panel", UiStyle.box(SEAL if open else Color(1, 1, 1, 0.12), Color.TRANSPARENT, 0, 8))
 	stamp.size = Vector2(52, 52)
 	stamp.position = Vector2(18, 18)
-	b.add_child(stamp)
+	c.add_child(stamp)
 	var num := UiStyle.label(str(number), 30, PAPER if open else UiStyle.TEXT_DIM, 0)
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -191,11 +211,15 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	# 이름("3. 혼불 나는 밤" → 번호는 도장에 있으므로 뒤만)
 	var full_name: String = stage.get("name", stage_id)
 	var short_name := full_name.get_slice(". ", 1) if full_name.contains(". ") else full_name
-	var name := UiStyle.label(short_name, 30, INK if open else UiStyle.TEXT_DIM, 0)
-	name.position = Vector2(82, 22)
-	name.size = Vector2(SLOT.x - 100, 44)
+	var name_w := SLOT.x - 100
+	var name_px := NAME_PX
+	while name_px > NAME_MIN_PX and UiStyle.FONT.get_string_size(short_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_px).x > name_w:
+		name_px -= 2
+	var name := UiStyle.label(short_name, name_px, INK if open else UiStyle.TEXT_DIM, 0)
+	name.position = Vector2(82, 22 + (NAME_PX - name_px) * 0.5)
+	name.size = Vector2(name_w, 44)
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	b.add_child(name)
+	c.add_child(name)
 
 	if not open:
 		var lock := UiStyle.label("앞 마당을 지키면 열려요", 24, UiStyle.TEXT_DIM, 0)
@@ -203,14 +227,14 @@ func _make_slot(stage_id: String, number: int) -> Button:
 		lock.position = Vector2(20, 104)
 		lock.size = Vector2(SLOT.x - 40, 40)
 		lock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_child(lock)
+		c.add_child(lock)
 		return b
 
 	# 나오는 잡귀: 그림으로(처음 나오는 순서대로)
 	var cap := UiStyle.label("나오는 잡귀", 20, Color(INK, 0.65), 0)
 	cap.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	cap.position = Vector2(20, 80)
-	b.add_child(cap)
+	c.add_child(cap)
 	var spirits: Array = []
 	for ev in stage.get("spawns", []):
 		if not spirits.has(ev["spirit"]):
@@ -218,7 +242,7 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	# 많으면(마당 2 섞기 판은 6종까지) 칸 폭에 맞게 그림을 줄임
 	var px := minf(ICON_PX, (SLOT.x - 40.0) / maxf(spirits.size(), 1) - 6.0)
 	for i in spirits.size():
-		b.add_child(_icon(spirits[i], Vector2(20 + i * (px + 6), 108 + (ICON_PX - px) * 0.5), px))
+		c.add_child(_icon(spirits[i], Vector2(20 + i * (px + 6), 108 + (ICON_PX - px) * 0.5), px))
 
 	# 새 수호물(이 마당에서 처음 쓰는 카드)
 	var new_cards: Array = []
@@ -228,19 +252,26 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	if not new_cards.is_empty():
 		var nc := UiStyle.label("새 수호물", 20, SEAL, 0)
 		nc.position = Vector2(20, 180)
-		b.add_child(nc)
+		c.add_child(nc)
 		for i in new_cards.size():
-			b.add_child(_icon(new_cards[i], Vector2(112 + i * (ICON_PX * 0.8 + 6), 172), ICON_PX * 0.8))
+			c.add_child(_icon(new_cards[i], Vector2(112 + i * (ICON_PX * 0.8 + 6), 172), ICON_PX * 0.8))
 
 	if cleared:
-		b.add_child(_cleared_seal())
+		c.add_child(_cleared_seal())
 		# 받은 별: "나오는 잡귀" 글자 오른쪽 빈 곳(아래쪽은 새 수호물 그림·지킴 도장과 겹침 — 2026-11-09 화면 확인)
 		var got := SaveManager.get_stars(stage_id, DataDB.balance["stars"].size())
 		for i in got.size():
 			var st := StarIcon.make(got[i], STAR_PX)
 			st.position = Vector2(SLOT.x - 18 - (got.size() - i) * (STAR_PX + 4), 74)
-			b.add_child(st)
+			c.add_child(st)
 	if is_next:
+		if framed:
+			var gold := Panel.new()
+			gold.name = "NextGold"
+			gold.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			gold.add_theme_stylebox_override("panel", UiStyle.box(Color.TRANSPARENT, UiStyle.GOLD, 6, 14))
+			gold.size = slot_size
+			b.add_child(gold)
 		var t := b.create_tween().set_loops()
 		t.tween_property(b, "self_modulate", Color(1.12, 1.08, 0.95), 0.8).set_trans(Tween.TRANS_SINE)
 		t.tween_property(b, "self_modulate", Color.WHITE, 0.8).set_trans(Tween.TRANS_SINE)
