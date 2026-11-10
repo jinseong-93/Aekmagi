@@ -42,7 +42,7 @@ func setup(id: String, display_name: String, color: Color, size_px: float, spiri
 	_anim_cfg = anim
 	# 발밑 그림자: 바닥에 딛고 선 느낌(없으면 스티커처럼 떠 보임). 잡귀는 떠 있으니 더 옅게
 	_shadow = Sprite2D.new()
-	_shadow.texture = AmbientView.soft_dot()
+	_shadow.texture = shadow_texture()
 	_shadow.modulate = Color(0, 0, 0, float(anim["spirit_shadow_alpha"] if spirit else anim["shadow_alpha"]))
 	_shadow.scale = Vector2(size_px * float(anim["shadow_w"]), size_px * float(anim["shadow_h"])) / 32.0
 	_shadow.position = Vector2(0, -2)
@@ -72,6 +72,22 @@ func setup(id: String, display_name: String, color: Color, size_px: float, spiri
 	_phase = randf() * TAU
 	if is_spirit:
 		_anim.modulate.a = anim["spirit_alpha"]
+
+
+static var _shadow_tex: ImageTexture
+
+
+## 그림자 그림: 가운데는 진하고 가장자리만 부드럽게(먼지용 점보다 속이 꽉 참 — 2026-11-09 너무 옅어 안 보였음).
+static func shadow_texture() -> ImageTexture:
+	if _shadow_tex == null:
+		var n := 32
+		var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
+		for y in n:
+			for x in n:
+				var d := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
+				img.set_pixel(x, y, Color(1, 1, 1, clampf((1.0 - d) * 2.2, 0.0, 1.0)))
+		_shadow_tex = ImageTexture.create_from_image(img)
+	return _shadow_tex
 
 
 func _process(delta: float) -> void:
