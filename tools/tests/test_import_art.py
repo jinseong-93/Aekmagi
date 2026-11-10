@@ -84,6 +84,25 @@ class ImportArtTest(unittest.TestCase):
         self.assertTrue(np.array_equal(out, out[:, ::-1]), "좌우 대칭")
         self.assertTrue(np.array_equal(out, out[::-1, :]), "상하 대칭")
 
+    def test_ui_button_mirror_lr_keeps_bottom_lip(self):
+        """버튼(mirror_lr): 왼쪽 절반만 오른쪽에 뒤집어 붙여 좌우 대칭, 위아래는 그대로(아래 턱 유지). 2026-11-10"""
+        (self.raw / "ui").mkdir(parents=True)
+        img = Image.new("RGB", (600, 200), (228, 228, 227))
+        d = ImageDraw.Draw(img)
+        d.rectangle((50, 40, 550, 160), fill=(235, 185, 90), outline=(80, 40, 20), width=5)
+        d.rectangle((55, 140, 545, 155), fill=(190, 130, 60))      # 아래 턱(위엔 없음)
+        d.ellipse((60, 70, 100, 110), fill=(200, 60, 50))          # 왼쪽 구름
+        img.save(self.raw / "ui/test_btn.png")
+        old = import_art.char_options
+        import_art.char_options = lambda name: {"mirror_lr": True} if name == "test_btn" else {}
+        try:
+            self.run_tool("test_btn")
+        finally:
+            import_art.char_options = old
+        out = np.asarray(Image.open(self.game / "assets/ui/test_btn.png")).astype(int)
+        self.assertTrue(np.array_equal(out, out[:, ::-1]), "좌우 대칭")
+        self.assertFalse(np.array_equal(out, out[::-1, :]), "위아래는 뒤집지 않음(아래 턱 유지)")
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)

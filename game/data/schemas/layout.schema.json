@@ -33,7 +33,8 @@
     "vignette",
     "title_font_min_px",
     "panel_skin",
-    "card_skin"
+    "card_skin",
+    "button_skin"
   ],
   "additionalProperties": false,
   "properties": {
@@ -927,6 +928,20 @@
         "tile": {"type": "boolean"},
         "inner_frac": {"type": "number", "minimum": 0},
         "dark_center": {"type": "boolean"}
+      }
+    },
+    "button_skin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texture", "margin_x_frac", "margin_y_frac", "tile", "content_margin_px", "hover_brightness", "pressed_brightness"],
+      "properties": {
+        "texture": {"type": "string"},
+        "margin_x_frac": {"type": "number", "minimum": 0},
+        "margin_y_frac": {"type": "number", "minimum": 0},
+        "tile": {"type": "boolean"},
+        "content_margin_px": {"type": "integer", "minimum": 0},
+        "hover_brightness": {"type": "number", "exclusiveMinimum": 0},
+        "pressed_brightness": {"type": "number", "exclusiveMinimum": 0}
       }
     }
   }

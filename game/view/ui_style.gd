@@ -84,7 +84,16 @@ static func skin_box(key: String) -> StyleBoxTexture:
 	var tex: Texture2D = load(path)
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex
-	sb.set_texture_margin_all(roundf(float(mini(tex.get_width(), tex.get_height())) * float(skin["margin_frac"])))
+	if skin.has("margin_x_frac"):
+		# 좌우로만 늘어나는 버튼: 양 끝(구름 무늬)만 고정, 위아래는 통째로 늘임
+		var mx := roundf(tex.get_width() * float(skin["margin_x_frac"]))
+		var my := roundf(tex.get_height() * float(skin["margin_y_frac"]))
+		sb.texture_margin_left = mx
+		sb.texture_margin_right = mx
+		sb.texture_margin_top = my
+		sb.texture_margin_bottom = my
+	else:
+		sb.set_texture_margin_all(roundf(float(mini(tex.get_width(), tex.get_height())) * float(skin["margin_frac"])))
 	if skin.get("tile", false):
 		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT

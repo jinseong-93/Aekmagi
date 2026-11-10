@@ -341,6 +341,8 @@ def import_ui(src: Path, dst_dir: Path, args) -> Report:
     cut = remove_small_islands(cut, report)
     if opts.get("mirror_quadrant"):
         cut = mirror_quadrant(cut, report)
+    elif opts.get("mirror_lr"):
+        cut = mirror_lr(cut, report)
     else:
         cut = trim(cut, report)
     h = int(opts.get("height", cut.height))
@@ -369,6 +371,20 @@ def mirror_quadrant(img: Image.Image, report: Report) -> Image.Image:
     out.paste(q.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, hh))
     out.paste(q.transpose(Image.Transpose.ROTATE_180), (hw, hh))
     report.method += " + 왼쪽 위 1/4 대칭 복사"
+    return out
+
+
+def mirror_lr(img: Image.Image, report: Report) -> Image.Image:
+    """좌우로만 늘어나는 버튼: 여백 없이 잘라 왼쪽 절반을 오른쪽에 뒤집어 붙임(아래 그림자 턱은 그대로). 2026-11-10"""
+    box = img.getchannel("A").point(lambda a: 255 if a > ALPHA_VISIBLE else 0).getbbox()
+    if box:
+        img = img.crop(box)
+    hw = img.width // 2
+    left = img.crop((0, 0, hw, img.height))
+    out = Image.new("RGBA", (hw * 2, img.height))
+    out.paste(left, (0, 0))
+    out.paste(left.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (hw, 0))
+    report.method += " + 왼쪽 절반 좌우 대칭 복사"
     return out
 
 

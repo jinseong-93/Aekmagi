@@ -658,8 +658,20 @@ static func make_button(text: String, color: Color) -> Button:
 	b.add_theme_color_override("font_color", Color("#2b1d17"))
 	b.add_theme_color_override("font_pressed_color", Color("#2b1d17"))
 	b.add_theme_color_override("font_hover_color", Color("#2b1d17"))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var skin := UiStyle.skin_box("button_skin") if color == UiStyle.GOLD else null
+	if skin:
+		# 금빛 주요 버튼은 구름 무늬 옻칠 판 그림(2026-11-10 사용자: "B 하나씩 진행하자" ③). 눌림·올림은 밝기만.
+		var st: Dictionary = DataDB.layout["button_skin"]
+		skin.set_content_margin_all(float(st["content_margin_px"]))
+		b.add_theme_stylebox_override("normal", skin)
+		for state in ["hover", "pressed"]:
+			var s2: StyleBoxTexture = skin.duplicate()
+			var k := float(st[state + "_brightness"])
+			s2.modulate_color = Color(k, k, k)
+			b.add_theme_stylebox_override(state, s2)
+		return b
 	b.add_theme_stylebox_override("normal", UiStyle.box(color, color.darkened(0.4), 4, 18))
 	b.add_theme_stylebox_override("hover", UiStyle.box(color.lightened(0.1), color.darkened(0.4), 4, 18))
 	b.add_theme_stylebox_override("pressed", UiStyle.box(color.darkened(0.15), color.darkened(0.5), 4, 18))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	return b

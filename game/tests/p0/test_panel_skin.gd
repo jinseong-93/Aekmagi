@@ -90,3 +90,37 @@ func test_card_fallback_without_frame() -> void:
 	skin["texture"] = saved
 	assert_null(c._skin)
 	assert_true(c._bg.get_theme_stylebox("panel") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")
+
+
+## QA: button_skin_gold — 금빛 주요 버튼은 구름 무늬 판 그림(양 끝만 고정, 좌우 대칭)이고 눌림·올림은 밝기만 바뀌며,
+## 그림 여백 때문에 버튼이 정한 크기보다 커지지 않는다. 다른 색 버튼과 그림이 없을 때는 단색 상자.
+func test_gold_button_uses_skin() -> void:
+	var b := Hud.make_button("다음 마당", UiStyle.GOLD)
+	add_child_autofree(b)
+	var sb := b.get_theme_stylebox("normal")
+	assert_true(sb is StyleBoxTexture, "금빛 버튼은 그림")
+	var st: Dictionary = DataDB.layout["button_skin"]
+	var tex: Texture2D = (sb as StyleBoxTexture).texture
+	assert_eq((sb as StyleBoxTexture).texture_margin_left, roundf(tex.get_width() * float(st["margin_x_frac"])))
+	assert_eq((sb as StyleBoxTexture).texture_margin_left, (sb as StyleBoxTexture).texture_margin_right)
+	var pressed: StyleBoxTexture = b.get_theme_stylebox("pressed")
+	assert_lt(pressed.modulate_color.r, 1.0, "누르면 어두워짐")
+	assert_true(b.get_combined_minimum_size().x <= b.size.x, "그림 여백 때문에 버튼이 커지지 않음")
+
+
+func test_other_buttons_stay_flat() -> void:
+	var b := Hud.make_button("마당 고르기", Color("#d9c9ad"))
+	add_child_autofree(b)
+	assert_true(b.get_theme_stylebox("normal") is StyleBoxFlat)
+
+
+func test_button_texture_left_right_symmetric() -> void:
+	var img: Image = load(DataDB.layout["button_skin"]["texture"]).get_image()
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var worst := 0.0
+	for y in range(0, img.get_height(), 5):
+		for x in range(0, w / 2, 5):
+			worst = maxf(worst, _diff(img.get_pixel(x, y), img.get_pixel(w - 1 - x, y)))
+	assert_lt(worst, 0.12, "좌우 대칭(양 끝 구름이 같아야 늘려도 어색하지 않음)")
