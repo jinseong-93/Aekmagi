@@ -14,6 +14,10 @@ var stage: Dictionary
 var max_n := 6
 var chosen: Array = []
 var tiles := {}
+var fills := {}   # id → 나무 틀 안 진한 바탕(틀 그림이 있을 때만)
+var sels := {}    # id → 고른 카드의 금빛 테두리(틀 그림이 있을 때만)
+const FILL_ON := Color("#3a2a20")    # 카드바 카드(card_view.gd)와 같은 바탕
+const FILL_OFF := Color("#2a221d")
 var count_label: Label
 var go_button: Button
 
@@ -79,20 +83,32 @@ func _make_tile(id: String) -> Button:
 	var b := Button.new()
 	b.size = TILE
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	# 카드바 카드와 같은 나무 틀 + 진한 바탕(2026-11-10 "남은 곳도 하나씩 맞춰줘" ③). 틀 그림이 없으면 예전 한지색 상자.
+	var fill := UiStyle.add_wood_frame(b, FILL_ON)
+	var framed := fill != null
+	if framed:
+		fills[id] = fill
 	var ic := UiStyle.char_icon(id, 120.0)
 	ic.position = Vector2((TILE.x - 120.0) * 0.5, 14)
 	b.add_child(ic)
-	var nm := UiStyle.label(def["name"], 26, INK, 0)
+	var nm := UiStyle.label(def["name"], 26, UiStyle.TEXT if framed else INK, 4 if framed else 0)
 	nm.size = Vector2(TILE.x, 36)
 	nm.position = Vector2(0, 142)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(nm)
-	var cost := UiStyle.label("부적 %d" % int(def["cost"]), 22, Color(INK, 0.7), 0)
+	var cost := UiStyle.label("부적 %d" % int(def["cost"]), 22, UiStyle.GOLD if framed else Color(INK, 0.7), 4 if framed else 0)
 	cost.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	cost.size = Vector2(TILE.x, 30)
 	cost.position = Vector2(0, 182)
 	cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(cost)
+	if framed:
+		var sel := Panel.new()   # 맨 위(그림·글자 위)에 금빛 테두리
+		sel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sel.add_theme_stylebox_override("panel", UiStyle.box(Color.TRANSPARENT, UiStyle.GOLD, 6, 14))
+		sel.size = TILE
+		b.add_child(sel)
+		sels[id] = sel
 	b.pressed.connect(func(): toggle(id))
 	return b
 
@@ -114,12 +130,16 @@ func _refresh() -> void:
 	for id in tiles:
 		var on := chosen.has(id)
 		var b: Button = tiles[id]
+		b.modulate = Color.WHITE if on else Color(0.8, 0.8, 0.8)
+		if sels.has(id):
+			sels[id].visible = on
+			UiStyle.set_wood_fill(fills[id], FILL_ON if on else FILL_OFF)
+			continue
 		var paper := PAPER if on else Color(0.55, 0.5, 0.45)
 		var border := UiStyle.GOLD if on else Color("#5a4636")
 		for st in ["normal", "hover", "pressed"]:
 			var c := paper.lightened(0.06) if st == "hover" else (paper.darkened(0.08) if st == "pressed" else paper)
 			b.add_theme_stylebox_override(st, UiStyle.box(c, border, 7 if on else 3, 18))
-		b.modulate = Color.WHITE if on else Color(0.8, 0.8, 0.8)
 	count_label.text = "들고 갈 수호물 %d / %d" % [chosen.size(), max_n]
 	go_button.disabled = chosen.is_empty()
 
