@@ -124,6 +124,22 @@ class ImportArtTest(unittest.TestCase):
         self.assertTrue(np.array_equal(out[:, 0], out[:, -1]), "양 끝이 같아 이음매 없음")
         self.assertFalse((out[..., :3] == 255).all(axis=2).any(), "워터마크 잘림")
 
+    def test_ui_strip_mirror_tile_y(self):
+        """세로 띠(돌담, mirror_tile_y): 위아래 거울로 이어 붙여 위·아래 끝이 맞음. 2026-11-10"""
+        (self.raw / "ui").mkdir(parents=True)
+        img = Image.new("RGB", (40, 100), (150, 145, 135))
+        ImageDraw.Draw(img).rectangle((5, 0, 20, 10), fill=(60, 50, 40))
+        img.save(self.raw / "ui/test_wall.png")
+        old = import_art.char_options
+        import_art.char_options = lambda name: {"keep_bg": True, "mirror_tile_y": True} if name == "test_wall" else {}
+        try:
+            self.run_tool("test_wall")
+        finally:
+            import_art.char_options = old
+        out = np.asarray(Image.open(self.game / "assets/ui/test_wall.png")).astype(int)
+        self.assertEqual(out.shape[:2], (200, 40))
+        self.assertTrue(np.array_equal(out[0], out[-1]), "위·아래 끝이 같음")
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)

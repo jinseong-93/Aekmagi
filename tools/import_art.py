@@ -343,6 +343,8 @@ def import_ui(src: Path, dst_dir: Path, args) -> Report:
             cut = cut.crop(tuple(opts["crop"]))
         if opts.get("mirror_tile_x"):
             cut = mirror_tile_x(cut, report)
+        if opts.get("mirror_tile_y"):
+            cut = mirror_tile_y(cut, report)
         h = int(opts.get("height", cut.height))
         out = resize_to_height(cut, h)
         report.out_size = out.size
@@ -410,6 +412,15 @@ def mirror_tile_x(img: Image.Image, report: Report) -> Image.Image:
     out.paste(img, (0, 0))
     out.paste(img.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (img.width, 0))
     report.method += " + 좌우 거울 이어 붙이기"
+    return out
+
+
+def mirror_tile_y(img: Image.Image, report: Report) -> Image.Image:
+    """위아래로 되풀이할 띠(돌담): [그림 / 위아래 뒤집은 그림]으로 이어 붙여 위·아래 끝이 반드시 맞게. 2026-11-10"""
+    out = Image.new("RGBA", (img.width, img.height * 2))
+    out.paste(img, (0, 0))
+    out.paste(img.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, img.height))
+    report.method += " + 위아래 거울 이어 붙이기"
     return out
 
 

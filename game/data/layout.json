@@ -41,6 +41,7 @@
     "bg_usable_width_frac": 0.94,
     "bar_alpha": 0.6,
     "stone_wall": {
+      "texture": "res://assets/ui/wall_stone.png",
       "mortar": "#4a3f34",
       "stones": ["#a2957f", "#8f836f", "#b0a38c", "#857a67"],
       "outline": "#3e342b",

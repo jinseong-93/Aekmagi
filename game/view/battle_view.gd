@@ -16,6 +16,7 @@ var _fx: Node2D
 var _views := {}            # uid → Node2D
 var _selected_card := ""
 var _bg_texture: Texture2D
+var _wall_texture: Texture2D   # 돌담 그림(layout scene.stone_wall.texture). 없으면 코드로 돌을 그림
 var lane_warning: LaneWarningView   # 줄 위험 경고(바닥 띠라 캐릭터보다 뒤)
 
 const BG_PATH := "res://assets/bg/yard_folk.png"   # 민속촌 마당(2026-11-08). 원본 art_raw/bg/yard_folk.png — 메뉴 화면들의 배경
@@ -42,6 +43,9 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	yard = yard_of(sim.stage, lay.L)
 	if ResourceLoader.exists(yard_bg_path(yard)):
 		_bg_texture = load(yard_bg_path(yard))
+	var wall_path: String = lay.L["scene"]["stone_wall"].get("texture", "")
+	if wall_path != "" and ResourceLoader.exists(wall_path):
+		_wall_texture = load(wall_path)
 	_build_gate_mist()   # 캐릭터보다 뒤
 	# 마당의 공기(먼지·낙엽·반딧불): 칸 위를 천천히 떠다님, 캐릭터보다 뒤
 	var air := AmbientView.new()
@@ -193,6 +197,27 @@ func _draw_stone_wall(rect: Rect2, cfg: Dictionary) -> void:
 		Vector2(rect.end.x + sh, rect.end.y), Vector2(rect.end.x, rect.end.y)]),
 		PackedColorArray([Color(0, 0, 0, sa), Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, sa)]))
 	draw_rect(rect, Color.html(cfg["mortar"]))   # 돌 사이 흙
+	if _wall_texture:
+		# 돌담 그림(2026-11-10 사용자: "B 하나씩 진행하자" ⑤): 담 폭에 맞춰 위아래로 되풀이. 짚 이엉·그림자는 그대로.
+		for r in wall_tiles(rect, _wall_texture.get_size()):
+			draw_texture_rect(_wall_texture, r, false)
+	else:
+		_draw_code_stones(rect, cfg, outline)
+	_draw_wall_cap(rect, cfg, outline)
+
+
+## 돌담 그림을 담 폭에 맞춰 위에서부터 화면 아래까지 이어 놓을 칸들(마지막 칸은 화면 밖으로 넘쳐도 됨).
+static func wall_tiles(rect: Rect2, tex_size: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var th := tex_size.y * rect.size.x / tex_size.x
+	var y := rect.position.y
+	while y < rect.end.y:
+		out.append(Rect2(rect.position.x, y, rect.size.x, th))
+		y += th
+	return out
+
+
+func _draw_code_stones(rect: Rect2, cfg: Dictionary, outline: Color) -> void:
 	var stones: Array = cfg["stones"]
 	for st in stone_layout(rect, cfg):
 		var r: Rect2 = st[0]
@@ -207,6 +232,9 @@ func _draw_stone_wall(rect: Rect2, cfg: Dictionary) -> void:
 		# 아래쪽 그늘·위쪽 빛 한 줄씩(둥글게 보이게)
 		draw_line(Vector2(r.position.x + r.size.x * 0.25, r.end.y - 6), Vector2(r.end.x - r.size.x * 0.25, r.end.y - 6), Color(c.darkened(0.25), 0.9), 3.0)
 		draw_line(Vector2(r.position.x + r.size.x * 0.3, r.position.y + 7), Vector2(r.end.x - r.size.x * 0.35, r.position.y + 7), Color(c.lightened(0.25), 0.8), 2.0)
+
+
+func _draw_wall_cap(rect: Rect2, cfg: Dictionary, outline: Color) -> void:
 	# 위에 덮은 짚 이엉: 둥근 덩어리 + 짚 결
 	var cap_h := float(cfg["cap_px"])
 	var cap := Rect2(rect.position.x - 6, rect.position.y - cap_h * 0.4, rect.size.x + 12, cap_h)
