@@ -17,6 +17,9 @@ var _cost: Label
 var _selected := false
 var _usable := true
 var _base_y := 0.0
+var _skin: StyleBoxTexture   # 나무 카드 틀 그림(layout.card_skin). 없으면 null → 단색 상자
+var _fill: Panel             # 틀 안 진한 바탕(캐릭터가 갈색 판에 묻히지 않게, dark_center)
+var _sel: Panel              # 고른 카드의 금빛 테두리(틀 그림 위에)
 var _alert: Panel   # 붉은 테두리(액막이 버튼: 뚫릴 듯한 줄이 있을 때). 필요할 때 만듦
 
 const SELECT_LIFT_PX := 10.0
@@ -29,10 +32,7 @@ func setup(id: String, def: Dictionary, color: Color, card_size: Vector2) -> voi
 	pivot_offset = card_size * 0.5
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
-	_bg = Panel.new()
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bg.size = card_size
-	add_child(_bg)
+	_make_bg(card_size)
 
 	var art_rect := Rect2(Vector2(10, 6), Vector2(card_size.x - 20, card_size.y - 56))
 	var tex_path := UnitView.CHAR_DIR.path_join(id + ".png")
@@ -81,10 +81,7 @@ func setup_tool(id: String, text: String, card_size: Vector2, icon: Control = nu
 	size = card_size
 	pivot_offset = card_size * 0.5
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_bg = Panel.new()
-	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bg.size = card_size
-	add_child(_bg)
+	_make_bg(card_size)
 	_name = UiStyle.label(text, 30 if icon == null else 26, UiStyle.TEXT, 6)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -105,6 +102,30 @@ func setup_tool(id: String, text: String, card_size: Vector2, icon: Control = nu
 	_apply_style()
 
 
+## 카드 바탕: 틀 그림(있으면) + 틀 안 진한 바탕 + 고름 테두리. 2026-11-10 사용자: "B 하나씩 진행하자" ② 카드 틀
+func _make_bg(card_size: Vector2) -> void:
+	_bg = Panel.new()
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bg.size = card_size
+	add_child(_bg)
+	_skin = UiStyle.skin_box("card_skin")
+	if _skin == null:
+		return
+	var skin: Dictionary = DataDB.layout["card_skin"]
+	if skin["dark_center"]:
+		var inner := roundf(float(mini(_skin.texture.get_width(), _skin.texture.get_height())) * float(skin["inner_frac"]))
+		_fill = Panel.new()
+		_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fill.position = Vector2(inner, inner)
+		_fill.size = card_size - Vector2(inner, inner) * 2.0
+		add_child(_fill)
+	_sel = Panel.new()
+	_sel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sel.add_theme_stylebox_override("panel", UiStyle.box(Color.TRANSPARENT, UiStyle.GOLD, 6, 14))
+	_sel.size = card_size
+	_sel.visible = false
+
+
 func set_tool_text(text: String) -> void:
 	if _name.text != text:
 		_name.text = text
@@ -121,8 +142,17 @@ func refresh(cooldown_ratio: float, affordable: bool, selected: bool) -> void:
 
 
 func _apply_style() -> void:
-	var border := UiStyle.GOLD if _selected else Color(1, 1, 1, 0.18)
-	_bg.add_theme_stylebox_override("panel", UiStyle.box(Color("#3a2a20") if _usable else Color("#2a221d"), border, 6 if _selected else 3, 14))
+	var fill := Color("#3a2a20") if _usable else Color("#2a221d")
+	if _skin:
+		_bg.add_theme_stylebox_override("panel", _skin)
+		if _fill:
+			_fill.add_theme_stylebox_override("panel", UiStyle.box(fill, Color(0, 0, 0, 0.5), 2, 4))
+		if _sel.get_parent() == null:
+			add_child(_sel)   # 맨 위(그림·비용 위)에 오도록 마지막에 붙임
+		_sel.visible = _selected
+	else:
+		var border := UiStyle.GOLD if _selected else Color(1, 1, 1, 0.18)
+		_bg.add_theme_stylebox_override("panel", UiStyle.box(fill, border, 6 if _selected else 3, 14))
 	modulate = Color.WHITE if _usable or _selected else Color(0.72, 0.72, 0.72)
 	position.y = _base_y - (SELECT_LIFT_PX if _selected else 0.0)
 

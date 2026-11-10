@@ -50,3 +50,43 @@ func test_fallback_box_without_texture() -> void:
 	_skin()["texture"] = saved
 	assert_true(sb is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")
 	assert_eq((sb as StyleBoxFlat).bg_color, Color.RED)
+
+
+## QA: card_skin_frame — 카드바 카드는 나무 틀 그림 + 틀 안 진한 바탕(갈색 캐릭터가 묻히지 않게)이고,
+## 고른 카드만 금빛 테두리가 그림 위에 보이며, 틀 그림이 없으면 단색 상자다.
+func _card() -> CardView:
+	var c := CardView.new()
+	add_child_autofree(c)
+	var sz: Dictionary = DataDB.layout["card_size_px"]
+	c.setup("haetae", DataDB.guardians["haetae"], Color.RED, Vector2(sz["w"], sz["h"]))
+	return c
+
+
+func test_card_uses_frame_and_dark_fill() -> void:
+	var c := _card()
+	assert_not_null(c._skin, "card_frame.png가 있으면 틀 그림")
+	assert_eq(c._bg.get_theme_stylebox("panel"), c._skin)
+	if DataDB.layout["card_skin"]["dark_center"]:
+		assert_not_null(c._fill)
+		assert_gt(c._fill.position.x, 0.0, "진한 바탕은 틀 안쪽에만")
+		assert_lt(c._fill.size.x, c.size.x)
+
+
+func test_card_selected_gold_on_top() -> void:
+	var c := _card()
+	c.refresh(0.0, true, false)
+	assert_false(c._sel.visible)
+	c.refresh(0.0, true, true)
+	assert_true(c._sel.visible, "고르면 금빛 테두리")
+	assert_eq(c._sel.get_parent(), c)
+	assert_gt(c._sel.get_index(), c._cost.get_index(), "금빛 테두리는 그림·비용 위")
+
+
+func test_card_fallback_without_frame() -> void:
+	var skin: Dictionary = DataDB.layout["card_skin"]
+	var saved: String = skin["texture"]
+	skin["texture"] = "res://assets/ui/__none__.png"
+	var c := _card()
+	skin["texture"] = saved
+	assert_null(c._skin)
+	assert_true(c._bg.get_theme_stylebox("panel") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")

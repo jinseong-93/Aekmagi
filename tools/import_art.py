@@ -361,13 +361,13 @@ def mirror_quadrant(img: Image.Image, report: Report) -> Image.Image:
     box = img.getchannel("A").point(lambda a: 255 if a > ALPHA_VISIBLE else 0).getbbox()
     if box:
         img = img.crop(box)
-    side = min(img.size) // 2
-    q = img.crop((0, 0, side, side))
-    out = Image.new("RGBA", (side * 2, side * 2))
+    hw, hh = img.width // 2, img.height // 2   # 직사각형(카드 틀)도 됨
+    q = img.crop((0, 0, hw, hh))
+    out = Image.new("RGBA", (hw * 2, hh * 2))
     out.paste(q, (0, 0))
-    out.paste(q.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (side, 0))
-    out.paste(q.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, side))
-    out.paste(q.transpose(Image.Transpose.ROTATE_180), (side, side))
+    out.paste(q.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (hw, 0))
+    out.paste(q.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, hh))
+    out.paste(q.transpose(Image.Transpose.ROTATE_180), (hw, hh))
     report.method += " + 왼쪽 위 1/4 대칭 복사"
     return out
 

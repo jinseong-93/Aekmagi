@@ -71,15 +71,20 @@ static func box(bg: Color, border: Color = Color.TRANSPARENT, border_w: int = 0,
 ## 한지 창 바탕(설정·결과·소개·도감 설명). 그림이 있으면 9칸 늘이기, 없으면 단색 상자(아트 규칙: 파일만 바꾸면 바뀜).
 ## 귀퉁이 칸 = 그림 크기 × layout.panel_skin.margin_frac. tile이면 변의 단청 무늬를 늘이지 않고 되풀이. 2026-11-10
 static func paper_panel(fallback: Color) -> StyleBox:
-	var skin: Dictionary = DataDB.layout.get("panel_skin", {})
+	var sb := skin_box("panel_skin")
+	return sb if sb else box(fallback, Color("#8a6a4a"), 5, 24)
+
+
+## layout[key]의 그림으로 9칸 늘이기 상자(그림이 없으면 null). 귀퉁이 칸 = 그림의 짧은 변 × margin_frac.
+static func skin_box(key: String) -> StyleBoxTexture:
+	var skin: Dictionary = DataDB.layout.get(key, {})
 	var path: String = skin.get("texture", "")
 	if path == "" or not ResourceLoader.exists(path):
-		return box(fallback, Color("#8a6a4a"), 5, 24)
+		return null
 	var tex: Texture2D = load(path)
 	var sb := StyleBoxTexture.new()
 	sb.texture = tex
-	var m := roundf(float(tex.get_height()) * float(skin["margin_frac"]))
-	sb.set_texture_margin_all(m)
+	sb.set_texture_margin_all(roundf(float(mini(tex.get_width(), tex.get_height())) * float(skin["margin_frac"])))
 	if skin.get("tile", false):
 		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
