@@ -30,7 +30,8 @@
     "lane_warning",
     "yard2_fx",
     "yards",
-    "vignette"
+    "vignette",
+    "title_font_min_px"
   ],
   "additionalProperties": false,
   "properties": {
@@ -898,6 +899,10 @@
         "outer",
         "strength"
       ]
+    },
+    "title_font_min_px": {
+      "type": "integer",
+      "minimum": 1
     }
   }
 }

@@ -653,7 +653,7 @@ static func make_button(text: String, color: Color) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.size = Vector2(300, 96)
-	b.add_theme_font_override("font", UiStyle.FONT)
+	b.add_theme_font_override("font", UiStyle.FONT_TITLE)   # 버튼 글자는 붓 명조(2026-11-10)
 	b.add_theme_font_size_override("font_size", 36)
 	b.add_theme_color_override("font_color", Color("#2b1d17"))
 	b.add_theme_color_override("font_pressed_color", Color("#2b1d17"))

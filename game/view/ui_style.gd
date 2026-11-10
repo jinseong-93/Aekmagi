@@ -9,6 +9,22 @@ const WEIGHT_BOLD := 800
 ## 가변 글꼴이라 굵기를 정해 줘야 한다(기본값은 가늘게 나옴).
 static var FONT: Font = _weighted(WEIGHT_BOLD)
 static var FONT_REGULAR: Font = _weighted(WEIGHT_REGULAR)
+## 큰 글자(제목·결과·배너·큰 버튼)용 붓 명조 "송명"(SIL OFL, 2026-11-10 사용자: "A로 진행해줘").
+## 송명에 없는 글자는 고딕으로 대신(현재 게임 글자는 모두 있음 — 테스트가 확인).
+const TITLE_FILE: Font = preload("res://assets/ui/fonts/SongMyung-Regular.ttf")
+static var FONT_TITLE: Font = _title()
+
+
+static func _title() -> Font:
+	var f := FontVariation.new()
+	f.base_font = TITLE_FILE
+	f.fallbacks = [FONT_FILE]
+	return f
+
+
+## 이 크기 이상은 제목 글꼴(layout.json title_font_min_px).
+static func font_for(size: int) -> Font:
+	return FONT_TITLE if size >= int(DataDB.layout.get("title_font_min_px", 999)) else FONT
 
 
 static func _weighted(weight: int) -> Font:
@@ -33,7 +49,7 @@ const AMAKKI_TOOL := "@amakki"   # 액막이: 고른 줄의 잡귀를 한 번에
 static func label(text: String, size: int, color: Color = TEXT, outline: int = 0) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_override("font", font_for(size))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	if outline > 0:
