@@ -29,7 +29,8 @@
     "scene_fade",
     "lane_warning",
     "yard2_fx",
-    "yards"
+    "yards",
+    "vignette"
   ],
   "additionalProperties": false,
   "properties": {
@@ -179,7 +180,11 @@
         "spark_dist_px",
         "spark_sec",
         "kill_pop_scale",
-        "kill_hold_sec"
+        "kill_hold_sec",
+        "shadow_alpha",
+        "spirit_shadow_alpha",
+        "shadow_w",
+        "shadow_h"
       ],
       "properties": {
         "breath_amp": {
@@ -419,6 +424,22 @@
           "exclusiveMinimum": 0
         },
         "kill_hold_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shadow_alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spirit_shadow_alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shadow_w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "shadow_h": {
           "type": "number",
           "exclusiveMinimum": 0
         }
@@ -848,9 +869,35 @@
           "usable_frac": {
             "type": "number",
             "exclusiveMinimum": 0
+          },
+          "ambient": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "amount",
+                "lifetime",
+                "size_px",
+                "color",
+                "alpha",
+                "vel",
+                "spread",
+                "blink",
+                "spin"
+              ]
+            }
           }
         }
       }
+    },
+    "vignette": {
+      "type": "object",
+      "required": [
+        "color",
+        "inner",
+        "outer",
+        "strength"
+      ]
     }
   }
 }

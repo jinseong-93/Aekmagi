@@ -43,6 +43,12 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	if ResourceLoader.exists(yard_bg_path(yard)):
 		_bg_texture = load(yard_bg_path(yard))
 	_build_gate_mist()   # 캐릭터보다 뒤
+	# 마당의 공기(먼지·낙엽·반딧불): 칸 위를 천천히 떠다님, 캐릭터보다 뒤
+	var air := AmbientView.new()
+	air.name = "Ambient"
+	var g := lay.grid_rect()
+	air.setup(yard.get("ambient", []), Rect2(g.position - Vector2(0, lay.cell * 0.6), g.size + Vector2(float(lay.L["spawn_zone_px"]), lay.cell * 0.6)))
+	add_child(air)
 	lane_warning = LaneWarningView.new()
 	lane_warning.setup(sim, lay)
 	add_child(lane_warning)
@@ -456,6 +462,7 @@ func _on_projectile_fired(p: BattleSim.Projectile) -> void:
 	Audio.play_sfx("shoot_light" if p.effects.has("slow_factor") else "shoot")
 	var v := ProjectileView.new()
 	v.size_px = float(lay.L["projectile_size_px"])
+	v.tail = true
 	var colors: Dictionary = lay.L["projectile_colors"]
 	v.color = Color.html(colors.get(p.source_id, colors["default"]))
 	v.position = Vector2(lay.x_to_px(p.x), lay.row_center_y(p.row) - lay.cell * 0.12)
@@ -503,7 +510,7 @@ func _sparks(pos: Vector2, color: Color) -> void:
 		sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sp.color = color.lightened(0.35)
 		var px := float(anim["spark_px"])
-		sp.size = Vector2(px, px * 0.6)
+		sp.size = Vector2(px * 2.4, px * 0.4)   # 가늘고 긴 불티(붓으로 튄 자국처럼)
 		sp.pivot_offset = sp.size * 0.5
 		sp.position = pos - sp.size * 0.5
 		_fx.add_child(sp)

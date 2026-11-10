@@ -133,7 +133,11 @@
     "spark_dist_px": 40,
     "spark_sec": 0.22,
     "kill_pop_scale": 1.2,
-    "kill_hold_sec": 0.07
+    "kill_hold_sec": 0.07,
+    "shadow_alpha": 0.3,
+    "spirit_shadow_alpha": 0.18,
+    "shadow_w": 0.62,
+    "shadow_h": 0.13
   },
   "main_menu": {
     "tagline": "잡귀야 물렀거라!",
@@ -146,7 +150,19 @@
   },
   "lane_warning": {"start_cells": 2.0, "length_cells": 2.5, "max_alpha": 0.5, "pulse_hz_min": 1.0, "pulse_hz_max": 2.6, "amakki_hint_danger": 0.5},
   "yard2_fx": {"thorn_color": "#f3e3b8", "salt_color": "#ffffff", "salt_grains": 9, "salt_sec": 0.45, "count_text": "하나, 둘, 셋…", "count_color": "#fff1d0", "steal_text": "부적 -%d", "steal_color": "#ff6b5a", "hop_sec": 0.35, "hop_arc_px": 40, "dust_color": "#b9ae9a"},
-  "yards": {"folk": {"name": "해질녘 마당", "bg": "yard_folk", "gate_frac": 0.709, "usable_frac": 0.94}, "shrine": {"name": "산속 서낭당", "bg": "shrine", "gate_frac": 0.71, "usable_frac": 0.94}},
+  "yards": {
+    "folk": {"name": "해질녘 마당", "bg": "yard_folk", "gate_frac": 0.709, "usable_frac": 0.94,
+      "ambient": [
+        {"amount": 28, "lifetime": 9.0, "size_px": 5, "color": "#ffe2a8", "alpha": 0.55, "vel": [10, -6], "spread": 14, "blink": false, "spin": 0},
+        {"amount": 7, "lifetime": 11.0, "size_px": 9, "color": "#d9773a", "alpha": 0.8, "vel": [-14, 22], "spread": 10, "blink": false, "spin": 2.5}
+      ]},
+    "shrine": {"name": "산속 서낭당", "bg": "shrine", "gate_frac": 0.71, "usable_frac": 0.94,
+      "ambient": [
+        {"amount": 22, "lifetime": 7.0, "size_px": 7, "color": "#eaffa0", "alpha": 0.85, "vel": [4, -5], "spread": 12, "blink": true, "spin": 0},
+        {"amount": 16, "lifetime": 10.0, "size_px": 4, "color": "#cfe0ff", "alpha": 0.4, "vel": [-8, -3], "spread": 8, "blink": false, "spin": 0}
+      ]}
+  },
+  "vignette": {"color": "#140a10", "inner": 0.55, "outer": 1.05, "strength": 0.5},
   "scene_fade": {"out_sec": 0.18, "in_sec": 0.28, "color": "#1a110d"},
   "amakki": {
     "w": 40,

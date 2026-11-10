@@ -32,6 +32,7 @@ var _phase := 0.0
 var _dying := false
 var _last_chomp := -100.0
 var _glow: Sprite2D
+var _shadow: Sprite2D   # 발밑 그림자(숨쉬지 않음 — 바닥에 붙어 있음). 2026-11-09 화면 생기
 var _glow_base_alpha := 0.0
 
 
@@ -39,6 +40,13 @@ func setup(id: String, display_name: String, color: Color, size_px: float, spiri
 	box_px = size_px
 	is_spirit = spirit
 	_anim_cfg = anim
+	# 발밑 그림자: 바닥에 딛고 선 느낌(없으면 스티커처럼 떠 보임). 잡귀는 떠 있으니 더 옅게
+	_shadow = Sprite2D.new()
+	_shadow.texture = AmbientView.soft_dot()
+	_shadow.modulate = Color(0, 0, 0, float(anim["spirit_shadow_alpha"] if spirit else anim["shadow_alpha"]))
+	_shadow.scale = Vector2(size_px * float(anim["shadow_w"]), size_px * float(anim["shadow_h"])) / 32.0
+	_shadow.position = Vector2(0, -2)
+	add_child(_shadow)
 	_anim = Node2D.new()
 	add_child(_anim)
 	_body = Node2D.new()
@@ -79,6 +87,7 @@ func _process(delta: float) -> void:
 		# 귀신은 떠 있으므로 위아래로 둥실
 		var k := 0.5 + 0.5 * sin(TAU * _t / _bob_period + _phase)
 		_anim.position.y = -float(_anim_cfg["spirit_bob_px"]) * k
+		_shadow.scale.x = box_px * float(_anim_cfg["shadow_w"]) / 32.0 * (1.0 - 0.12 * k)   # 떠오르면 그림자가 작아짐
 
 
 func _make_placeholder(display_name: String, color: Color) -> Control:
@@ -339,6 +348,7 @@ func dissolve() -> void:
 	_dying = true
 	_kill_motion()   # 공격·피격 몸짓이 퇴장 연출과 다투지 않게
 	_hp_back.visible = false
+	create_tween().tween_property(_shadow, "modulate:a", 0.0, float(_anim_cfg["dissolve_sec"]))
 	# 마지막 한 방: 하얗게 번쩍하며 살짝 커진 채 아주 잠깐 멈췄다가(kill_hold_sec) 사라지기 시작(2026-11-09 손맛)
 	_body.modulate = HIT_FLASH
 	_body.scale = Vector2.ONE * float(_anim_cfg["kill_pop_scale"])

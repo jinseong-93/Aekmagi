@@ -15,6 +15,24 @@ var stage_id := ""
 var _acc := 0.0
 
 
+## 화면 가장자리를 살짝 어둡게(시선이 마당 가운데로). 값은 layout.json vignette.
+func _make_vignette(vp: Vector2) -> ColorRect:
+	var cfg: Dictionary = DataDB.layout["vignette"]
+	var r := ColorRect.new()
+	r.name = "Vignette"
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.size = vp
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://view/shaders/vignette.gdshader")
+	mat.set_shader_parameter("tint", Color.html(cfg["color"]))
+	mat.set_shader_parameter("inner", float(cfg["inner"]))
+	mat.set_shader_parameter("outer", float(cfg["outer"]))
+	mat.set_shader_parameter("strength", float(cfg["strength"]))
+	mat.set_shader_parameter("aspect", Vector2(vp.x / vp.y, 1.0))
+	r.material = mat
+	return r
+
+
 ## 이 판에 쓸 스테이지: 카드는 출진 준비에서 고른 것(이 스테이지 것일 때), 없으면 추천 카드(카드가 적은 판은 전부).
 static func battle_stage(id: String) -> Dictionary:
 	var st: Dictionary = DataDB.get_stage(id).duplicate()
@@ -47,6 +65,7 @@ func _ready() -> void:
 
 	var ui := CanvasLayer.new()
 	add_child(ui)
+	ui.add_child(_make_vignette(vp))   # HUD보다 먼저 붙여 HUD 아래·전장 위
 	hud = Hud.new()
 	ui.add_child(hud)
 	hud.setup(sim, lay)
