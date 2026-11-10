@@ -31,7 +31,8 @@
     "yard2_fx",
     "yards",
     "vignette",
-    "title_font_min_px"
+    "title_font_min_px",
+    "panel_skin"
   ],
   "additionalProperties": false,
   "properties": {
@@ -903,6 +904,17 @@
     "title_font_min_px": {
       "type": "integer",
       "minimum": 1
+    },
+    "panel_skin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texture", "margin_frac", "tile", "content_pad_px"],
+      "properties": {
+        "texture": {"type": "string"},
+        "margin_frac": {"type": "number", "exclusiveMinimum": 0},
+        "tile": {"type": "boolean"},
+        "content_pad_px": {"type": "integer", "minimum": 0}
+      }
     }
   }
 }

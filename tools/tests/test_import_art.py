@@ -63,6 +63,27 @@ class ImportArtTest(unittest.TestCase):
         self.assertEqual(out.shape[0], 80 + pad, "위 여유만, 아래는 여백 없음")
         self.assertEqual(int((out[..., 3] > 10).sum()), 300 * 80, "초록·워터마크 없이 글자만")
 
+    def test_ui_panel_mirror_quadrant_symmetric(self):
+        """창 틀(mirror_quadrant): 바탕을 지우고 여백 없이 잘라 왼쪽 위 1/4을 네 귀퉁이로 → 완전 대칭, 오른쪽 아래 티끌 사라짐. 2026-11-10"""
+        (self.raw / "ui").mkdir(parents=True)
+        img = Image.new("RGB", (400, 400), (142, 124, 108))
+        d = ImageDraw.Draw(img)
+        d.rectangle((20, 20, 380, 380), fill=(250, 242, 234), outline=(40, 30, 25), width=6)
+        d.ellipse((30, 30, 70, 70), fill=(200, 60, 50))          # 왼쪽 위 귀퉁이 장식
+        d.rectangle((350, 350, 360, 360), fill=(255, 255, 255))  # 오른쪽 아래만 다른 것(워터마크 흉내)
+        img.save(self.raw / "ui/test_panel.png")
+        old = import_art.char_options
+        import_art.char_options = lambda name: {"mirror_quadrant": True} if name == "test_panel" else {}
+        try:
+            self.run_tool("test_panel")
+        finally:
+            import_art.char_options = old
+        out = np.asarray(Image.open(self.game / "assets/ui/test_panel.png")).astype(int)
+        self.assertEqual(out.shape[0], out.shape[1])
+        self.assertTrue(abs(out.shape[0] - 361) <= 2, f"바탕 없이 틀만(여백 없음): {out.shape}")
+        self.assertTrue(np.array_equal(out, out[:, ::-1]), "좌우 대칭")
+        self.assertTrue(np.array_equal(out, out[::-1, :]), "상하 대칭")
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)

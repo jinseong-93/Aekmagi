@@ -339,7 +339,10 @@ def import_ui(src: Path, dst_dir: Path, args) -> Report:
         remove_solid_background(img, args.tolerance, args.soft, args.holes or opts.get("holes", False), report,
                                 opts.get("holes_keep_boxes"))
     cut = remove_small_islands(cut, report)
-    cut = trim(cut, report)
+    if opts.get("mirror_quadrant"):
+        cut = mirror_quadrant(cut, report)
+    else:
+        cut = trim(cut, report)
     h = int(opts.get("height", cut.height))
     if cut.height < h:
         report.warnings.append(f"원본 높이 {cut.height}px < {h}px — 늘려서 흐려짐")
@@ -350,6 +353,23 @@ def import_ui(src: Path, dst_dir: Path, args) -> Report:
         report.out_path = dst_dir / f"{src.stem}.png"
         out.save(report.out_path, optimize=True)
     return report
+
+
+def mirror_quadrant(img: Image.Image, report: Report) -> Image.Image:
+    """9칸 늘이기용 창 틀: 여백 없이 딱 잘라 왼쪽 위 1/4을 좌우·상하로 뒤집어 붙임 → 네 귀퉁이가 똑같고 완전 대칭.
+    (Gemini가 귀퉁이를 조금씩 다르게 그리거나 한 귀퉁이에 워터마크가 붙어도 왼쪽 위 하나만 쓰므로 사라짐.) 2026-11-10"""
+    box = img.getchannel("A").point(lambda a: 255 if a > ALPHA_VISIBLE else 0).getbbox()
+    if box:
+        img = img.crop(box)
+    side = min(img.size) // 2
+    q = img.crop((0, 0, side, side))
+    out = Image.new("RGBA", (side * 2, side * 2))
+    out.paste(q, (0, 0))
+    out.paste(q.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (side, 0))
+    out.paste(q.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, side))
+    out.paste(q.transpose(Image.Transpose.ROTATE_180), (side, side))
+    report.method += " + 왼쪽 위 1/4 대칭 복사"
+    return out
 
 
 def import_icon(src: Path, dst: Path, args) -> Report:

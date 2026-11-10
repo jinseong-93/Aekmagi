@@ -43,23 +43,24 @@ func setup(list: Array, defs: Dictionary, vp: Vector2, speed: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 90   # 카드바·안내 위, 멈춤 메뉴(100) 아래
 	panel = Panel.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.box(PAPER, Color("#8a6a4a"), 5, 24))
+	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(PAPER))
 	add_child(panel)
-	var y := 36.0
+	var pad := UiStyle.panel_pad()
+	var y := pad
 	for e in entries:
 		var is_spirit: bool = e["kind"] == "spirit"
 		var def: Dictionary = defs["spirits" if is_spirit else "guardians"][e["id"]]
 		var tag := UiStyle.label("새 잡귀" if is_spirit else "새 수호물", 26, SEAL if is_spirit else Color("#8a5a10"), 0)
-		tag.position = Vector2(36 + ICON + 28, y)
+		tag.position = Vector2(pad + ICON + 28, y)
 		panel.add_child(tag)
 		var icon := UiStyle.char_icon(e["id"], ICON)
-		icon.position = Vector2(36, y + 4)
+		icon.position = Vector2(pad, y + 4)
 		panel.add_child(icon)
 		var nm := UiStyle.label(def["name"], 44, INK, 0)
-		nm.position = Vector2(36 + ICON + 28, y + 30)
+		nm.position = Vector2(pad + ICON + 28, y + 30)
 		panel.add_child(nm)
-		var tx := 36 + ICON + 28
-		var tw := W - tx - 36
+		var tx := pad + ICON + 28
+		var tw := W - tx - pad
 		var stats := Hud.stat_line(def, is_spirit, speed) + " · 체력 %d" % int(def["hp"])
 		var st := UiStyle.label(stats, 22, Color(INK, 0.7), 0)
 		st.add_theme_font_override("font", UiStyle.FONT_REGULAR)
@@ -76,7 +77,7 @@ func setup(list: Array, defs: Dictionary, vp: Vector2, speed: float) -> void:
 	ok.position = Vector2((W - ok.size.x) * 0.5, y + 4)
 	ok.pressed.connect(close)
 	panel.add_child(ok)
-	panel.size = Vector2(W, y + ok.size.y + 36)
+	panel.size = Vector2(W, y + ok.size.y + pad)
 	panel.position = (vp - panel.size) * 0.5
 	panel.pivot_offset = panel.size * 0.5
 	panel.scale = Vector2(0.9, 0.9)

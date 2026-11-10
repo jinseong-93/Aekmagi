@@ -21,7 +21,7 @@ func _ready() -> void:
 	size = vp
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.box(PAPER, Color("#8a6a4a"), 5, 24))
+	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(PAPER))
 	panel.size = Vector2(620, 150 + ROWS.size() * 110 + 130)
 	panel.position = (vp - panel.size) * 0.5
 	add_child(panel)

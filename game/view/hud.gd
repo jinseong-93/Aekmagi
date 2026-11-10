@@ -465,7 +465,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 	var ink := Color("#3a2418")
 	var seal := Color("#b8322a")
 	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.box(paper, Color("#8a6a4a"), 5, 24))
+	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(paper))
 	panel.size = Vector2(800, (570 if won and not unlocked.is_empty() else 420) + star_h)
 	panel.position = (lay.viewport_size - panel.size) * 0.5
 	panel.pivot_offset = panel.size * 0.5

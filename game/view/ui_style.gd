@@ -68,6 +68,29 @@ static func box(bg: Color, border: Color = Color.TRANSPARENT, border_w: int = 0,
 	return sb
 
 
+## 한지 창 바탕(설정·결과·소개·도감 설명). 그림이 있으면 9칸 늘이기, 없으면 단색 상자(아트 규칙: 파일만 바꾸면 바뀜).
+## 귀퉁이 칸 = 그림 크기 × layout.panel_skin.margin_frac. tile이면 변의 단청 무늬를 늘이지 않고 되풀이. 2026-11-10
+static func paper_panel(fallback: Color) -> StyleBox:
+	var skin: Dictionary = DataDB.layout.get("panel_skin", {})
+	var path: String = skin.get("texture", "")
+	if path == "" or not ResourceLoader.exists(path):
+		return box(fallback, Color("#8a6a4a"), 5, 24)
+	var tex: Texture2D = load(path)
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	var m := roundf(float(tex.get_height()) * float(skin["margin_frac"]))
+	sb.set_texture_margin_all(m)
+	if skin.get("tile", false):
+		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return sb
+
+
+## 한지 창 안 글자·그림이 단청 띠에 닿지 않게 띄우는 안쪽 여백.
+static func panel_pad() -> float:
+	return float(DataDB.layout["panel_skin"]["content_pad_px"])
+
+
 ## 한국어는 띄어쓰기(어절) 단위로 줄을 바꾼다. Godot 자동 줄바꿈은 낱말 가운데("계/속")에서도 끊어서 직접 나눈다.
 ## 폭보다 긴 한 낱말은 그 줄에 혼자 둔다(넘침은 ui_text_no_overflow 테스트가 잡음).
 ## Label에는 autowrap_mode = AUTOWRAP_OFF 로 넣는다.

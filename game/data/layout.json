@@ -164,6 +164,7 @@
   },
   "vignette": {"color": "#140a10", "inner": 0.55, "outer": 1.05, "strength": 0.5},
   "title_font_min_px": 40,
+  "panel_skin": {"texture": "res://assets/ui/panel_hanji.png", "margin_frac": 0.165, "tile": true, "content_pad_px": 52},
   "scene_fade": {"out_sec": 0.18, "in_sec": 0.28, "color": "#1a110d"},
   "amakki": {
     "w": 40,

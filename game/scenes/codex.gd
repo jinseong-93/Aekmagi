@@ -55,7 +55,7 @@ func _ready() -> void:
 		y += lines * (TILE.y + TILE_GAP) + 28.0
 	var dx := left + PER_ROW * (TILE.x + TILE_GAP) + 28.0
 	detail = Panel.new()
-	detail.add_theme_stylebox_override("panel", UiStyle.box(PAPER, Color("#8a6a4a"), 5, 24))
+	detail.add_theme_stylebox_override("panel", UiStyle.paper_panel(PAPER))
 	detail.position = Vector2(dx, 190)
 	detail.size = Vector2(vp.x - dx - 80.0, vp.y - 190 - 60)
 	add_child(detail)
@@ -120,7 +120,7 @@ func _show_detail(id: String) -> void:
 	var is_spirit := DataDB.spirits.has(id)
 	var def: Dictionary = DataDB.spirits[id] if is_spirit else DataDB.guardians[id]
 	var met := is_met(id)
-	var pad := 40.0
+	var pad := UiStyle.panel_pad()
 	var w := detail.size.x - pad * 2
 	var big := UiStyle.char_icon(id, 200.0)
 	big.position = Vector2(pad, pad)
