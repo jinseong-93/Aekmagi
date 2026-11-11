@@ -144,6 +144,8 @@ func test_info_shows_damage() -> void:
 	assert_string_contains(battle.hud._stat_line.text, "무는 힘", "잡귀는 무는 힘")
 	for id in DataDB.guardians:
 		assert_ne(Hud.stat_line(DataDB.guardians[id], false, speed), "", "%s 공격 줄 있음" % id)
+		# 능력이 있는 수호물이 "공격 없음"으로 나오면 안 됨(2026-11-11 소금 단지·엄나무·체가 그렇게 나왔음)
+		assert_eq(Hud.stat_line(DataDB.guardians[id], false, speed) == "공격 없음 · 버티기", DataDB.guardians[id]["abilities"].is_empty(), "%s: 능력이 없을 때만 '버티기'" % id)
 		battle.hud.show_card_info(id)
 		assert_false(battle.hud._stat_line.text.contains("\n"), "%s 공격 줄이 한 줄에 들어감(줄 끝에 ·가 매달리지 않게)" % id)
 

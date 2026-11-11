@@ -287,6 +287,12 @@ static func stat_line(def: Dictionary, is_spirit: bool, speed: float) -> String:
 				parts.append("피해 %d · 주변 %d×%d 한 번" % [int(a["damage"]), w, w])
 			"produce":
 				parts.append("부적 %d · %.1f초마다" % [int(a["amount"]), float(a["interval_sec"]) / speed])
+			"salt":
+				parts.append("소금 피해 %d · %.1f초마다 · 가까이만" % [int(a["damage"]), float(a["interval_sec"]) / speed])
+			"thorns":
+				parts.append("무는 잡귀에게 초당 %d" % roundi(float(a["dps"]) * speed))
+			"count_stop":
+				parts.append("처음 문 잡귀 %.1f초 멈춤" % (float(a["stun_sec"]) / speed))
 	if parts.is_empty():
 		return "공격 없음 · 버티기"
 	return " · ".join(parts)
