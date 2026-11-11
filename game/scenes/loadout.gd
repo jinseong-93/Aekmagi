@@ -19,6 +19,7 @@ var sels := {}    # id → 고른 카드의 금빛 테두리(틀 그림이 있�
 const FILL_ON := Color("#3a2a20")    # 카드바 카드(card_view.gd)와 같은 바탕
 const FILL_OFF := Color("#2a221d")
 var count_label: Label
+var hint_label: Label
 ## 아래쪽 설명 창(2026-11-11 사용자: "마당 고르기랑 출진 준비 아래쪽 채우기"): 마지막에 누른 카드의 수치·설명과
 ## 이 판에 나오는 잡귀 가운데 그 카드가 잘 듣는 잡귀. 전투의 카드 정보 창과 같은 어두운 상자·같은 글.
 var info_panel: Panel
@@ -89,6 +90,13 @@ func _ready() -> void:
 	count_label.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	count_label.position = Vector2(left, vp.y - 130)
 	add_child(count_label)
+	# 설명만 보는 법 안내(터치는 길게 누르기, PC는 마우스 올리기)
+	var cfg: Dictionary = DataDB.layout["loadout"]
+	hint_label = UiStyle.label(cfg["hint_touch"] if OS.has_feature("mobile") else cfg["hint_mouse"], 24, Color(1.0, 0.95, 0.82, 0.75), 6)
+	hint_label.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	hint_label.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+	hint_label.position = Vector2(left, vp.y - 78)
+	add_child(hint_label)
 
 	var back := Hud.make_button("마당 고르기", Color("#e8dccb"))
 	back.position = Vector2(vp.x - back.size.x * 2 - 120, vp.y - back.size.y - 50)
@@ -140,8 +148,41 @@ func _make_tile(id: String) -> Button:
 		sel.size = TILE
 		b.add_child(sel)
 		sels[id] = sel
-	b.pressed.connect(func(): toggle(id))
+	# 짧게 누르면 넣고 빼기, 길게 누르면(또는 마우스를 올리면) 설명만 — 고른 카드는 그대로
+	# (2026-11-11 사용자: "출진 준비에서 설명 보기와 선택 나누기 이거 진행하자")
+	b.button_down.connect(func(): _on_tile_down(id))
+	b.button_up.connect(func(): _on_tile_up.call_deferred(id))   # pressed보다 먼저 와도 길게 누른 표시가 남아 있게
+	b.pressed.connect(func(): _on_tile_pressed(id))
+	b.mouse_entered.connect(func(): show_info(id))
 	return b
+
+
+var _down_id := ""       # 지금 누르고 있는 카드
+var _down_serial := 0    # 누를 때마다 늘어남(늦게 끝난 타이머가 다른 누름을 건드리지 않게)
+var _long_id := ""       # 길게 눌러 설명만 본 카드(손을 뗄 때 넣고 빼기를 하지 않음)
+
+
+func _on_tile_down(id: String) -> void:
+	_down_id = id
+	_long_id = ""
+	_down_serial += 1
+	var serial := _down_serial
+	await get_tree().create_timer(float(DataDB.layout["loadout"]["longpress_sec"])).timeout
+	if is_inside_tree() and serial == _down_serial and _down_id == id:
+		_long_id = id
+		show_info(id)
+
+
+func _on_tile_up(id: String) -> void:
+	if _down_id == id:
+		_down_id = ""
+	_long_id = ""
+
+
+func _on_tile_pressed(id: String) -> void:
+	if _long_id == id:
+		return   # 길게 눌러 설명만 봄
+	toggle(id)
 
 
 ## 이 판에 나오는 잡귀 가운데 이 카드가 잘 듣는 것(spirits.countered_by).

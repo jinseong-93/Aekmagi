@@ -26,6 +26,7 @@
     "spirit_max_height_cells",
     "main_menu",
     "stage_select",
+    "loadout",
     "amakki",
     "scene_fade",
     "lane_warning",
@@ -921,6 +922,16 @@
         "margin_frac": {"type": "number", "exclusiveMinimum": 0},
         "tile": {"type": "boolean"},
         "content_pad_px": {"type": "integer", "minimum": 0}
+      }
+    },
+    "loadout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["longpress_sec", "hint_touch", "hint_mouse"],
+      "properties": {
+        "longpress_sec": {"type": "number", "exclusiveMinimum": 0},
+        "hint_touch": {"type": "string", "minLength": 1},
+        "hint_mouse": {"type": "string", "minLength": 1}
       }
     },
     "stage_select": {
