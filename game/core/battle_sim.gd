@@ -116,6 +116,8 @@ var time_sec := 0.0
 var talisman := 0
 var result := Result.PLAYING
 var breached_row := -1
+var breached_by := ""                 # 담장을 넘은 잡귀의 id(패배 힌트용, 안 졌으면 "")
+var placed_by_row: Dictionary = {}    # 줄 → {카드 id: 이 판에 그 줄에 놓은 수} (패배 힌트용 — 먹힌 것도 셈)
 var grid: Array = []                  # grid[row][col] → Guardian 또는 null
 var spirits: Array[Spirit] = []
 var projectiles: Array[Projectile] = []
@@ -212,6 +214,9 @@ func place(card_id: String, row: int, col: int) -> bool:
 		if ability != null:
 			g.abilities.append(ability)
 	grid[row][col] = g
+	var in_row: Dictionary = placed_by_row.get(row, {})
+	in_row[card_id] = int(in_row.get(card_id, 0)) + 1
+	placed_by_row[row] = in_row
 	card_cooldowns[card_id] = float(def["cooldown_sec"])
 	card_used.emit(card_id, card_cooldowns[card_id])
 	guardian_placed.emit(g)
@@ -638,7 +643,7 @@ func _tick_spirits() -> void:
 			ability.tick(self, s, dt)
 		closest_spirit_x = minf(closest_spirit_x, s.x)
 		if blocker == null and s.x <= 0.0:
-			_breach(s.row)
+			_breach(s.row, s.def_id)
 			if result != Result.PLAYING:
 				return
 
@@ -681,7 +686,8 @@ func _kill_guardian(g: Guardian) -> void:
 
 
 ## 잡귀가 담장에 닿으면 바로 패배(2026-11-08: 자동 비상 부적 대신 플레이어가 쓰는 액막이).
-func _breach(row: int) -> void:
+func _breach(row: int, by: String = "") -> void:
+	breached_by = by
 	_end(false, row)
 
 

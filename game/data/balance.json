@@ -20,5 +20,13 @@
     { "type": "clear", "text": "마당 지키기" },
     { "type": "no_amakki", "text": "액막이 없이" },
     { "type": "far_from_wall", "cells": 2.0, "text": "담장 2칸 밖에서" }
+  ],
+  "defeat_hints": [
+    {"type": "no_counter", "text": "{spirit}에게는 {guardian}! 뚫린 줄에 놓아 보세요."},
+    {"type": "no_wall", "text": "벽이 없었어요. {guardian}부터 앞에 세워 보세요."},
+    {"type": "amakki_unused", "text": "액막이가 남아 있었어요. 급할 땐 써 보세요."},
+    {"type": "no_shooter", "text": "공격수가 없었어요. {guardian}부터 놓아 보세요."},
+    {"type": "few_producers", "min_producers": 3, "text": "부적이 모자랐어요. {guardian}부터 더 세워 보세요."},
+    {"type": "default", "text": "더 일찍, 더 두텁게 막아 보세요."}
   ]
 }

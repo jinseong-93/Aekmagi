@@ -9,7 +9,8 @@
     "amakki",
     "stars",
     "fast_forward_scale",
-    "loadout_max"
+    "loadout_max",
+    "defeat_hints"
   ],
   "additionalProperties": false,
   "properties": {
@@ -145,6 +146,39 @@
     "loadout_max": {
       "type": "integer",
       "minimum": 1
+    },
+    "defeat_hints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "no_counter",
+              "no_wall",
+              "amakki_unused",
+              "no_shooter",
+              "few_producers",
+              "default"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "min_producers": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
     }
   }
 }
