@@ -185,3 +185,64 @@ func test_counters_come_from_data_and_this_stage_only() -> void:
 	for id in s.tiles:
 		for sid in s.counters_in_stage(id):
 			assert_true(s.stage_spirits.has(sid), "이 판에 안 나오는 잡귀는 안 보임")
+
+
+## QA: loadout_tap_vs_info — 출진 준비 카드를 짧게 누르면 넣고 빼기, 길게 누르거나 마우스를 올리면 설명만 바뀌고
+## 고른 카드는 그대로다. 안내 글은 버튼·설명 창과 안 겹친다. (2026-11-11 사용자: "출진 준비에서 설명 보기와 선택 나누기")
+func _press(s: Control, id: String, hold_sec: float) -> void:
+	var b: Button = s.tiles[id]
+	b.button_down.emit()
+	if hold_sec > 0.0:
+		await wait_seconds(hold_sec)
+	b.pressed.emit()
+	b.button_up.emit()
+	await wait_process_frames(2)
+
+
+func test_long_press_shows_info_without_toggling() -> void:
+	var s := await _open_loadout()
+	var long_sec := float(DataDB.layout["loadout"]["longpress_sec"])
+	var id: String = s.chosen[0]
+	var other := ""
+	for c in s.tiles:
+		if c != id and c != s.info_id:
+			other = c
+	var before: Array = s.chosen.duplicate()
+	await _press(s, other, long_sec + 0.2)
+	assert_eq(s.info_id, other, "길게 누르면 그 카드 설명")
+	assert_eq(s.chosen, before, "고른 카드는 그대로")
+	# 길게 누른 뒤에도 다음 짧은 누름은 정상
+	await _press(s, id, 0.0)
+	assert_false(s.chosen.has(id), "짧게 누르면 빠짐")
+	assert_eq(s.info_id, id, "짧게 눌러도 설명은 그 카드로")
+	await _press(s, id, 0.0)
+	assert_true(s.chosen.has(id), "다시 짧게 누르면 들어감")
+
+
+func test_hover_shows_info_only_and_quick_taps_do_not_misfire() -> void:
+	var s := await _open_loadout()
+	var before: Array = s.chosen.duplicate()
+	var id: String = s.tiles.keys()[-1]
+	s.tiles[id].mouse_entered.emit()
+	assert_eq(s.info_id, id, "마우스를 올리면 설명")
+	assert_eq(s.chosen, before, "고른 카드는 그대로")
+	# 짧게 눌렀다 뗀 뒤 길게-누름 시간이 지나도(늦게 끝난 타이머) 설명이 엉뚱하게 바뀌지 않음
+	var a: String = s.chosen[0]
+	await _press(s, a, 0.0)
+	s.tiles[id].mouse_entered.emit()
+	await wait_seconds(float(DataDB.layout["loadout"]["longpress_sec"]) + 0.2)
+	assert_eq(s.info_id, id, "늦은 타이머가 설명을 되돌리지 않음")
+	assert_false(s.chosen.has(a), "짧은 누름은 한 번만 적용")
+
+
+func test_hint_is_visible_and_clear_of_other_ui() -> void:
+	var s := await _open_loadout()
+	var cfg: Dictionary = DataDB.layout["loadout"]
+	assert_true([cfg["hint_touch"], cfg["hint_mouse"]].has(s.hint_label.text))
+	var r := Rect2(s.hint_label.global_position, s.hint_label.get_minimum_size())
+	assert_false(r.intersects(s.go_button.get_global_rect()), "출진 버튼과 안 겹침")
+	assert_false(r.intersects(s.info_panel.get_global_rect()), "설명 창과 안 겹침")
+	assert_false(r.intersects(Rect2(s.count_label.global_position, s.count_label.get_minimum_size())), "'들고 갈 수호물' 글과 안 겹침")
+	for b in s.find_children("*", "Button", true, false):
+		assert_false(r.intersects(b.get_global_rect()), "버튼 %s와 안 겹침" % b.text)
+	assert_lte(r.end.y, s.get_viewport_rect().size.y, "화면 안")
