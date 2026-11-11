@@ -19,6 +19,16 @@ var sels := {}    # id → 고른 카드의 금빛 테두리(틀 그림이 있�
 const FILL_ON := Color("#3a2a20")    # 카드바 카드(card_view.gd)와 같은 바탕
 const FILL_OFF := Color("#2a221d")
 var count_label: Label
+## 아래쪽 설명 창(2026-11-11 사용자: "마당 고르기랑 출진 준비 아래쪽 채우기"): 마지막에 누른 카드의 수치·설명과
+## 이 판에 나오는 잡귀 가운데 그 카드가 잘 듣는 잡귀. 전투의 카드 정보 창과 같은 어두운 상자·같은 글.
+var info_panel: Panel
+var info_id := ""
+var stage_spirits: Array = []   # 이 판에 나오는 잡귀(처음 나오는 순서)
+const INFO_H := 166.0
+const INFO_ICON := 104.0
+const INFO_PAD := 20.0
+const COUNTER_ICON := 56.0
+const BADGE_ICON := 34.0        # 카드 오른쪽 위: 이 판에서 이 카드가 잘 듣는 잡귀
 var go_button: Button
 
 
@@ -44,6 +54,7 @@ func _ready() -> void:
 	for ev in stage.get("spawns", []):
 		if not seen.has(ev["spirit"]):
 			seen.append(ev["spirit"])
+	stage_spirits = seen
 	for i in seen.size():
 		var ic := UiStyle.char_icon(seen[i], 84.0)
 		ic.position = Vector2(left + 190 + i * 96, 128)
@@ -60,6 +71,20 @@ func _ready() -> void:
 		t.position = Vector2(x0 + (i % per_row) * (TILE.x + GAP), 250 + (i / per_row) * (TILE.y + GAP))
 		add_child(t)
 		tiles[id] = t
+	var rows := ceili(cards.size() / float(per_row))
+	info_panel = Panel.new()
+	info_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info_panel.add_theme_stylebox_override("panel", UiStyle.box(Color(0.12, 0.08, 0.06, 0.92), UiStyle.GOLD, 3, 14))
+	info_panel.size = Vector2(total_w, INFO_H)
+	info_panel.position = Vector2(x0, 250 + rows * (TILE.y + GAP) + 4.0)
+	add_child(info_panel)
+	# 처음엔 이 판 잡귀를 푸는 카드(있으면)의 설명부터
+	var first: String = cards[0]
+	for id in cards:
+		if not counters_in_stage(id).is_empty():
+			first = id
+			break
+	show_info(first)
 	count_label = UiStyle.label("", 34, Color("#fff1d0"), 8)
 	count_label.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	count_label.position = Vector2(left, vp.y - 130)
@@ -102,6 +127,12 @@ func _make_tile(id: String) -> Button:
 	cost.position = Vector2(0, 182)
 	cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(cost)
+	# 이 판에서 이 카드가 잘 듣는 잡귀를 오른쪽 위에 작게(고를 때 한눈에)
+	var hits := counters_in_stage(id)
+	for i in hits.size():
+		var badge := UiStyle.char_icon(hits[i], BADGE_ICON)
+		badge.position = Vector2(TILE.x - 18.0 - BADGE_ICON, 16 + i * (BADGE_ICON - 2.0))   # 세로로 쌓음(옆으로 놓으면 그림 얼굴을 가림)
+		b.add_child(badge)
 	if framed:
 		var sel := Panel.new()   # 맨 위(그림·글자 위)에 금빛 테두리
 		sel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -113,8 +144,65 @@ func _make_tile(id: String) -> Button:
 	return b
 
 
-## 카드 넣고 빼기. 꽉 찼으면 못 넣음(소리로 알림). 하나도 없이는 못 나감.
+## 이 판에 나오는 잡귀 가운데 이 카드가 잘 듣는 것(spirits.countered_by).
+func counters_in_stage(card_id: String) -> Array:
+	var out: Array = []
+	for sid in stage_spirits:
+		if DataDB.spirits[sid].get("countered_by", []).has(card_id):
+			out.append(sid)
+	return out
+
+
+## 설명 창을 이 카드로 바꿈.
+func show_info(id: String) -> void:
+	info_id = id
+	for c in info_panel.get_children():
+		info_panel.remove_child(c)
+		c.free()   # 바로 지움(queue_free는 프레임 끝까지 떠도는 노드가 됨 — 창의 글·그림뿐이라 안전)
+	var def: Dictionary = DataDB.guardians[id]
+	var speed := float(DataDB.balance["game_speed"])
+	var icon := UiStyle.char_icon(id, INFO_ICON)
+	icon.position = Vector2(INFO_PAD, (INFO_H - INFO_ICON) * 0.5)
+	info_panel.add_child(icon)
+	var hits := counters_in_stage(id)
+	var right_w := 0.0 if hits.is_empty() else maxf(236.0, hits.size() * (COUNTER_ICON + 8.0)) + INFO_PAD
+	var tx := INFO_PAD * 2.0 + INFO_ICON
+	var tw := info_panel.size.x - tx - INFO_PAD - right_w
+	var name := UiStyle.label(def["name"], 32, UiStyle.GOLD, 0)
+	name.position = Vector2(tx, 8)
+	info_panel.add_child(name)
+	var line := UiStyle.label(Hud.card_line(def, speed), 22, UiStyle.TEXT_DIM, 0)
+	line.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	line.position = Vector2(tx + name.get_minimum_size().x + 20.0, 18)
+	info_panel.add_child(line)
+	var stat := UiStyle.label(UiStyle.wrap_words(Hud.stat_line(def, false, speed), UiStyle.FONT_REGULAR, 22, tw), 22, Color("#ffcf8a"), 0)
+	stat.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	stat.position = Vector2(tx, 52)
+	info_panel.add_child(stat)
+	var desc := UiStyle.label(UiStyle.wrap_words(def["desc"], UiStyle.FONT_REGULAR, 22, tw), 22, UiStyle.TEXT, 0)
+	desc.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	desc.position = Vector2(tx, 52 + stat.get_minimum_size().y)
+	info_panel.add_child(desc)
+	if not hits.is_empty():
+		var rx := info_panel.size.x - right_w
+		var cap := UiStyle.label("이 판에서 잘 듣는 잡귀", 22, UiStyle.GOLD, 0)
+		cap.position = Vector2(rx, 16)
+		info_panel.add_child(cap)
+		for i in hits.size():
+			var ic := UiStyle.char_icon(hits[i], COUNTER_ICON)
+			ic.position = Vector2(rx + i * (COUNTER_ICON + 8.0), 52)
+			info_panel.add_child(ic)
+			var nm := UiStyle.label(DataDB.spirits[hits[i]]["name"], 20, UiStyle.TEXT, 0)
+			nm.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			nm.size = Vector2(COUNTER_ICON + 8.0, 26)
+			nm.position = Vector2(rx + i * (COUNTER_ICON + 8.0) - 4.0, 52 + COUNTER_ICON + 2.0)
+			info_panel.add_child(nm)
+
+
+## 카드 넣고 빼기. 꽉 찼으면 못 넣음(소리로 알림). 하나도 없이는 못 나감. 누른 카드의 설명이 아래 창에 나옴.
 func toggle(id: String) -> void:
+	show_info(id)
 	if chosen.has(id):
 		chosen.erase(id)
 		Audio.play_sfx("ui_tap")

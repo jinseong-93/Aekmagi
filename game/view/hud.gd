@@ -236,7 +236,7 @@ var _info_is_spirit := false
 func show_card_info(card_id: String) -> void:
 	var def: Dictionary = sim.guardian_defs[card_id]
 	var speed := float(sim.balance["game_speed"])
-	var line := "부적 %d · 다시 놓기 %.1f초 · 체력 %d" % [int(def["cost"]), float(def["cooldown_sec"]) / speed, int(def["hp"])]   # 실제 시간으로
+	var line := card_line(def, speed)
 	var r := card_rect(card_id)
 	var stats := stat_line(def, false, speed)
 	_build_info(def["name"], line, def["desc"], Vector2(r.position.x, float(lay.L["card_bar_px"]) + 8.0), stats)
@@ -263,6 +263,11 @@ func hide_info() -> void:
 		_tip.queue_free()
 	_tip = null
 	info_unit = null
+
+
+## 카드 기본 수치 한 줄(전투 정보 창·출진 준비 설명 창이 같이 씀). 시간은 실제 초(게임 속도로 나눔).
+static func card_line(def: Dictionary, speed: float) -> String:
+	return "부적 %d · 다시 놓기 %.1f초 · 체력 %d" % [int(def["cost"]), float(def["cooldown_sec"]) / speed, int(def["hp"])]
 
 
 ## 공격 수치 한 줄(2026-11-08 사용자: "각 건물을 눌럿을때 데미지도 표시해줬으면 좋겠어").
