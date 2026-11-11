@@ -11,6 +11,22 @@ func start_stage(stage_id: String, cards: PackedStringArray) -> void:
 	selected_cards = cards
 
 
+const BATTLE_SCENE := "res://scenes/battle.tscn"
+const LOADOUT_SCENE := "res://scenes/loadout.tscn"
+
+
+## 이 스테이지에 들어갈 준비를 하고, 갈 장면 경로를 돌려준다. 스테이지에 들어가는 길(마당 고르기·결과 창의 "다음 마당")은
+## 모두 여기를 거친다. 카드가 loadout_max보다 많으면 출진 준비(카드는 거기서 고름), 아니면 그 스테이지 카드 전부로 바로 전투.
+## (2026-11-11: "다음 마당"이 스테이지 id만 바꾸고 앞 판 카드를 그대로 들고 가서, 1판을 지키고 넘어간 2판에 장승이 없었음)
+func begin_stage(stage_id: String) -> String:
+	var cards: Array = DataDB.get_stage(stage_id)["cards"]
+	if cards.size() > int(DataDB.balance["loadout_max"]):
+		start_stage(stage_id, PackedStringArray())
+		return LOADOUT_SCENE
+	start_stage(stage_id, PackedStringArray(cards))
+	return BATTLE_SCENE
+
+
 func clear() -> void:
 	current_stage_id = ""
 	selected_cards = PackedStringArray()

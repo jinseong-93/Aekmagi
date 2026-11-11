@@ -275,8 +275,8 @@ class EscCatcher extends Node:
 func _go_next() -> void:
 	if SceneFader.busy:
 		return
-	GameState.current_stage_id = DataDB.next_stage_id(stage_id)
-	SceneFader.reload()
+	# 마당 고르기에서 들어갈 때와 같은 길로(새로 열린 카드를 들고, 카드가 많은 판은 출진 준비부터)
+	SceneFader.go_to(GameState.begin_stage(DataDB.next_stage_id(stage_id)))
 
 
 func _on_card_pressed(card_id: String) -> void:
