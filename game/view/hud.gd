@@ -475,7 +475,7 @@ var result_panel: Panel   # 테스트·확인용
 var result_stars: Array[StarIcon] = []   # 결과 패널의 별(테스트용)
 var result_hint: Label                   # 졌을 때 힌트 한 줄(없으면 null)
 const HINT_PX := 28
-const HINT_GAP := 24.0                   # 힌트와 버튼 사이
+const HINT_GAP := 4.0                    # 힌트 높이에 더해 창을 키우는 만큼(버튼과의 간격)
 
 
 func show_result(won: bool, info: Dictionary) -> void:
@@ -524,7 +524,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 	if hint_text != "":
 		result_hint = UiStyle.label(hint_text, HINT_PX, seal, 0)
 		result_hint.size = Vector2(hint_w, hint_h - HINT_GAP)
-		result_hint.position = Vector2(UiStyle.panel_pad(), 236)
+		result_hint.position = Vector2(UiStyle.panel_pad(), 232)
 		result_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		panel.add_child(result_hint)
 

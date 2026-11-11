@@ -96,6 +96,18 @@ func test_lose_shows_hint_inside_panel() -> void:
 	assert_lte(text_size.x, p.size.x - pad * 2.0, "가장 긴 힌트도 단청 띠 안쪽")
 	for b in p.find_children("*", "Button", true, false):
 		assert_gte(b.position.y, hint.position.y + text_size.y, "힌트가 버튼과 안 겹침")
+	# 어떤 힌트든 가장 긴 이름을 넣어도 한 줄(끝 낱말만 다음 줄로 떨어지지 않게 — 2026-11-11 화면 확인)
+	var g_name := ""
+	for id in DataDB.guardians:
+		if str(DataDB.guardians[id]["name"]).length() > g_name.length():
+			g_name = DataDB.guardians[id]["name"]
+	var s_name := ""
+	for id in DataDB.spirits:
+		if str(DataDB.spirits[id]["name"]).length() > s_name.length():
+			s_name = DataDB.spirits[id]["name"]
+	for r in DataDB.balance["defeat_hints"]:
+		var line: String = str(r["text"]).replace("{spirit}", s_name).replace("{guardian}", g_name)
+		assert_lte(UiStyle.FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.HINT_PX).x, p.size.x - pad * 2.0, "'%s' 한 줄에 들어감" % line)
 
 
 func test_win_has_no_hint() -> void:
