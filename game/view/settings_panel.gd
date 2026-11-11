@@ -7,6 +7,7 @@ extends ColorRect
 signal closed
 
 const ROWS := [["music", "배경음"], ["sfx", "효과음"], ["haptics", "진동"]]
+const PC_ROWS := [["fullscreen", "전체 화면"]]   # 창 모드를 바꿀 수 있는 기기(PC)에서만 보임
 const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
 
@@ -22,7 +23,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(PAPER))
-	panel.size = Vector2(620, 150 + ROWS.size() * 110 + 130)
+	var rows: Array = ROWS + (PC_ROWS if WindowMode.supported() else [])
+	panel.size = Vector2(620, 150 + rows.size() * 110 + 130)
 	panel.position = (vp - panel.size) * 0.5
 	add_child(panel)
 	var title := UiStyle.label("설정", 52, INK, 0)
@@ -31,7 +33,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(title)
 	var y := 140.0
-	for row in ROWS:
+	for row in rows:
 		var key: String = row[0]
 		var name := UiStyle.label(row[1], 38, INK, 0)
 		name.position = Vector2(60, y + 18)
@@ -53,6 +55,7 @@ func _ready() -> void:
 		closed.emit()
 		queue_free())
 	panel.add_child(close)
+	SaveManager.settings_changed.connect(_refresh)   # 단축키(F11)로 바뀌어도 창의 글이 따라감
 	_refresh()
 
 
