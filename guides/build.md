@@ -8,6 +8,7 @@
 1. Godot 4.7.2 에디터 → 편집기 메뉴 → **내보내기 템플릿 관리** → 다운로드·설치(처음 한 번, 약 1GB)
 2. 프로젝트 → **내보내기** → "Windows" 고르고 **프로젝트 내보내기** → `game/build/windows/Aekmagi.exe`
 3. exe 하나에 게임이 다 들어 있음(embed_pck). 다른 PC에 그 파일만 복사해 실행 가능
+4. 처음엔 1280×720 창으로 뜬다. 전체 화면은 설정 창의 "전체 화면" 또는 F11·Alt+Enter(2026-11-11). 명령줄로도 가능: `GODOT --headless --path game --export-release "Windows"`(템플릿은 `~/.local/share/godot/export_templates/4.7.2.stable/`)
 
 ## iOS (TestFlight)
 필요: Mac, Xcode, Apple 개발자 계정(연 $99).
