@@ -473,6 +473,9 @@ var result_panel: Panel   # 테스트·확인용
 
 
 var result_stars: Array[StarIcon] = []   # 결과 패널의 별(테스트용)
+var result_hint: Label                   # 졌을 때 힌트 한 줄(없으면 null)
+const HINT_PX := 28
+const HINT_GAP := 24.0                   # 힌트와 버튼 사이
 
 
 func show_result(won: bool, info: Dictionary) -> void:
@@ -490,7 +493,12 @@ func show_result(won: bool, info: Dictionary) -> void:
 	var seal := Color("#b8322a")
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(paper))
-	panel.size = Vector2(800, (570 if won and not unlocked.is_empty() else 420) + star_h)
+	# 졌을 때 힌트 한 줄("왜 졌는지", battle.gd가 DefeatHint로 고름): 창 폭에 맞춰 줄을 나누고 그 높이만큼 창을 키움
+	var hint_src: String = "" if won else str(info.get("hint", ""))
+	var hint_w := 800.0 - UiStyle.panel_pad() * 2.0
+	var hint_text := UiStyle.wrap_words(hint_src, UiStyle.FONT, HINT_PX, hint_w) if hint_src != "" else ""
+	var hint_h := UiStyle.FONT.get_multiline_string_size(hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_PX).y + HINT_GAP if hint_text != "" else 0.0
+	panel.size = Vector2(800, (570 if won and not unlocked.is_empty() else 420) + star_h + hint_h)
 	panel.position = (lay.viewport_size - panel.size) * 0.5
 	panel.pivot_offset = panel.size * 0.5
 	dim.add_child(panel)
@@ -513,6 +521,12 @@ func show_result(won: bool, info: Dictionary) -> void:
 	stats.position = Vector2(0, 180)
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(stats)
+	if hint_text != "":
+		result_hint = UiStyle.label(hint_text, HINT_PX, seal, 0)
+		result_hint.size = Vector2(hint_w, hint_h - HINT_GAP)
+		result_hint.position = Vector2(UiStyle.panel_pad(), 236)
+		result_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		panel.add_child(result_hint)
 
 	# 별 3개: 조건 글자와 함께, 패널이 뜬 뒤 하나씩 톡(받은 것만 금빛)
 	var star_nodes: Array[StarIcon] = []

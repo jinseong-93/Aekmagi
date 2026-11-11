@@ -202,7 +202,8 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 		unlocked = DataLoader.unlocks_after(number, DataDB.guardians)
 		stars = Stars.evaluate(sim, won)
 		SaveManager.record_stars(stage_id, stars)
-	hud.show_result(won, {"has_next": DataDB.next_stage_id(stage_id) != "", "unlocked_ids": unlocked, "stars": stars})
+	var hint: String = DefeatHint.pick(sim).get("text", "")   # 졌을 때만: 왜 졌는지 한 줄
+	hud.show_result(won, {"has_next": DataDB.next_stage_id(stage_id) != "", "unlocked_ids": unlocked, "stars": stars, "hint": hint})
 
 
 ## 클라이맥스: 마지막 퇴치 순간 잠깐 느리게(히트스톱 느낌) → 원래 속도. 판은 이미 끝나 결과엔 영향 없음.

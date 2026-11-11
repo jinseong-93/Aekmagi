@@ -76,3 +76,30 @@ func test_lose() -> void:
 	var em: int = int(DataDB.balance["amakki"]["charges"])
 	assert_has(texts, "물리친 잡귀 0  ·  남은 액막이 %d / %d" % [em - 1, em])
 	_assert_inside(p, battle.lay.viewport_size)
+
+
+## 졌을 때 힌트 한 줄("왜 졌는지")이 창 안에 들어가고 버튼과 겹치지 않으며, 이기면 안 나온다.
+func test_lose_shows_hint_inside_panel() -> void:
+	var longest := ""
+	for r in DataDB.balance["defeat_hints"]:
+		var t: String = str(r["text"]).replace("{spirit}", "불가사리").replace("{guardian}", "엄나무 가지")
+		if t.length() > longest.length():
+			longest = t
+	battle.hud.show_result(false, {"has_next": false, "unlocked_ids": [], "hint": longest})
+	await wait_seconds(1.4)
+	var p: Panel = battle.hud.result_panel
+	var hint: Label = battle.hud.result_hint
+	assert_not_null(hint, "힌트가 보임")
+	_assert_inside(p, battle.lay.viewport_size)
+	var pad := UiStyle.panel_pad()
+	var text_size := UiStyle.FONT.get_multiline_string_size(hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, Hud.HINT_PX)
+	assert_lte(text_size.x, p.size.x - pad * 2.0, "가장 긴 힌트도 단청 띠 안쪽")
+	for b in p.find_children("*", "Button", true, false):
+		assert_gte(b.position.y, hint.position.y + text_size.y, "힌트가 버튼과 안 겹침")
+
+
+func test_win_has_no_hint() -> void:
+	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "hint": "나오면 안 되는 글"})
+	await wait_seconds(1.0)
+	assert_null(battle.hud.result_hint)
+	assert_does_not_have(_texts(battle.hud.result_panel), "나오면 안 되는 글")
