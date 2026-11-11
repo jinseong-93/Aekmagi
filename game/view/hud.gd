@@ -236,7 +236,7 @@ var _info_is_spirit := false
 func show_card_info(card_id: String) -> void:
 	var def: Dictionary = sim.guardian_defs[card_id]
 	var speed := float(sim.balance["game_speed"])
-	var line := "부적 %d · 다시 놓기 %.1f초 · 체력 %d" % [int(def["cost"]), float(def["cooldown_sec"]) / speed, int(def["hp"])]   # 실제 시간으로
+	var line := card_line(def, speed)
 	var r := card_rect(card_id)
 	var stats := stat_line(def, false, speed)
 	_build_info(def["name"], line, def["desc"], Vector2(r.position.x, float(lay.L["card_bar_px"]) + 8.0), stats)
@@ -265,6 +265,11 @@ func hide_info() -> void:
 	info_unit = null
 
 
+## 카드 기본 수치 한 줄(전투 정보 창·출진 준비 설명 창이 같이 씀). 시간은 실제 초(게임 속도로 나눔).
+static func card_line(def: Dictionary, speed: float) -> String:
+	return "부적 %d · 다시 놓기 %.1f초 · 체력 %d" % [int(def["cost"]), float(def["cooldown_sec"]) / speed, int(def["hp"])]
+
+
 ## 공격 수치 한 줄(2026-11-08 사용자: "각 건물을 눌럿을때 데미지도 표시해줬으면 좋겠어").
 ## 데이터의 능력 조각에서 만든다 — 새 수호물도 데이터만 넣으면 나옴. 시간은 실제 초(게임 속도로 나눔).
 static func stat_line(def: Dictionary, is_spirit: bool, speed: float) -> String:
@@ -282,6 +287,12 @@ static func stat_line(def: Dictionary, is_spirit: bool, speed: float) -> String:
 				parts.append("피해 %d · 주변 %d×%d 한 번" % [int(a["damage"]), w, w])
 			"produce":
 				parts.append("부적 %d · %.1f초마다" % [int(a["amount"]), float(a["interval_sec"]) / speed])
+			"salt":
+				parts.append("소금 피해 %d · %.1f초마다 · 가까이만" % [int(a["damage"]), float(a["interval_sec"]) / speed])
+			"thorns":
+				parts.append("무는 잡귀에게 초당 %d" % roundi(float(a["dps"]) * speed))
+			"count_stop":
+				parts.append("처음 문 잡귀 %.1f초 멈춤" % (float(a["stun_sec"]) / speed))
 	if parts.is_empty():
 		return "공격 없음 · 버티기"
 	return " · ".join(parts)

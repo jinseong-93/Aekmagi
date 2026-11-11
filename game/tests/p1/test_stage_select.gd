@@ -163,3 +163,42 @@ func test_tabs_gold_skin_follows_selection() -> void:
 	assert_true(s.tabs["shrine"].get_theme_stylebox("pressed") is StyleBoxFlat, "눌림 상자도 단색으로 돌아옴")
 	for t in s.tabs.values():
 		assert_lte(t.get_combined_minimum_size().x, t.size.x, "그림 때문에 탭이 커지지 않음")
+
+
+## QA: select_lineup_shows_guardians — 마당 고르기 아래에 수호물이 열린 순서로 줄지어 서고, 함께하는(열린) 수호물은 제 색 + 이름,
+## 못 만난 수호물은 어두운 그림자 + 만날 마당을 보여 주며, 마당 칸·화면 밖과 겹치지 않고 탭을 막지 않는다.
+## (2026-11-11 사용자: "마당 고르기랑 출진 준비 아래쪽 채우기")
+func test_lineup_shows_owned_and_locked() -> void:
+	var cfg: Dictionary = DataDB.layout["stage_select"]
+	assert_eq(screen.lineup.size(), DataDB.guardians.size(), "수호물 전부")
+	var owned := 0
+	var last_x := -INF
+	var last_unlock := 0
+	var vp := screen.get_viewport_rect().size
+	for id in screen.lineup:
+		var v: UnitView = screen.lineup[id]
+		var l: Label = screen.lineup_labels[id]
+		var def: Dictionary = DataDB.guardians[id]
+		assert_gt(v.position.x, last_x, "왼쪽에서 오른쪽으로")
+		assert_gte(int(def["unlock_stage"]), last_unlock, "열리는 순서대로")
+		last_x = v.position.x
+		last_unlock = int(def["unlock_stage"])
+		if SaveManager.has_met_guardian(id, DataDB.guardians, DataDB.stage_order):
+			owned += 1
+			assert_eq(v.modulate, Color.WHITE, "%s 제 색" % id)
+			assert_eq(l.text, def["name"])
+		else:
+			assert_almost_eq(v.modulate.a, float(cfg["lineup_locked_alpha"]), 0.001, "%s 그림자" % id)
+			assert_eq(l.text, str(cfg["lineup_locked_text"]) % int(def["unlock_stage"]), "만날 마당")
+		assert_lte(l.get_minimum_size().x, l.size.x, "%s 글자가 제 칸 안" % id)
+		assert_lte(l.position.y + l.size.y, vp.y, "화면 안")
+		assert_eq(l.mouse_filter, Control.MOUSE_FILTER_IGNORE, "탭을 막지 않음")
+		for sid in screen.slots:
+			var r: Rect2 = screen.slots[sid].get_global_rect()
+			assert_gte(l.global_position.y, r.end.y, "이름이 마당 칸 아래")
+			assert_gte(v.position.y - float(cfg["lineup_unit_px"]), r.end.y - float(cfg["lineup_unit_px"]) * 0.25, "수호물이 마당 칸을 크게 가리지 않음")
+	assert_gt(owned, 0)
+	assert_lt(owned, screen.lineup.size(), "이 저장(2판까지 지킴)에선 못 만난 수호물이 있음")
+	assert_eq(screen.lineup_caption.text, str(cfg["lineup_caption"]) % [owned, screen.lineup.size()])
+	assert_lt(screen.lineup_caption.position.x + screen.lineup_caption.size.x, screen.lineup.values()[0].position.x, "안내 글이 첫 수호물 왼쪽")
+	assert_no_new_orphans()

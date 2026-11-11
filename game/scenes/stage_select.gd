@@ -9,6 +9,7 @@ const FRAME_PAD := Vector2(10, 6)     # 나무 틀이 있으면 칸을 이만큼
 const TAB_OFF := Color("#e8dccb")
 const TAB_LOCKED := Color(0.16, 0.11, 0.09, 0.85)   # 잠긴 마당 칸과 같은 색
 const NAME_PX := 30
+const LINEUP_NAME_PX := 22
 const NAME_MIN_PX := 24               # 긴 이름은 여기까지 줄여서 넣음(그래도 넘치면 …)
 var slot_size := SLOT                 # 칸 전체 크기(틀 포함)
 const GAP := 36.0
@@ -65,7 +66,57 @@ func _ready() -> void:
 	if UiStyle.skin_box("card_skin"):
 		slot_size = SLOT + FRAME_PAD * 2.0
 	_build_tabs(vp, back.position.x)
+	_build_lineup(vp)
 	show_yard(start_yard)
+
+
+## 화면 아래 빈 땅에 수호물들이 줄지어 서 있음(2026-11-11 사용자: "마당 고르기랑 출진 준비 아래쪽 채우기").
+## 함께하는(열린) 수호물은 제 색으로 숨쉬고 이름, 아직 못 만난 수호물은 어두운 그림자 + 만날 마당. 탭을 막지 않음.
+var lineup: Dictionary = {}       # 수호물 id → UnitView
+var lineup_labels: Dictionary = {}   # 수호물 id → Label
+var lineup_caption: Label
+
+
+func _build_lineup(vp: Vector2) -> void:
+	var cfg: Dictionary = DataDB.layout["stage_select"]
+	var ids: Array = DataDB.guardians.keys()
+	ids.sort_custom(func(a, b): return int(DataDB.guardians[a]["unlock_stage"]) < int(DataDB.guardians[b]["unlock_stage"]))
+	var px := float(cfg["lineup_unit_px"])
+	var gap := float(cfg["lineup_gap_px"])
+	var safe := UiStyle.safe_left_px(vp)
+	var x0 := safe + (vp.x - safe - gap * (ids.size() - 1)) * 0.5
+	var feet_y := vp.y - float(cfg["lineup_feet_from_bottom_px"])
+	var stage := Node2D.new()
+	add_child(stage)
+	var owned := 0
+	for i in ids.size():
+		var id: String = ids[i]
+		var def: Dictionary = DataDB.guardians[id]
+		var has := SaveManager.has_met_guardian(id, DataDB.guardians, DataDB.stage_order)
+		var v := UnitView.new()
+		v.setup(id, def["name"], Color.html(DataDB.layout["placeholder_colors"].get(id, "#888888")), px, false, DataDB.layout["anim"])
+		v.position = Vector2(x0 + i * gap, feet_y)
+		if has:
+			owned += 1
+		else:
+			v.modulate = Color(Color.html(cfg["lineup_locked_tint"]), float(cfg["lineup_locked_alpha"]))
+		stage.add_child(v)
+		lineup[id] = v
+		var text: String = def["name"] if has else str(cfg["lineup_locked_text"]) % int(def["unlock_stage"])
+		var l := UiStyle.label(text, LINEUP_NAME_PX, Color("#fff1d0") if has else UiStyle.TEXT_DIM, 6 if has else 0)
+		l.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.size = Vector2(gap, 32)
+		l.position = Vector2(v.position.x - gap * 0.5, feet_y + 6)
+		add_child(l)
+		lineup_labels[id] = l
+	lineup_caption = UiStyle.label(str(cfg["lineup_caption"]) % [owned, ids.size()], LINEUP_NAME_PX, Color("#fff1d0"), 6)
+	lineup_caption.add_theme_color_override("font_outline_color", Color("#3a1a10"))
+	lineup_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# 줄 왼쪽 빈 곳에 두 줄로(칸 바로 아래에 두면 칸에 가려짐 — 2026-11-11 화면 확인)
+	lineup_caption.size = Vector2(x0 - gap * 0.5 - safe - 40.0, 70)
+	lineup_caption.position = Vector2(safe + 40.0, feet_y - px * 0.5 - 35.0)
+	add_child(lineup_caption)
 
 
 func yard_id_of(stage_id: String) -> String:

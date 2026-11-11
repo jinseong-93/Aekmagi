@@ -25,6 +25,7 @@
     "spirit_growth_visual_ratio",
     "spirit_max_height_cells",
     "main_menu",
+    "stage_select",
     "amakki",
     "scene_fade",
     "lane_warning",
@@ -920,6 +921,20 @@
         "margin_frac": {"type": "number", "exclusiveMinimum": 0},
         "tile": {"type": "boolean"},
         "content_pad_px": {"type": "integer", "minimum": 0}
+      }
+    },
+    "stage_select": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lineup_unit_px", "lineup_gap_px", "lineup_feet_from_bottom_px", "lineup_locked_tint", "lineup_locked_alpha", "lineup_caption", "lineup_locked_text"],
+      "properties": {
+        "lineup_unit_px": {"type": "number", "minimum": 40},
+        "lineup_gap_px": {"type": "number", "minimum": 40},
+        "lineup_feet_from_bottom_px": {"type": "number", "minimum": 0},
+        "lineup_locked_tint": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+        "lineup_locked_alpha": {"type": "number", "minimum": 0},
+        "lineup_caption": {"type": "string", "minLength": 1},
+        "lineup_locked_text": {"type": "string", "minLength": 1}
       }
     },
     "card_skin": {

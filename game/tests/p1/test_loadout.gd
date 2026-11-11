@@ -100,8 +100,8 @@ func test_stage_select_routes_to_loadout() -> void:
 
 ## 출진 준비 카드는 카드바 카드와 같은 나무 틀 + 진한 바탕이고, 고른 카드만 금빛 테두리가 맨 위에 보인다.
 ## 틀 그림이 없으면 예전 한지색 상자. (2026-11-10 "남은 곳도 하나씩 맞춰줘" ③)
-func _open_loadout() -> Control:
-	GameState.current_stage_id = "stage_17"
+func _open_loadout(stage_id: String = "stage_17") -> Control:
+	GameState.current_stage_id = stage_id
 	var s: Control = load("res://scenes/loadout.tscn").instantiate()
 	add_child_autofree(s)
 	await wait_process_frames(1)
@@ -132,3 +132,56 @@ func test_tiles_fallback_without_frame() -> void:
 	assert_true(s.sels.is_empty())
 	for id in s.tiles:
 		assert_true(s.tiles[id].get_theme_stylebox("normal") is StyleBoxFlat, "그림이 없으면 단색 상자(아트 규칙)")
+
+
+## QA: loadout_info_panel — 출진 준비 아래 설명 창: 누른 카드의 이름·수치·설명과 이 판에서 그 카드가 잘 듣는 잡귀를 보여 주고,
+## 글·그림은 창 안, 창은 카드·버튼과 안 겹치며 탭을 막지 않는다. 카드 오른쪽 위에도 잘 듣는 잡귀가 작게 보인다.
+## (2026-11-11 사용자: "마당 고르기랑 출진 준비 아래쪽 채우기")
+func test_info_panel_follows_tapped_card() -> void:
+	var s := await _open_loadout()
+	assert_false(s.counters_in_stage(s.info_id).is_empty(), "처음엔 이 판 잡귀를 푸는 카드의 설명")
+	for id in s.tiles:
+		s.toggle(id)
+		await wait_process_frames(1)
+		assert_eq(s.info_id, id, "누른 카드로 바뀜")
+		var texts := []
+		for l in s.info_panel.find_children("*", "Label", true, false):
+			texts.append(l.text)
+			var r := Rect2(l.position, l.get_minimum_size())
+			assert_true(Rect2(Vector2.ZERO, s.info_panel.size).encloses(r), "%s: '%s' 창 안" % [id, l.text])
+		assert_has(texts, DataDB.guardians[id]["name"])
+		var hits: Array = s.counters_in_stage(id)
+		for sid in hits:
+			assert_has(texts, DataDB.spirits[sid]["name"], "%s가 잘 듣는 %s" % [id, sid])
+		assert_eq(texts.has("이 판에서 잘 듣는 잡귀"), not hits.is_empty())
+	var pr: Rect2 = s.info_panel.get_global_rect()
+	for id in s.tiles:
+		assert_false(pr.intersects(s.tiles[id].get_global_rect()), "창이 카드와 안 겹침")
+	assert_false(pr.intersects(s.go_button.get_global_rect()), "창이 출진 버튼과 안 겹침")
+	assert_false(pr.intersects(s.count_label.get_global_rect()), "창이 '들고 갈 수호물' 글과 안 겹침")
+	assert_eq(s.info_panel.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	assert_no_new_orphans()
+
+
+## 카드가 많은 판마다(판에 따라 잘 듣는 잡귀 칸이 생겨 글 폭이 달라짐) 모든 카드의 글이 창 안에 들어간다.
+func test_info_text_fits_on_every_loadout_stage() -> void:
+	for sid in DataDB.stage_order:
+		if DataDB.get_stage(sid)["cards"].size() <= int(DataDB.balance["loadout_max"]):
+			continue
+		var s := await _open_loadout(sid)
+		for id in s.tiles:
+			s.show_info(id)
+			for l in s.info_panel.find_children("*", "Label", true, false):
+				var r := Rect2(l.position, l.get_minimum_size())
+				assert_true(Rect2(Vector2.ZERO, s.info_panel.size).encloses(r), "%s %s: '%s' 창 안" % [sid, id, l.text])
+		assert_false(s.info_panel.get_global_rect().intersects(s.go_button.get_global_rect()), "%s 창이 출진 버튼과 안 겹침" % sid)
+		s.free()
+
+
+func test_counters_come_from_data_and_this_stage_only() -> void:
+	var s := await _open_loadout()
+	assert_true(s.counters_in_stage("salt_jar").has("bulgasari"), "17판: 소금 단지 ↔ 불가사리")
+	assert_true(s.counters_in_stage("talisman_stand").is_empty())
+	for id in s.tiles:
+		for sid in s.counters_in_stage(id):
+			assert_true(s.stage_spirits.has(sid), "이 판에 안 나오는 잡귀는 안 보임")
