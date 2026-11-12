@@ -115,3 +115,93 @@ func test_win_has_no_hint() -> void:
 	await wait_seconds(1.0)
 	assert_null(battle.hud.result_hint)
 	assert_does_not_have(_texts(battle.hud.result_panel), "나오면 안 되는 글")
+
+
+## QA: result_marks_yard_and_game_end — 이긴 판이 그 마당의 마지막이면 "마당을 모두", 게임의 마지막이면 "모든 마당을"로
+## 결과 창 글이 달라지고(마당 이름·모은 별이 들어감), 마지막 판은 하나 남은 버튼이 금빛이며, 글은 창 안에 들어간다.
+## (2026-11-12 흐름 점검: 20판을 지켜도 다른 판과 똑같았고, 마당 2에서도 "해질녘 마당이 조용해졌다"로 나왔음)
+func _labels(p: Panel) -> Array:
+	var out := []
+	for l in p.find_children("*", "Label", true, false):
+		out.append(l.text)
+	return out
+
+
+func _find_button(p: Panel, text: String) -> Button:
+	for b in p.find_children("*", "Button", true, false):
+		if b.text == text:
+			return b
+	return null
+
+
+func test_normal_win_names_this_yard() -> void:
+	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "yard_name": "산속 서낭당"})
+	await wait_seconds(1.0)
+	var rt: Dictionary = DataDB.layout["result_text"]
+	assert_eq(battle.hud.result_kind, "win")
+	assert_has(_labels(battle.hud.result_panel), rt["win_title"])
+	assert_has(_labels(battle.hud.result_panel), str(rt["win_sub"]).replace("{yard}", "산속 서낭당"), "그 마당 이름으로")
+
+
+func test_yard_done_and_all_done_texts() -> void:
+	var rt: Dictionary = DataDB.layout["result_text"]
+	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "yard_name": "해질녘 마당", "yard_done": true})
+	await wait_seconds(1.0)
+	assert_eq(battle.hud.result_kind, "yard_done")
+	assert_has(_labels(battle.hud.result_panel), rt["yard_done_title"])
+	assert_not_null(_find_button(battle.hud.result_panel, "다음 마당"), "마당의 마지막 판이어도 다음 마당이 있으면 넘어갈 수 있음")
+	_assert_inside(battle.hud.result_panel, battle.lay.viewport_size)
+	var b2: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(b2)
+	await wait_process_frames(2)
+	b2.hud.show_result(true, {"has_next": false, "unlocked_ids": [], "yard_name": "산속 서낭당", "yard_done": true, "all_done": true, "star_total": 60, "star_max": 60})
+	await wait_seconds(1.0)
+	assert_eq(b2.hud.result_kind, "all_done")
+	var texts := _labels(b2.hud.result_panel)
+	assert_has(texts, rt["all_done_title"])
+	assert_has(texts, str(rt["all_done_sub"]).replace("{stars}", "60").replace("{max}", "60"), "모은 별이 들어감")
+	assert_null(_find_button(b2.hud.result_panel, "다음 마당"))
+	var only := _find_button(b2.hud.result_panel, "마당 고르기")
+	assert_true(only.get_theme_stylebox("normal") is StyleBoxTexture, "하나 남은 버튼이 금빛 주요 버튼")
+	_assert_inside(b2.hud.result_panel, b2.lay.viewport_size)
+	for t in texts:
+		assert_false(str(t).contains("{"), "'%s' 채울 자리가 남지 않음" % t)
+
+
+func test_titles_fit_panel_width() -> void:
+	var rt: Dictionary = DataDB.layout["result_text"]
+	var w := 800.0 - UiStyle.panel_pad() * 2.0
+	for k in ["win_title", "yard_done_title", "all_done_title", "lose_title"]:
+		assert_lte(UiStyle.font_for(60).get_string_size(rt[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 60).x, w, "'%s' 제목이 단청 띠 안쪽" % rt[k])
+
+
+func test_battle_tells_hud_which_end_it_is() -> void:
+	# 실제 판 끝: 마당 1의 마지막 판 → yard_done, 게임의 마지막 판 → all_done, 그 밖엔 win
+	var orig_path: String = SaveManager.save_path
+	SaveManager.save_path = "user://test_result_end_save.json"   # 이기면 저장하므로 진짜 저장을 건드리지 않게
+	SaveManager.load_save()
+	var order: Array = DataDB.stage_order
+	var last_of_first_yard := ""
+	for i in order.size() - 1:
+		if DataDB.get_stage(order[i]).get("yard", "folk") != DataDB.get_stage(order[i + 1]).get("yard", "folk"):
+			last_of_first_yard = order[i]
+			break
+	for pair in [[order[1], "win"], [last_of_first_yard, "yard_done"], [order[-1], "all_done"]]:
+		for id in DataDB.spirits.keys() + DataDB.guardians.keys():
+			if not SaveManager.data["seen_intros"].has(id):
+				SaveManager.data["seen_intros"].append(id)
+		GameState.clear()
+		GameState.begin_stage(pair[0])
+		var b: Node2D = load("res://scenes/battle.tscn").instantiate()
+		add_child_autofree(b)
+		await wait_process_frames(2)
+		b.sim._end(true, -1)
+		await wait_process_frames(2)
+		assert_eq(b.hud.result_kind, pair[1], "%s를 지킨 결과 창" % pair[0])
+		b.free()
+		Engine.time_scale = 1.0
+	GameState.clear()
+	if FileAccess.file_exists(SaveManager.save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveManager.save_path))
+	SaveManager.save_path = orig_path
+	SaveManager.load_save()

@@ -151,6 +151,12 @@
   },
   "stage_select": {"lineup_unit_px": 112, "lineup_gap_px": 176, "lineup_feet_from_bottom_px": 70, "lineup_locked_tint": "#1a1210", "lineup_locked_alpha": 0.62, "lineup_caption": "함께하는\n수호물 %d / %d", "lineup_locked_text": "%d번째 마당"},
   "loadout": {"longpress_sec": 0.45, "hint_touch": "카드를 길게 누르면 설명만 볼 수 있어요", "hint_mouse": "카드에 마우스를 올리면 설명을 볼 수 있어요"},
+  "result_text": {
+    "win_title": "마당을 지켜냈다!", "win_sub": "{yard}의 밤이 조용해졌다.",
+    "yard_done_title": "마당을 모두 지켜냈다!", "yard_done_sub": "{yard}의 잡귀가 모두 물러갔다.",
+    "all_done_title": "모든 마당을 지켜냈다!", "all_done_sub": "잡귀가 모두 물러갔다. 모은 별 {stars} / {max}",
+    "lose_title": "잡귀가 담장을 넘었다", "lose_sub": "붉게 표시된 줄을 막아 보자."
+  },
   "lane_warning": {"start_cells": 2.0, "length_cells": 2.5, "max_alpha": 0.5, "pulse_hz_min": 1.0, "pulse_hz_max": 2.6, "amakki_hint_danger": 0.5},
   "yard2_fx": {"thorn_color": "#f3e3b8", "salt_color": "#ffffff", "salt_grains": 9, "salt_sec": 0.45, "count_text": "하나, 둘, 셋…", "count_color": "#fff1d0", "steal_text": "부적 -%d", "steal_color": "#ff6b5a", "hop_sec": 0.35, "hop_arc_px": 40, "dust_color": "#b9ae9a"},
   "yards": {

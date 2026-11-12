@@ -238,6 +238,19 @@ func _run() -> void:
 			texts.append(l.text)
 		for g in DataLoader.unlocks_after(DataLoader.stage_number(id), db.guardians):
 			ok(texts.has(db.guardians[g]["name"]), "%s 결과 창: 새 수호물 %s가 안 보임" % [id, g])
+		var yard_now := str(db.get_stage(id).get("yard", "folk"))
+		var end_kind := "win"
+		if id == last:
+			end_kind = "all_done"
+		elif str(db.get_stage(order[i + 1]).get("yard", "folk")) != yard_now:
+			end_kind = "yard_done"
+		eq(b.hud.result_kind, end_kind, "%s 결과 창: 그냥 이김 / 마당의 마지막 / 게임의 마지막" % id)
+		var sub_ok := false
+		for t in texts:
+			if end_kind == "all_done" or str(t).contains(str(db.layout["yards"][yard_now]["name"])):
+				sub_ok = true
+			ok(not str(t).contains("{"), "%s 결과 창: 채울 자리가 남은 글 '%s'" % [id, t])
+		ok(sub_ok, "%s 결과 창: 그 마당 이름이 안 나옴" % id)
 		var next_btn := button(b.hud.result_panel, "다음 마당")
 		eq(next_btn != null, id != last, "%s 결과 창: '다음 마당' 버튼이 있어야 하나" % id)
 		ok(button(b.hud.result_panel, "마당 고르기") != null, "%s 결과 창: '마당 고르기' 버튼" % id)
