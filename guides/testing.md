@@ -14,6 +14,9 @@ Godot: **4.7.2-stable**. 아래 `GODOT`는 실행 파일 전체 경로로 바꾼
 - P0+P1 한 번에: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gexit` (`game/.gutconfig.json`의 dirs 사용)
 - 봇: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/bots -gexit`
   — 봇 로직은 `tests/bots/stage_bot.gd`(place·collect_drop만 사용), 결과는 `tests/bots/results.csv`에 누적.
+- 흐름 점검: `GODOT --headless --path game -s res://tests/flow/flow_walk.gd` (종료 코드 0 = 문제 없음, 약 1분)
+  — 첫 화면부터 실제 장면을 넘기며 20판까지 이어 가고(이기고 → 다음 마당), 지고 다시 하기·멈춤 메뉴·출진 준비·저장 다시 읽기·도감까지. 봇·GUT가 안 타는 "화면 사이" 버그를 잡는다. scenes/·autoload/를 고치면 돌린다.
+  — 화면도 보려면: `xvfb-run -a GODOT --path game --resolution 1920x1080 -s res://tests/flow/flow_walk.gd -- <저장폴더>`
 - 화면 확인(스크린샷): `xvfb-run -a GODOT --path game --resolution 1920x1080 -s res://tests/screens/capture_battle.gd -- <저장폴더> [stage_XX]`
   — 봇이 스테이지를 플레이하며 정해진 게임 시각과 결과 화면을 PNG로 저장. 끝에 `lose`를 붙이면 아무것도 안 해서 패배 화면을 찍는다.
 - 밸런스 비교(테스트 아님): `GODOT --headless --path game -s res://tests/bots/tune_report.gd [-- stage_03]` — 스테이지마다 가장 최근에 열린 수호물을 쓸 때/안 쓸 때 승패·비상 부적·최근접 거리·남은 부적.
