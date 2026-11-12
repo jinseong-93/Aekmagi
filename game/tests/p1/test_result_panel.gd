@@ -163,6 +163,11 @@ func test_yard_done_and_all_done_texts() -> void:
 	assert_null(_find_button(b2.hud.result_panel, "다음 마당"))
 	var only := _find_button(b2.hud.result_panel, "마당 고르기")
 	assert_true(only.get_theme_stylebox("normal") is StyleBoxTexture, "하나 남은 버튼이 금빛 주요 버튼")
+	# 글자가 양 끝 구름 무늬(그림 폭의 margin_x_frac)에 닿지 않음
+	var skin: StyleBoxTexture = only.get_theme_stylebox("normal")
+	var text_w := UiStyle.FONT_TITLE.get_string_size(only.text, HORIZONTAL_ALIGNMENT_LEFT, -1, only.get_theme_font_size("font_size")).x
+	assert_lte(text_w, only.size.x - skin.texture_margin_left - skin.texture_margin_right, "금빛 버튼 글자가 구름 무늬 사이에 들어감")
+	assert_almost_eq(only.position.x + only.size.x * 0.5, b2.hud.result_panel.size.x * 0.5, 0.5, "가운데")
 	_assert_inside(b2.hud.result_panel, b2.lay.viewport_size)
 	for t in texts:
 		assert_false(str(t).contains("{"), "'%s' 채울 자리가 남지 않음" % t)

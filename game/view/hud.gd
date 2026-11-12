@@ -487,6 +487,7 @@ var result_stars: Array[StarIcon] = []   # 결과 패널의 별(테스트용)
 var result_hint: Label                   # 졌을 때 힌트 한 줄(없으면 null)
 var result_kind := ""                    # "win" | "yard_done" | "all_done" | "lose" (테스트·확인용)
 const HINT_PX := 28
+const GOLD_WIDE_W := 380.0               # 다섯 글자("마당 고르기")가 들어가는 금빛 버튼 폭
 const HINT_GAP := 4.0                    # 힌트 높이에 더해 창을 키우는 만큼(버튼과의 간격)
 
 
@@ -598,6 +599,8 @@ func show_result(won: bool, info: Dictionary) -> void:
 	# 다음 판이 없으면(마지막 판) 하나 남은 버튼이 금빛 주요 버튼
 	var secondary := make_button("마당 고르기", UiStyle.GOLD if won and primary == null else Color("#d9c9ad"))
 	secondary.pressed.connect(func(): select_pressed.emit())
+	if won and primary == null:
+		secondary.size.x = GOLD_WIDE_W   # 금빛 판은 양 끝 구름 무늬 때문에 다섯 글자가 좁음(2026-11-12 화면 확인)
 	var by := panel.size.y - 136
 	if primary:
 		primary.position = Vector2(panel.size.x * 0.5 - primary.size.x - 16, by)
