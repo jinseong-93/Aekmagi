@@ -12,6 +12,7 @@ const MAIN := "res://scenes/main_menu.tscn"
 const SELECT := "res://scenes/stage_select.tscn"
 const BATTLE := "res://scenes/battle.tscn"
 const LOADOUT := "res://scenes/loadout.tscn"
+const CODEX := "res://scenes/codex.tscn"
 const TIMEOUT_MSEC := 8000
 
 var fails: PackedStringArray = []
@@ -382,6 +383,22 @@ func _run() -> void:
 	eq(sm.total_stars(), _stars_in(before), "껐다 켠 뒤 별 수")
 	for x in before["seen_intros"]:
 		ok(sm.has_seen_intro(x), "껐다 켠 뒤 %s 소개 본 기록" % x)
+	# 도감 왕복: 다 지킨 뒤엔 수호물이 모두 열려 있고, 소개를 본 잡귀도 열려 있음
+	current_scene.codex_button.pressed.emit()
+	if not await wait_scene(CODEX, "첫 화면의 도감 버튼"):
+		return _finish()
+	var cx := current_scene
+	common("도감")
+	for g in db.guardians:
+		ok(cx.is_met(g), "도감: 다 지켰는데 수호물 %s가 ???" % g)
+	for x in before["seen_intros"]:
+		ok(cx.is_met(x), "도감: 소개를 본 %s가 ???" % x)
+	for id in cx.tiles:
+		cx.select(id)   # 하나씩 눌러 봐도 오류가 없어야 함
+		await frames(1)
+	button(cx, "처음으로").pressed.emit()
+	if not await wait_scene(MAIN, "도감의 '처음으로'"):
+		return _finish()
 	current_scene.start_button.pressed.emit()
 	if not await wait_scene(SELECT, "껐다 켠 뒤 시작 버튼"):
 		return _finish()
