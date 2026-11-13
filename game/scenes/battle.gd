@@ -83,6 +83,7 @@ func _ready() -> void:
 	hud.set_fast(GameState.fast_forward)
 	hud.resume_pressed.connect(close_menu)
 	hud.settings_pressed.connect(func(): hud.show_settings())
+	hud.help_pressed.connect(func(): hud.show_help())
 	# Esc(PC)로 메뉴 열고 닫기 — 멈춘 동안에도 들어야 해서 따로 둔 노드가 받는다
 	var esc := EscCatcher.new()
 	esc.process_mode = Node.PROCESS_MODE_ALWAYS
