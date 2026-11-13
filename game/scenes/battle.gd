@@ -99,6 +99,10 @@ func _ready() -> void:
 		tutorial = TutorialView.new()
 		ui.add_child(tutorial)
 		tutorial.setup(sim, lay, hud, DataDB.tutorial)
+		# 안내 중엔 액막이를 연습용으로 더 줌 — 써 봐도 이 판의 한 번은 남고 "액막이 없이" 별도 그대로.
+		# 안내가 끝나면(다 봤든 건너뛰었든) 안 쓴 연습용은 거둠.
+		sim.amakki_left += int(DataDB.tutorial["bonus_amakki"])
+		tutorial.finished.connect(func(_skipped): sim.amakki_left = mini(sim.amakki_left, int(sim.balance["amakki"]["charges"])))
 	# 새 잡귀·새 수호물 소개: 닫을 때까지 판을 흘리지 않음(로드맵 2c)
 	var intros := IntroCard.entries_for(stage_id, DataDB.get_stage(stage_id), DataDB.all, str(DataDB.tutorial.get("stage", "")))
 	if not intros.is_empty():

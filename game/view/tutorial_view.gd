@@ -19,6 +19,7 @@ var _skip: Button
 var _card_frame: Panel
 var _lane_band: ColorRect
 var _frame_card := ""
+var _follow_spirit_lane := false
 var _pulses: Array[Tween] = []
 
 
@@ -34,6 +35,8 @@ func setup(sim: BattleSim, lay: BattleLayout, hud: Hud, config: Dictionary) -> v
 	_sim.guardian_placed.connect(_on_placed)
 	_sim.drop_removed.connect(_on_drop_removed)
 	_sim.battle_ended.connect(_on_battle_ended)
+	_sim.spirit_spawned.connect(func(_s): _record("spirit"))
+	_sim.amakki_used.connect(func(_row): _record("amakki"))
 	_go(0)
 
 
@@ -110,6 +113,10 @@ func _event_of(s: Dictionary) -> String:
 			return "place:" + str(s["card"])
 		"collect":
 			return "collect"
+		"spirit":
+			return "spirit"   # 첫 잡귀가 나옴
+		"amakki":
+			return "amakki"   # 액막이를 실제로 써 봄(2026-11-13 "게임이 불친절하다" — 글로만 알려 줬음)
 	return ""
 
 
@@ -137,16 +144,38 @@ func _go(i: int) -> void:
 	_time_left = float(s.get("sec", 0.0)) if s["wait"] == "time" else 0.0
 
 	_frame_card = str(s.get("card", ""))
+	if s.get("tool", "") == "amakki":
+		_frame_card = UiStyle.AMAKKI_TOOL   # 카드 대신 액막이 버튼을 강조
 	_card_frame.visible = _frame_card != "" and _hud.card_rect(_frame_card).size != Vector2.ZERO
+	_follow_spirit_lane = bool(s.get("spirit_lane", false))
 	_lane_band.visible = s.has("lane") and int(s["lane"]) < _sim.rows
 	if _lane_band.visible:
-		var row := int(s["lane"])
-		var r0 := _lay.cell_rect(row, 0)
-		var r1 := _lay.cell_rect(row, _sim.cols - 1)
-		_lane_band.position = r0.position
-		_lane_band.size = Vector2(r1.end.x - r0.position.x, r0.size.y)
+		_band_to_row(int(s["lane"]))
+	_update_spirit_lane()
 	_pulse()
 	_check()   # 이미 해 둔 행동이면 바로 다음으로
+
+
+func _band_to_row(row: int) -> void:
+	var r0 := _lay.cell_rect(row, 0)
+	var r1 := _lay.cell_rect(row, _sim.cols - 1)
+	_lane_band.position = r0.position
+	_lane_band.size = Vector2(r1.end.x - r0.position.x, r0.size.y)
+
+
+## spirit_lane 단계: 담장에 가장 가까운 잡귀가 있는 줄을 따라가며 강조(잡귀가 없으면 숨김). 보여 주기만 함.
+func _update_spirit_lane() -> void:
+	if not _follow_spirit_lane:
+		return
+	var row := -1
+	var best := INF
+	for sp in _sim.spirits:
+		if sp.alive and sp.x < best:
+			best = sp.x
+			row = sp.row
+	_lane_band.visible = row >= 0
+	if row >= 0:
+		_band_to_row(row)
 
 
 func _pulse() -> void:
@@ -166,6 +195,7 @@ func _process(delta: float) -> void:
 	if _card_frame.visible:
 		_card_frame.position = _hud.card_rect(_frame_card).grow(8).position   # 고른 카드는 위로 올라가므로 따라감
 		_card_frame.size = _hud.card_rect(_frame_card).grow(8).size
+	_update_spirit_lane()
 	if _time_left > 0.0:
 		_time_left -= delta
 		if _time_left <= 0.0:
