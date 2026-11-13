@@ -8,6 +8,7 @@
   "unit_box_px": 125,
   "drop_size_px": 72,
   "drop_tap_radius_px": 75,
+  "drop_warn_sec": 6.0,
   "projectile_size_px": 32,
   "card_size_px": {
     "w": 132,

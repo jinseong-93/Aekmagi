@@ -111,3 +111,29 @@ func test_bar_boxes_fallback_without_frame() -> void:
 	assert_null(b.hud.fast_fill)
 	b.hud.set_fast(true)
 	assert_eq((b.hud.fast_button.get_theme_stylebox("normal") as StyleBoxFlat).bg_color, UiStyle.GOLD)
+
+
+## QA: drops_warn_before_vanish — 부적은 줍기에 넉넉한 시간 동안 남고, 사라지기 전 drop_warn_sec 동안 깜빡여 알린다.
+## (2026-11-13 "게임이 불친절하다": 실제 7초면 사라지고 1초 남짓 전에야 깜빡였음)
+func test_drops_last_long_and_blink_before_vanishing() -> void:
+	var speed := float(DataDB.balance["game_speed"])
+	var life := float(DataDB.balance["economy"]["drop_lifetime_sec"])
+	var warn := float(DataDB.layout["drop_warn_sec"])
+	assert_gte(life / speed, 10.0, "실제 시간으로 10초 넘게 남음")
+	assert_gte(warn / speed, 3.0, "깜빡임은 실제 3초 넘게")
+	assert_lt(warn, life * 0.5, "대부분의 시간은 또렷이 보임")
+	assert_eq(BattleView.drop_alpha(warn + 0.1, 1.0, warn), 1.0, "아직 여유 있으면 또렷")
+	var lo := 1.0
+	var hi := 0.0
+	for i in 40:
+		var a := BattleView.drop_alpha(warn - 0.1, i * 0.05, warn)
+		lo = minf(lo, a)
+		hi = maxf(hi, a)
+	assert_lt(lo, 0.6, "곧 사라질 땐 흐려졌다")
+	assert_gt(hi, 0.9, "또렷해졌다 하며 깜빡임")
+	assert_gt(lo, 0.2, "깜빡여도 안 보이진 않음(누를 수 있어야 함)")
+	# 실제 판에서도 그 값으로 사라짐
+	var sim := SimFactory.make([], ["talisman_stand"])
+	sim.spawn_drop(BattleSim.DropKind.PRODUCED, 25, 1, 4.5)
+	var d: BattleSim.Drop = sim.drops.back()
+	assert_almost_eq(d.expire_time - d.land_time, life, 0.01)

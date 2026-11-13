@@ -341,8 +341,9 @@ func _process(_delta: float) -> void:
 		var v: Node2D = _views.get(d.uid)
 		if v:
 			v.position = _drop_pos(d, now)
-			var left := d.expire_time - now
-			v.modulate.a = 1.0 if left > 2.0 else (0.35 + 0.65 * absf(sin(now * 9.0)))
+			# 사라지기 drop_warn_sec(게임 시간) 전부터 깜빡임 — 줍기에 충분한 시간을 두고 알림
+			# (2026-11-13 "게임이 불친절하다": 전엔 2초 전부터라 실제로는 1초 남짓이었음)
+			v.modulate.a = drop_alpha(d.expire_time - now, now, float(lay.L["drop_warn_sec"]))
 
 
 ## 잡귀 화면 크기: 그림별 기본 배율 × (커진 만큼의 일부만) — 그리고 키가 줄 높이의 몇 배를 넘지 않게.
@@ -351,6 +352,11 @@ static func spirit_visual_scale(display: float, size_factor: float, L: Dictionar
 	var grown := display * (1.0 + (size_factor - 1.0) * float(L["spirit_growth_visual_ratio"]))
 	var cap := float(L["spirit_max_height_cells"]) * cell / float(L["unit_box_px"])
 	return minf(grown, cap)
+
+
+## 부적의 투명도: 남은 시간이 warn_sec보다 많으면 또렷, 그 아래면 깜빡임(완전히 사라지진 않음).
+static func drop_alpha(left: float, now: float, warn_sec: float) -> float:
+	return 1.0 if left > warn_sec else 0.35 + 0.65 * absf(sin(now * 9.0))
 
 
 func _drop_pos(d: BattleSim.Drop, now: float) -> Vector2:

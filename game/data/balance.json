@@ -6,7 +6,7 @@
   "grid": { "rows": 5, "cols": 9 },
   "economy": {
     "start_talisman": 150,
-    "drop_lifetime_sec": 10.0
+    "drop_lifetime_sec": 20.0
   },
   "lane": {
     "spawn_x_cells": 10.0,

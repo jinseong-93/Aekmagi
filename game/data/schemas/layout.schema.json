@@ -10,6 +10,7 @@
     "unit_box_px",
     "drop_size_px",
     "drop_tap_radius_px",
+    "drop_warn_sec",
     "projectile_size_px",
     "card_size_px",
     "placeholder_colors",
@@ -77,6 +78,10 @@
     "drop_tap_radius_px": {
       "type": "integer",
       "minimum": 1
+    },
+    "drop_warn_sec": {
+      "type": "number",
+      "exclusiveMinimum": 0
     },
     "projectile_size_px": {
       "type": "integer",
