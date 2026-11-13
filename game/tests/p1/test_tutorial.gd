@@ -51,10 +51,44 @@ func test_first_play_shows_tutorial_and_steps_follow_actions() -> void:
 	_collect_one(sim)
 	assert_eq(tut.step, 2, "줍기 → 다음")
 	assert_true(sim.place("haetae", 2, 1))
-	assert_eq(tut.step, 3, "해태 놓기 → 칭찬")
-	await wait_seconds(float(steps[3]["sec"]) + 0.3)
-	assert_false(is_instance_valid(tut), "칭찬 뒤 안내가 사라짐")
+	assert_eq(tut.step, 3, "해태 놓기 → 잡귀 기다리기")
+	# 액막이 연습: 안내 중엔 하나 더 있음
+	var charges := int(sim.balance["amakki"]["charges"])
+	assert_eq(sim.amakki_left, charges + int(DataDB.tutorial["bonus_amakki"]), "연습용 액막이")
+	var sp := SimFactory.put_spirit(sim, "egg_ghost", 3, 6.0)
+	sim.spirit_spawned.emit(sp)
+	assert_eq(tut.step, 4, "첫 잡귀가 나오면 → 액막이 써 보기")
+	await wait_process_frames(2)
+	assert_eq(tut._frame_card, UiStyle.AMAKKI_TOOL, "액막이 버튼을 강조")
+	assert_true(tut._card_frame.visible)
+	assert_true(tut._lane_band.visible, "잡귀가 있는 줄을 강조")
+	assert_almost_eq(tut._lane_band.position.y, battle.lay.cell_rect(3, 0).position.y, 0.5, "그 잡귀의 줄")
+	assert_true(sim.use_amakki(3))
+	assert_eq(tut.step, 5, "액막이를 쓰면 → 마무리")
+	assert_false(sp.alive, "그 줄 잡귀가 쓸려 나감")
+	assert_eq(sim.amakki_left, charges, "연습으로 써도 이 판의 액막이는 그대로 남음")
+	assert_eq(sim.amakki_used_count(), 0, "'액막이 없이' 별도 그대로")
+	await wait_seconds(float(steps[5]["sec"]) + 0.3)
+	assert_false(is_instance_valid(tut), "마무리 뒤 안내가 사라짐")
 	assert_true(SaveManager.is_tutorial_done(), "끝까지 보면 저장")
+	assert_eq(sim.amakki_left, charges)
+
+
+## 연습용 액막이는 안내가 끝나면(건너뛰기 포함) 거둔다 — 안 쓰고 건너뛰어도 두 번 쓸 수는 없음.
+func test_bonus_amakki_is_taken_back_when_tutorial_ends() -> void:
+	await _open_battle()
+	var sim: BattleSim = battle.sim
+	var charges := int(sim.balance["amakki"]["charges"])
+	assert_eq(sim.amakki_left, charges + int(DataDB.tutorial["bonus_amakki"]))
+	battle.tutorial.skip()
+	await wait_process_frames(1)
+	assert_eq(sim.amakki_left, charges, "건너뛰면 연습용은 사라짐")
+	# 안내가 없는 판(다른 스테이지·이미 본 뒤)엔 처음부터 없음
+	GameState.current_stage_id = "stage_02"
+	var b2: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(b2)
+	await wait_process_frames(2)
+	assert_eq(b2.sim.amakki_left, charges)
 
 
 func test_actions_done_out_of_order_are_remembered() -> void:

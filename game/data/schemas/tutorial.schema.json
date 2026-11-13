@@ -1,30 +1,98 @@
 {
   "type": "object",
-  "required": ["stage", "highlight_color", "pulse_sec", "bubble_width_px", "bubble_top_gap_px", "text_size", "skip_text", "steps"],
+  "required": [
+    "stage",
+    "highlight_color",
+    "pulse_sec",
+    "bubble_width_px",
+    "bubble_top_gap_px",
+    "text_size",
+    "skip_text",
+    "steps",
+    "bonus_amakki"
+  ],
   "additionalProperties": false,
   "properties": {
-    "stage": { "type": "string", "pattern": "^stage_[0-9]{2}$" },
-    "highlight_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-    "pulse_sec": { "type": "number", "exclusiveMinimum": 0 },
-    "bubble_width_px": { "type": "number", "minimum": 200 },
-    "bubble_top_gap_px": { "type": "number", "minimum": 0 },
-    "text_size": { "type": "integer", "minimum": 12 },
-    "skip_text": { "type": "string", "minLength": 1 },
+    "stage": {
+      "type": "string",
+      "pattern": "^stage_[0-9]{2}$"
+    },
+    "highlight_color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "pulse_sec": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "bubble_width_px": {
+      "type": "number",
+      "minimum": 200
+    },
+    "bubble_top_gap_px": {
+      "type": "number",
+      "minimum": 0
+    },
+    "text_size": {
+      "type": "integer",
+      "minimum": 12
+    },
+    "skip_text": {
+      "type": "string",
+      "minLength": 1
+    },
     "steps": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["wait", "text"],
+        "required": [
+          "wait",
+          "text"
+        ],
         "additionalProperties": false,
         "properties": {
-          "wait": { "type": "string", "enum": ["place", "collect", "time"] },
-          "text": { "type": "string", "minLength": 1 },
-          "card": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-          "lane": { "type": "integer", "minimum": 0 },
-          "sec": { "type": "number", "exclusiveMinimum": 0 }
+          "wait": {
+            "type": "string",
+            "enum": [
+              "place",
+              "collect",
+              "time",
+              "spirit",
+              "amakki"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "card": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "lane": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "amakki"
+            ]
+          },
+          "spirit_lane": {
+            "type": "boolean"
+          }
         }
       }
+    },
+    "bonus_amakki": {
+      "type": "integer",
+      "minimum": 0
     }
   }
 }

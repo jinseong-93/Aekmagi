@@ -109,7 +109,9 @@ func check_battle(id: String, cards: Array, why: String) -> Node:
 	eq(bar, cards, "%s %s: 화면에 보이는 카드" % [why, id])
 	eq(b.view.yard, db.layout["yards"][str(db.get_stage(id).get("yard", "folk"))], "%s %s: 마당 배경" % [why, id])
 	eq(b.sim.result, BattleSim.Result.PLAYING, "%s %s: 시작하자마자 끝나 있음" % [why, id])
-	eq(b.sim.amakki_left, int(db.balance["amakki"]["charges"]), "%s %s: 액막이가 새로 채워지지 않음" % [why, id])
+	# 튜토리얼이 뜨는 판은 연습용 액막이가 더 있음(안내가 끝나면 거둠)
+	var bonus := int(db.tutorial.get("bonus_amakki", 0)) if b.tutorial != null else 0
+	eq(b.sim.amakki_left, int(db.balance["amakki"]["charges"]) + bonus, "%s %s: 액막이가 새로 채워지지 않음" % [why, id])
 	ok(b.hud.result_panel == null, "%s %s: 앞 판 결과 창이 남아 있음" % [why, id])
 	eq(b.tutorial != null, id == str(db.tutorial.get("stage", "")) and not sm.is_tutorial_done(), "%s %s: 튜토리얼이 뜨는 판인가" % [why, id])
 	return b
@@ -232,12 +234,26 @@ func _run() -> void:
 		eq(sm.get_stars(id, db.balance["stars"].size()).size(), db.balance["stars"].size(), "%s: 별 기록" % id)
 		ok(sm.get_stars(id, db.balance["stars"].size())[0], "%s: 이겼으니 첫 별(마당 지키기)" % id)
 		ok(sm.is_cleared(id), "%s: 이겼는데 지킨 것으로 저장되지 않음" % id)
+		ok(b.sim.amakki_left <= int(db.balance["amakki"]["charges"]), "%s: 판이 끝났는데 연습용 액막이가 남아 있음" % id)
 		ok(not tutorial_would_show() or id != order[0], "1판을 이긴 뒤엔 튜토리얼이 다시 안 나옴")
 		var texts: Array = []
 		for l in b.hud.result_panel.find_children("*", "Label", true, false):
 			texts.append(l.text)
 		for g in DataLoader.unlocks_after(DataLoader.stage_number(id), db.guardians):
 			ok(texts.has(db.guardians[g]["name"]), "%s 결과 창: 새 수호물 %s가 안 보임" % [id, g])
+		var yard_now := str(db.get_stage(id).get("yard", "folk"))
+		var end_kind := "win"
+		if id == last:
+			end_kind = "all_done"
+		elif str(db.get_stage(order[i + 1]).get("yard", "folk")) != yard_now:
+			end_kind = "yard_done"
+		eq(b.hud.result_kind, end_kind, "%s 결과 창: 그냥 이김 / 마당의 마지막 / 게임의 마지막" % id)
+		var sub_ok := false
+		for t in texts:
+			if end_kind == "all_done" or str(t).contains(str(db.layout["yards"][yard_now]["name"])):
+				sub_ok = true
+			ok(not str(t).contains("{"), "%s 결과 창: 채울 자리가 남은 글 '%s'" % [id, t])
+		ok(sub_ok, "%s 결과 창: 그 마당 이름이 안 나옴" % id)
 		var next_btn := button(b.hud.result_panel, "다음 마당")
 		eq(next_btn != null, id != last, "%s 결과 창: '다음 마당' 버튼이 있어야 하나" % id)
 		ok(button(b.hud.result_panel, "마당 고르기") != null, "%s 결과 창: '마당 고르기' 버튼" % id)

@@ -83,6 +83,7 @@ func _ready() -> void:
 	hud.set_fast(GameState.fast_forward)
 	hud.resume_pressed.connect(close_menu)
 	hud.settings_pressed.connect(func(): hud.show_settings())
+	hud.help_pressed.connect(func(): hud.show_help())
 	# Esc(PC)로 메뉴 열고 닫기 — 멈춘 동안에도 들어야 해서 따로 둔 노드가 받는다
 	var esc := EscCatcher.new()
 	esc.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -99,6 +100,10 @@ func _ready() -> void:
 		tutorial = TutorialView.new()
 		ui.add_child(tutorial)
 		tutorial.setup(sim, lay, hud, DataDB.tutorial)
+		# 안내 중엔 액막이를 연습용으로 더 줌 — 써 봐도 이 판의 한 번은 남고 "액막이 없이" 별도 그대로.
+		# 안내가 끝나면(다 봤든 건너뛰었든) 안 쓴 연습용은 거둠.
+		sim.amakki_left += int(DataDB.tutorial["bonus_amakki"])
+		tutorial.finished.connect(func(_skipped): sim.amakki_left = mini(sim.amakki_left, int(sim.balance["amakki"]["charges"])))
 	# 새 잡귀·새 수호물 소개: 닫을 때까지 판을 흘리지 않음(로드맵 2c)
 	var intros := IntroCard.entries_for(stage_id, DataDB.get_stage(stage_id), DataDB.all, str(DataDB.tutorial.get("stage", "")))
 	if not intros.is_empty():
@@ -203,7 +208,13 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 		stars = Stars.evaluate(sim, won)
 		SaveManager.record_stars(stage_id, stars)
 	var hint: String = DefeatHint.pick(sim).get("text", "")   # 졌을 때만: 왜 졌는지 한 줄
-	hud.show_result(won, {"has_next": DataDB.next_stage_id(stage_id) != "", "unlocked_ids": unlocked, "stars": stars, "hint": hint})
+	# 이 판이 그 마당의 마지막인지·게임의 마지막인지(결과 창 글이 달라짐)
+	var next_id := DataDB.next_stage_id(stage_id)
+	var yard_id := str(DataDB.get_stage(stage_id).get("yard", "folk"))
+	var yard_done := next_id == "" or str(DataDB.get_stage(next_id).get("yard", "folk")) != yard_id
+	hud.show_result(won, {"has_next": next_id != "", "unlocked_ids": unlocked, "stars": stars, "hint": hint,
+		"yard_name": DataDB.layout["yards"][yard_id]["name"], "yard_done": yard_done, "all_done": next_id == "",
+		"star_total": SaveManager.total_stars(), "star_max": DataDB.stage_order.size() * DataDB.balance["stars"].size()})
 
 
 ## 클라이맥스: 마지막 퇴치 순간 잠깐 느리게(히트스톱 느낌) → 원래 속도. 판은 이미 끝나 결과엔 영향 없음.

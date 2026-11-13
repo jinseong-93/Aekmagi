@@ -11,6 +11,7 @@ signal select_pressed
 signal menu_pressed      # 카드바 오른쪽 ≡ 버튼: 잠깐 멈춤 메뉴 열기
 signal resume_pressed
 signal settings_pressed
+signal help_pressed      # 멈춤 메뉴의 도움말
 signal main_pressed
 signal skip_requested   # 결과 연출 도중 탭: 연출을 바로 끝냄(battle.gd가 슬로모션도 끔)
 
@@ -352,6 +353,8 @@ func _update_info() -> void:
 ## 부적 카운터 위치(주운 부적이 날아갈 곳).
 ## 카드의 화면 영역(튜토리얼 강조용). 없는 카드면 빈 Rect2.
 func card_rect(card_id: String) -> Rect2:
+	if card_id == UiStyle.AMAKKI_TOOL:
+		return Rect2(amakki_button.position, amakki_button.size)
 	for c in _cards:
 		if c.card_id == card_id:
 			return Rect2(c.position, c.size)
@@ -485,7 +488,9 @@ var result_panel: Panel   # 테스트·확인용
 
 var result_stars: Array[StarIcon] = []   # 결과 패널의 별(테스트용)
 var result_hint: Label                   # 졌을 때 힌트 한 줄(없으면 null)
+var result_kind := ""                    # "win" | "yard_done" | "all_done" | "lose" (테스트·확인용)
 const HINT_PX := 28
+const GOLD_WIDE_W := 380.0               # 다섯 글자("마당 고르기")가 들어가는 금빛 버튼 폭
 const HINT_GAP := 4.0                    # 힌트 높이에 더해 창을 키우는 만큼(버튼과의 간격)
 
 
@@ -515,12 +520,21 @@ func show_result(won: bool, info: Dictionary) -> void:
 	dim.add_child(panel)
 	result_panel = panel
 
-	var title := UiStyle.label("마당을 지켜냈다!" if won else "잡귀가 담장을 넘었다", 60, ink if won else Color("#8a1f18"), 0)
+	# 글은 layout.json result_text. 이긴 판이 그 마당의 마지막이면 "마당을 모두", 게임의 마지막이면 "모든 마당을"
+	# (2026-11-12 흐름 점검: 20판을 지켜도 결과 창이 다른 판과 똑같았음. 마당 2에서도 "해질녘 마당이 조용해졌다"로 나왔음)
+	var rt: Dictionary = lay.L["result_text"]
+	var kind := "lose"
+	if won:
+		kind = "all_done" if info.get("all_done", false) else ("yard_done" if info.get("yard_done", false) else "win")
+	result_kind = kind
+	var title := UiStyle.label(rt[kind + "_title"], 60, ink if won else Color("#8a1f18"), 0)
 	title.size = Vector2(panel.size.x, 90)
 	title.position = Vector2(0, 44)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(title)
-	var sub := UiStyle.label("해질녘 마당이 조용해졌다." if won else "붉게 표시된 줄을 막아 보자.", 28, Color(ink, 0.8), 0)
+	var sub_text: String = str(rt[kind + "_sub"]).replace("{yard}", str(info.get("yard_name", ""))) \
+		.replace("{stars}", str(int(info.get("star_total", 0)))).replace("{max}", str(int(info.get("star_max", 0))))
+	var sub := UiStyle.label(sub_text, 28, Color(ink, 0.8), 0)
 	sub.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	sub.size = Vector2(panel.size.x, 44)
 	sub.position = Vector2(0, 132)
@@ -585,8 +599,11 @@ func show_result(won: bool, info: Dictionary) -> void:
 	else:
 		primary = make_button("다시 하기", UiStyle.GOLD)
 		primary.pressed.connect(func(): retry_pressed.emit())
-	var secondary := make_button("마당 고르기", Color("#d9c9ad"))
+	# 다음 판이 없으면(마지막 판) 하나 남은 버튼이 금빛 주요 버튼
+	var secondary := make_button("마당 고르기", UiStyle.GOLD if won and primary == null else Color("#d9c9ad"))
 	secondary.pressed.connect(func(): select_pressed.emit())
+	if won and primary == null:
+		secondary.size.x = GOLD_WIDE_W   # 금빛 판은 양 끝 구름 무늬 때문에 다섯 글자가 좁음(2026-11-12 화면 확인)
 	var by := panel.size.y - 136
 	if primary:
 		primary.position = Vector2(panel.size.x * 0.5 - primary.size.x - 16, by)
@@ -657,6 +674,7 @@ func show_pause_menu() -> void:
 		["다시 하기", PAUSE_SECONDARY, retry_pressed],
 		["마당 고르기", PAUSE_SECONDARY, select_pressed],
 		["처음 화면", PAUSE_SECONDARY, main_pressed],
+		["도움말", PAUSE_SECONDARY, help_pressed],
 		["설정", PAUSE_SECONDARY, settings_pressed],
 	]
 	var bw := 380.0
@@ -690,6 +708,13 @@ func show_pause_menu() -> void:
 
 
 ## 설정 창(잠깐 멈춤 메뉴 위에). 멈춘 채로 열리고 닫힌다.
+## 도움말 창(잠깐 멈춤 메뉴 위에). 멈춘 채로 열리고 닫힌다.
+func show_help() -> HelpPanel:
+	var p := HelpPanel.new()
+	add_child(p)
+	return p
+
+
 func show_settings() -> SettingsPanel:
 	var p := SettingsPanel.new()
 	add_child(p)

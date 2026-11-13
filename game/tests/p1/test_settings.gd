@@ -166,3 +166,73 @@ func test_first_window_is_smaller_than_design_size() -> void:
 	assert_gt(w, 0, "처음 창 크기가 정해져 있음")
 	assert_lt(w, vw, "FHD 모니터를 꽉 채우지 않음")
 	assert_almost_eq(float(w) / h, float(vw) / vh, 0.01, "비율은 그대로(16:9)")
+
+
+## QA: help_panel_lists_controls — 도움말 창은 조작법(놓기·부적·액막이·거두기·살펴보기·빨리 감기·지는 때)과 별 조건을 보여 주고,
+## 글은 창 안·창은 화면 안이며, 멈춤 메뉴(멈춘 동안에도 눌림)와 첫 화면에서 열린다.
+## (2026-11-13 사용자: "안 알려 주는 조작이 여럿 있습니다")
+func test_help_panel_shows_all_rows_inside_panel() -> void:
+	var p := HelpPanel.new()
+	add_child_autofree(p)
+	await wait_process_frames(1)
+	var cfg: Dictionary = DataDB.layout["help"]
+	assert_eq(p.rows.size(), cfg["rows"].size() + 1, "조작법 줄 + 별 조건 줄")
+	var pad := UiStyle.panel_pad()
+	var labels := []
+	for r in p.rows:
+		labels.append(r[0].text)
+		for l in r:
+			var sz: Vector2 = l.get_minimum_size()
+			assert_gte(l.position.x, pad - 0.5, "'%s' 왼쪽이 단청 띠 안쪽" % l.text.left(8))
+			assert_lte(l.position.x + sz.x, p.panel.size.x - pad + 0.5, "'%s' 오른쪽이 단청 띠 안쪽" % l.text.left(8))
+			assert_lte(l.position.y + sz.y, p.close_button.position.y, "'%s'가 닫기 버튼 위" % l.text.left(8))
+		assert_lte(r[0].position.x + r[0].get_minimum_size().x, r[1].position.x, "'%s' 이름이 설명과 안 겹침" % r[0].text)
+	for i in range(1, p.rows.size()):
+		var prev: Label = p.rows[i - 1][1]
+		assert_gte(p.rows[i][1].position.y, prev.position.y + prev.get_minimum_size().y, "줄끼리 안 겹침")
+	for want in ["액막이", "거두기", "빨리 감기"]:
+		assert_has(labels, want)
+	assert_has(labels, cfg["stars_label"])
+	var star_line: String = p.rows[-1][1].text
+	for c in DataDB.balance["stars"]:
+		assert_string_contains(star_line.replace("\n", " "), c["text"], "별 조건이 데이터에서 옴")
+	assert_gte(p.panel.position.y, 0.0, "창이 화면 안")
+	assert_lte(p.panel.position.y + p.panel.size.y, p.size.y)
+	assert_lte(p.close_button.position.y + p.close_button.size.y, p.panel.size.y - 20.0)
+	p.close_button.pressed.emit()
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(p), "닫기를 누르면 사라짐")
+
+
+func test_help_opens_from_pause_menu_and_main_menu() -> void:
+	GameState.clear()
+	SaveManager.data["tutorial_done"] = true
+	var battle: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(battle)
+	await wait_process_frames(2)
+	battle.open_menu()
+	var help_btn: Button = null
+	for x in battle.hud.pause_menu.find_children("*", "Button", true, false):
+		if x.text == "도움말":
+			help_btn = x
+	assert_not_null(help_btn, "멈춤 메뉴에 도움말")
+	help_btn.pressed.emit()
+	await wait_process_frames(1)
+	var panels := battle.find_children("*", "HelpPanel", true, false)
+	assert_eq(panels.size(), 1, "도움말 창이 열림")
+	assert_true(get_tree().paused, "판은 멈춘 채")
+	assert_true(panels[0].can_process(), "멈춘 동안에도 눌림")
+	assert_gt(panels[0].z_index, battle.hud.pause_menu.z_index, "메뉴보다 위")
+	# 멈춤 메뉴 버튼이 하나 늘어도 창 안
+	var pp: Panel = battle.hud.pause_panel
+	for b in pp.find_children("*", "Button", true, false):
+		assert_lte(b.position.y + b.size.y, pp.size.y - UiStyle.panel_pad(), "%s 버튼이 멈춤 창 안" % b.text)
+	assert_lte(pp.position.y + pp.size.y, battle.lay.viewport_size.y, "멈춤 창이 화면 안")
+	get_tree().paused = false
+	var m: Control = load("res://scenes/main_menu.tscn").instantiate()
+	add_child_autofree(m)
+	await wait_process_frames(2)
+	assert_false(m.help_button.get_global_rect().intersects(m.codex_button.get_global_rect()), "도움말·도감 버튼이 안 겹침")
+	m.help_button.pressed.emit()
+	await wait_process_frames(1)
+	assert_eq(m.find_children("*", "HelpPanel", true, false).size(), 1, "첫 화면에서도 열림")
