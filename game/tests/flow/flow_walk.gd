@@ -109,7 +109,9 @@ func check_battle(id: String, cards: Array, why: String) -> Node:
 	eq(bar, cards, "%s %s: 화면에 보이는 카드" % [why, id])
 	eq(b.view.yard, db.layout["yards"][str(db.get_stage(id).get("yard", "folk"))], "%s %s: 마당 배경" % [why, id])
 	eq(b.sim.result, BattleSim.Result.PLAYING, "%s %s: 시작하자마자 끝나 있음" % [why, id])
-	eq(b.sim.amakki_left, int(db.balance["amakki"]["charges"]), "%s %s: 액막이가 새로 채워지지 않음" % [why, id])
+	# 튜토리얼이 뜨는 판은 연습용 액막이가 더 있음(안내가 끝나면 거둠)
+	var bonus := int(db.tutorial.get("bonus_amakki", 0)) if b.tutorial != null else 0
+	eq(b.sim.amakki_left, int(db.balance["amakki"]["charges"]) + bonus, "%s %s: 액막이가 새로 채워지지 않음" % [why, id])
 	ok(b.hud.result_panel == null, "%s %s: 앞 판 결과 창이 남아 있음" % [why, id])
 	eq(b.tutorial != null, id == str(db.tutorial.get("stage", "")) and not sm.is_tutorial_done(), "%s %s: 튜토리얼이 뜨는 판인가" % [why, id])
 	return b
@@ -232,6 +234,7 @@ func _run() -> void:
 		eq(sm.get_stars(id, db.balance["stars"].size()).size(), db.balance["stars"].size(), "%s: 별 기록" % id)
 		ok(sm.get_stars(id, db.balance["stars"].size())[0], "%s: 이겼으니 첫 별(마당 지키기)" % id)
 		ok(sm.is_cleared(id), "%s: 이겼는데 지킨 것으로 저장되지 않음" % id)
+		ok(b.sim.amakki_left <= int(db.balance["amakki"]["charges"]), "%s: 판이 끝났는데 연습용 액막이가 남아 있음" % id)
 		ok(not tutorial_would_show() or id != order[0], "1판을 이긴 뒤엔 튜토리얼이 다시 안 나옴")
 		var texts: Array = []
 		for l in b.hud.result_panel.find_children("*", "Label", true, false):
