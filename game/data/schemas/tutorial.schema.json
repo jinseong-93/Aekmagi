@@ -9,7 +9,8 @@
     "text_size",
     "skip_text",
     "steps",
-    "bonus_amakki"
+    "bonus_amakki",
+    "lessons"
   ],
   "additionalProperties": false,
   "properties": {
@@ -93,6 +94,77 @@
     "bonus_amakki": {
       "type": "integer",
       "minimum": 0
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "stage",
+          "steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "stage": {
+            "type": "string",
+            "pattern": "^stage_[0-9]{2}$"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "wait",
+                "text"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "wait": {
+                  "type": "string",
+                  "enum": [
+                    "place",
+                    "collect",
+                    "time",
+                    "spirit",
+                    "amakki"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "card": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "lane": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sec": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "tool": {
+                  "type": "string",
+                  "enum": [
+                    "amakki"
+                  ]
+                },
+                "spirit_lane": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

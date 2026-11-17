@@ -86,6 +86,13 @@ func tutorial_would_show() -> bool:
 	return t != "" and not sm.is_cleared(t) and not sm.is_tutorial_done()
 
 
+func lesson_stage(id: String) -> bool:
+	for l in db.tutorial.get("lessons", []):
+		if l["stage"] == id:
+			return true
+	return false
+
+
 func expected_cards(id: String) -> Array:
 	return db.get_stage(id)["cards"]
 
@@ -110,10 +117,11 @@ func check_battle(id: String, cards: Array, why: String) -> Node:
 	eq(b.view.yard, db.layout["yards"][str(db.get_stage(id).get("yard", "folk"))], "%s %s: 마당 배경" % [why, id])
 	eq(b.sim.result, BattleSim.Result.PLAYING, "%s %s: 시작하자마자 끝나 있음" % [why, id])
 	# 튜토리얼이 뜨는 판은 연습용 액막이가 더 있음(안내가 끝나면 거둠)
-	var bonus := int(db.tutorial.get("bonus_amakki", 0)) if b.tutorial != null else 0
+	var bonus := int(b.tutorial.cfg.get("bonus_amakki", 0)) if b.tutorial != null else 0
 	eq(b.sim.amakki_left, int(db.balance["amakki"]["charges"]) + bonus, "%s %s: 액막이가 새로 채워지지 않음" % [why, id])
 	ok(b.hud.result_panel == null, "%s %s: 앞 판 결과 창이 남아 있음" % [why, id])
-	eq(b.tutorial != null, id == str(db.tutorial.get("stage", "")) and not sm.is_tutorial_done(), "%s %s: 튜토리얼이 뜨는 판인가" % [why, id])
+	if not lesson_stage(id):   # 짧은 안내는 소개를 닫은 뒤에 뜨므로 여기선 안 봄(handle_intro 뒤에 봄)
+		eq(b.tutorial != null, id == str(db.tutorial.get("stage", "")) and not sm.is_tutorial_done(), "%s %s: 튜토리얼이 뜨는 판인가" % [why, id])
 	return b
 
 
@@ -211,6 +219,10 @@ func _run() -> void:
 		var cards: Array = chosen_for.get(id, expected_cards(id))
 		var b := check_battle(id, cards, "이어 가기")
 		await handle_intro(b, id, true)
+		if lesson_stage(id):
+			await frames(3)
+			ok(b.tutorial != null, "%s 첫 판: 소개를 닫은 뒤 짧은 안내가 뜸" % id)
+			eq(b.sim.amakki_left, int(db.balance["amakki"]["charges"]), "%s: 짧은 안내엔 연습용 액막이 없음" % id)
 		if i == 1:
 			await shot("02_stage02_after_next")
 		if i == 2:

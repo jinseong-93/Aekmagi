@@ -162,3 +162,81 @@ func test_battle_end_removes_tutorial_without_marking_done() -> void:
 	await wait_process_frames(1)
 	assert_false(is_instance_valid(tut))
 	assert_false(SaveManager.is_tutorial_done(), "안 끝낸 안내는 다음 판에 다시")
+
+
+## QA: lesson_wall_on_stage_two — 2판을 처음 하면 장승 소개를 닫은 뒤 짧은 안내가 나오고(잡귀를 기다림 → 그 잡귀의 줄에
+## 장승 놓기 → 마무리), 끝내거나 건너뛰면 다시 안 나오며, 지킨 판엔 안 나오고, 연습용 액막이는 없다.
+## (2026-11-17 사용자: "진행해줘" — 벽 없이 공격수부터 놓으면 2판부터 지는데 소개 한 줄뿐이었음)
+func _lesson() -> Dictionary:
+	return DataDB.tutorial["lessons"][0]
+
+
+func _open_lesson_stage() -> TutorialView:
+	SaveManager.data["tutorial_done"] = true
+	SaveManager.data["cleared_stages"] = ["stage_01"]
+	await _open_battle(_lesson()["stage"])
+	assert_null(battle.tutorial, "소개를 읽는 동안엔 안내가 안 나옴(소개 창 뒤에 깔리지 않게)")
+	assert_not_null(battle.intro, "새 수호물 장승 소개가 먼저")
+	battle.intro.close()
+	await wait_process_frames(2)
+	return battle.tutorial
+
+
+func test_lesson_follows_actions_and_is_saved() -> void:
+	var tut := await _open_lesson_stage()
+	assert_not_null(tut, "소개를 닫으면 짧은 안내")
+	var steps: Array = _lesson()["steps"]
+	assert_eq(tut.current_text(), steps[0]["text"])
+	var sim: BattleSim = battle.sim
+	assert_eq(sim.amakki_left, int(sim.balance["amakki"]["charges"]), "연습용 액막이는 1판 튜토리얼만")
+	var sp := SimFactory.put_spirit(sim, "egg_ghost", 1, 7.0)
+	sim.spirit_spawned.emit(sp)
+	assert_eq(tut.step, 1, "잡귀가 나오면 → 장승 세우기")
+	await wait_process_frames(2)
+	assert_eq(tut._frame_card, "jangseung", "장승 카드를 강조")
+	assert_true(tut._lane_band.visible, "잡귀의 줄을 강조")
+	assert_almost_eq(tut._lane_band.position.y, battle.lay.cell_rect(1, 0).position.y, 0.5)
+	assert_true(sim.place("jangseung", 1, 5))
+	assert_eq(tut.step, 2, "장승을 놓으면 → 마무리")
+	await wait_seconds(float(steps[2]["sec"]) + 0.3)
+	assert_false(is_instance_valid(tut), "마무리 뒤 사라짐")
+	assert_true(SaveManager.is_lesson_done(_lesson()["id"]), "끝까지 보면 저장")
+	assert_true(SaveManager.is_tutorial_done(), "1판 튜토리얼 기록은 그대로")
+	SaveManager.load_save()
+	assert_true(SaveManager.is_lesson_done(_lesson()["id"]), "다시 읽어도 남음")
+
+
+func test_lesson_skip_and_not_shown_again_or_after_clear() -> void:
+	var tut := await _open_lesson_stage()
+	tut.skip()
+	await wait_process_frames(1)
+	assert_true(SaveManager.is_lesson_done(_lesson()["id"]), "건너뛰면 끝난 것으로")
+	var cfg := TutorialView.lesson_for(_lesson()["stage"], DataDB.tutorial)
+	assert_true(cfg.is_empty(), "다시 안 나옴")
+	# 안 본 채로 판을 지켰으면 지킨 판엔 안 나옴
+	SaveManager.data["lessons_done"] = []
+	SaveManager.data["cleared_stages"] = ["stage_01", _lesson()["stage"]]
+	assert_true(TutorialView.lesson_for(_lesson()["stage"], DataDB.tutorial).is_empty(), "지킨 판엔 안 나옴")
+	# 다른 판엔 없음
+	SaveManager.data["cleared_stages"] = []
+	assert_true(TutorialView.lesson_for("stage_03", DataDB.tutorial).is_empty())
+
+
+func test_lesson_texts_fit_bubble() -> void:
+	var tut := await _open_lesson_stage()
+	for i in _lesson()["steps"].size():
+		tut._go(i)
+		if not is_instance_valid(tut):
+			break
+		assert_lte(tut._text.position.y + tut._text.size.y, tut._bubble.size.y, "%d단계 글자가 말풍선 안" % i)
+		assert_lte(tut._text.position.x + tut._text.get_minimum_size().x, tut._bubble.size.x, "%d단계 옆으로 안 넘침" % i)
+
+
+func test_old_save_without_lessons_field_is_fine() -> void:
+	var f := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": 1, "cleared_stages": ["stage_01"], "tutorial_done": true}))
+	f.close()
+	SaveManager.load_save()
+	assert_false(SaveManager.is_lesson_done("wall"))
+	SaveManager.mark_lesson_done("wall")
+	assert_true(SaveManager.is_lesson_done("wall"))

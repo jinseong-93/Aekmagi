@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func default_data() -> Dictionary:
-	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings(), "stars": {}, "seen_intros": [], "met_spirits": []}
+	return {"version": SAVE_VERSION, "cleared_stages": [], "tutorial_done": false, "settings": default_settings(), "stars": {}, "seen_intros": [], "met_spirits": [], "lessons_done": []}
 
 
 ## 설정 기본값(배경음·효과음·진동 모두 켜짐, 전체 화면은 꺼짐 = 창 모드). 예전 저장 파일에 없거나 일부만 있으면 이 값으로 채운다.
@@ -137,6 +137,19 @@ func is_tutorial_done() -> bool:
 func mark_tutorial_done() -> void:
 	if not is_tutorial_done():
 		data["tutorial_done"] = true
+		save()
+
+
+## 짧은 안내(tutorial.json lessons — 2판 장승 등): 끝까지 봤거나 건너뛰면 다시 안 나온다.
+func is_lesson_done(id: String) -> bool:
+	return data.get("lessons_done", []).has(id)
+
+
+func mark_lesson_done(id: String) -> void:
+	if not data.get("lessons_done") is Array:
+		data["lessons_done"] = []
+	if not data["lessons_done"].has(id):
+		data["lessons_done"].append(id)
 		save()
 
 

@@ -110,7 +110,23 @@ func _ready() -> void:
 		intro = IntroCard.new()
 		ui.add_child(intro)
 		intro.setup(intros, DataDB.all, vp, float(DataDB.balance["game_speed"]))
-		intro.closed.connect(func(): intro = null)
+		intro.closed.connect(func():
+			intro = null
+			_start_lesson(ui))   # 짧은 안내는 소개를 닫은 뒤에(소개 창 뒤에 말풍선이 깔리지 않게)
+	else:
+		_start_lesson(ui)
+
+
+## 짧은 안내(2판 장승 등): 이 판에 띄울 것이 있으면 튜토리얼과 같은 말풍선으로. tutorial 칸을 같이 씀.
+func _start_lesson(ui: CanvasLayer) -> void:
+	if tutorial != null:
+		return
+	var cfg := TutorialView.lesson_for(stage_id, DataDB.tutorial)
+	if cfg.is_empty():
+		return
+	tutorial = TutorialView.new()
+	ui.add_child(tutorial)
+	tutorial.setup(sim, lay, hud, cfg)
 
 
 var _met := {}   # 이 판에서 나온 잡귀 id
