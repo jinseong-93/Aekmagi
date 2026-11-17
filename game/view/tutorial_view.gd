@@ -55,9 +55,30 @@ func _on_battle_ended(_won: bool, _row: int) -> void:
 
 
 ## 튜토리얼을 보여 줄 판인지: 설정된 스테이지 + 아직 안 깸 + 아직 안 봄.
+## config에 done_key가 있으면 짧은 안내(lesson) — 끝남 표시를 따로 저장한다.
 static func should_show(stage_id: String, config: Dictionary) -> bool:
 	return not config.is_empty() and config.get("stage", "") == stage_id \
-		and not SaveManager.is_cleared(stage_id) and not SaveManager.is_tutorial_done()
+		and not SaveManager.is_cleared(stage_id) and not _is_done(config)
+
+
+static func _is_done(config: Dictionary) -> bool:
+	var key := str(config.get("done_key", ""))
+	return SaveManager.is_lesson_done(key) if key != "" else SaveManager.is_tutorial_done()
+
+
+## tutorial.json의 lessons 중 이 스테이지에 띄울 짧은 안내(말풍선 모양은 튜토리얼 것을 그대로 씀). 없으면 빈 Dictionary.
+## (2026-11-17: 2판 장승 — 벽 없이 공격수부터 놓으면 2판부터 지는데, 소개 한 줄뿐이었음)
+static func lesson_for(stage_id: String, config: Dictionary) -> Dictionary:
+	for l in config.get("lessons", []):
+		var c := config.duplicate()
+		c.erase("lessons")
+		c["stage"] = l["stage"]
+		c["steps"] = l["steps"]
+		c["done_key"] = l["id"]
+		c["bonus_amakki"] = 0
+		if should_show(stage_id, c):
+			return c
+	return {}
 
 
 func current_text() -> String:
@@ -206,6 +227,10 @@ func _close(mark_done: bool, skipped: bool) -> void:
 	if is_queued_for_deletion():
 		return
 	if mark_done:
-		SaveManager.mark_tutorial_done()
+		var key := str(cfg.get("done_key", ""))
+		if key != "":
+			SaveManager.mark_lesson_done(key)
+		else:
+			SaveManager.mark_tutorial_done()
 	finished.emit(skipped)
 	queue_free()
