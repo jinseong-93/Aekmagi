@@ -156,7 +156,7 @@
       "id": "imugi",
       "name": "이무기",
       "desc": "몸이 아주 튼튼하고, 몇 초마다 옆 줄로 몸을 옮겨요. 여러 줄을 함께 지켜야 해요.",
-      "hp": 6000,
+      "hp": 3000,
       "speed_cells_per_sec": 0.1,
       "attack_dps": 50,
       "first_stage": 20,
