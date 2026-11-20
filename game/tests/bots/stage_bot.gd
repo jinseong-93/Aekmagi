@@ -22,9 +22,13 @@ const SPARE_TALISMAN_FOR_EXTRA_WALL := 200
 const AMAKKI_X := 1.2   # 잡귀가 담장에서 이만큼(칸) 안으로 오면 액막이
 const WALL_SPAM_COL := 5          # 장승 도배: 장승을 세울 앞쪽 칸
 const WALL_SPAM_PRODUCERS := 5    # 장승 도배: 공격수보다 먼저 지을 걸개 수
+const STALL_AMAKKI_SEC := 30.0   # 이만큼 버티기만 하면 그 줄에 액막이
+const STALL_NEAR_CELLS := 3.0    # 담장에서 이만큼 안에서 버틸 때만(멀리서 버티는 건 공격수를 더 놓으면 됨)
 const WALL_SPAM_RENEW_HP := 0.35  # 장승 도배: 체력이 이 비율 아래면 앞에 하나 더
 
 var sim: BattleSim
+var _stall_sec: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # 줄마다 버티기만 한 시간(게임 초)
+var _stall_last_t := 0.0
 var reaction_sec := 0.6
 var producer := ""
 var shooter := ""
@@ -126,9 +130,12 @@ func step() -> void:
 		if sim.time_sec >= d.land_time + reaction_sec:
 			sim.collect_drop(d.uid)
 	# 액막이: 잡귀가 담장에 거의 닿은 줄에 쓴다(사람처럼 마지막 순간에)
+	# + 버티기만 하는 줄: 잡귀가 다 나온 뒤에도 잡귀가 오래 물고 있는데 그 줄에 쏠 공격수가 없으면 쓸어 냄(사람이 끝에 하듯)
+	#   (2026-11-20 7판 시드 44: 물귀신이 2번째 칸에서 장승만 물고, 봇은 장승을 다시 세우기만 해서 900초 동안 안 끝났음)
+	_track_stalls()
 	if sim.amakki_left > 0:
 		for row in sim.rows:
-			if _nearest_spirit_x(row) < AMAKKI_X:
+			if _nearest_spirit_x(row) < AMAKKI_X or (sim.is_all_spawned() and _stall_sec[row] >= STALL_AMAKKI_SEC):
 				sim.use_amakki(row)
 				break
 	if strategy == "wall" and _has_wall_card():
@@ -307,6 +314,26 @@ func _has_free_shooter_col(row: int) -> bool:
 		if sim.guardian_at(row, col) == null:
 			return true
 	return false
+
+
+## 줄마다 "잡귀가 물고 있는데 그 잡귀를 쏠 공격수(잡귀보다 왼쪽)가 없는" 시간을 잰다.
+func _track_stalls() -> void:
+	var dt := sim.time_sec - _stall_last_t
+	_stall_last_t = sim.time_sec
+	for row in sim.rows:
+		var stuck := false
+		for s in sim.spirits:
+			if s.row == row and s.attacking and s.x < STALL_NEAR_CELLS:
+				stuck = true
+				for col in sim.cols:
+					var g := sim.guardian_at(row, col)
+					if g != null and col < s.x and _count_shooter_def(g.def_id):
+						stuck = false
+		_stall_sec[row] = _stall_sec[row] + dt if stuck else 0.0
+
+
+func _count_shooter_def(def_id: String) -> bool:
+	return def_id == shooter or (slow_shooter != "" and def_id == slow_shooter)
 
 
 func _place_first(card: String, row: int, cols: Array) -> bool:
