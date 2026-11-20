@@ -22,7 +22,7 @@ func test_no_placeholder_text() -> void:
 
 func test_characters_inside_screen() -> void:
 	var cfg: Dictionary = DataDB.layout["main_menu"]
-	assert_eq(menu.units.size(), cfg["guardians"].size() + cfg["spirits"].size())
+	assert_eq(menu.units.size(), cfg["guardians"].size() + cfg["spirits"].size() + cfg["guardians_back"].size() + cfg["spirits_back"].size())
 	var vp := menu.get_viewport_rect().size
 	for u in menu.units:
 		var half: float = u.box_px * u.scale.x * 0.5
@@ -87,3 +87,36 @@ func test_logo_fits_and_keeps_aspect() -> void:
 	assert_gte(t.position.x, 0.0)
 	assert_lte(t.position.x + t.size.x, vp.x)
 	assert_almost_eq(t.size.x / t.size.y, t.texture.get_width() / float(t.texture.get_height()), 0.01)
+
+
+## 첫 화면 뒷줄: 마당 2 캐릭터가 앞줄 뒤(먼저 그려짐), 조금 위에 서고, 모든 수호물·잡귀(작은 그림자 빼고)가 첫 화면에 나온다.
+## (2026-11-21 사용자: "첫 화면에 마당 2 캐릭터도 넣어줘")
+func test_back_row_shows_yard_two_behind_front_row() -> void:
+	var cfg: Dictionary = DataDB.layout["main_menu"]
+	var ids := []
+	for u in menu.units:
+		ids.append(u.unit_id)
+	for id in DataDB.guardians:
+		assert_has(ids, id, "첫 화면에 수호물 %s" % id)
+	for id in DataDB.spirits:
+		if id != "shadow_small":
+			assert_has(ids, id, "첫 화면에 잡귀 %s" % id)
+	var front_y := -INF
+	var back_y := INF
+	for u in menu.units:
+		var back: bool = cfg["guardians_back"].has(u.unit_id) or cfg["spirits_back"].has(u.unit_id)
+		if back:
+			back_y = minf(back_y, u.position.y)
+		else:
+			front_y = maxf(front_y, u.position.y)
+	assert_lt(back_y, front_y, "뒷줄이 앞줄보다 위에 섬")
+	# 뒷줄은 앞줄보다 먼저 붙어 뒤에 그려짐
+	var first_front := 999
+	var last_back := -1
+	for u in menu.units:
+		var back: bool = cfg["guardians_back"].has(u.unit_id) or cfg["spirits_back"].has(u.unit_id)
+		if back:
+			last_back = maxi(last_back, u.get_index())
+		else:
+			first_front = mini(first_front, u.get_index())
+	assert_lt(last_back, first_front, "뒷줄이 앞줄 뒤에 그려짐")

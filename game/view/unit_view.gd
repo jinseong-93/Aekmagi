@@ -32,11 +32,13 @@ var _phase := 0.0
 var _dying := false
 var _last_chomp := -100.0
 var _glow: Sprite2D
+var unit_id := ""   # 어느 수호물·잡귀인지(첫 화면 등에서 확인용)
 var _shadow: Sprite2D   # 발밑 그림자(숨쉬지 않음 — 바닥에 붙어 있음). 2026-11-09 화면 생기
 var _glow_base_alpha := 0.0
 
 
 func setup(id: String, display_name: String, color: Color, size_px: float, spirit: bool, anim: Dictionary) -> void:
+	unit_id = id
 	box_px = size_px
 	is_spirit = spirit
 	_anim_cfg = anim
