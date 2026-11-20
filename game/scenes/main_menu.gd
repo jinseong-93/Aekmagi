@@ -8,6 +8,7 @@ var codex_button: Button
 var help_button: Button
 var title: Control   # 로고 그림(assets/ui/title_logo.png)이 있으면 그림, 없으면 글자
 const LOGO_PATH := "res://assets/ui/title_logo.png"
+const INTRO_STAGGER_SEC := 0.54   # 캐릭터들이 차례로 나오는 데 걸리는 전체 시간(예전 9명 × 0.06초)
 var units: Array[UnitView] = []
 var bg: TextureRect
 
@@ -22,6 +23,22 @@ func _ready() -> void:
 	var anim: Dictionary = DataDB.layout["anim"]
 	var stage := Node2D.new()
 	add_child(stage)
+	# 뒷줄: 마당 2 캐릭터(2026-11-21 사용자: "첫 화면에 마당 2 캐릭터도 넣어줘"). 앞줄 사이사이에 조금 작고 높게 서서
+	# 앞줄 뒤에 그려진다(먼저 붙임). 자리는 앞줄 간격의 반 칸씩 어긋나게.
+	var back_px := px * float(cfg["back_row_scale"])
+	var back_y := ground_y - float(cfg["back_row_raise_px"])
+	var gb: Array = cfg["guardians_back"]
+	for i in gb.size():
+		var id: String = gb[i]
+		var x := UiStyle.safe_left_px(vp) + vp.x * (0.06 + 0.075 * (i + 0.5))
+		units.append(_unit(stage, id, DataDB.guardians[id]["name"], false, back_px, Vector2(x, back_y), anim))
+	var sb: Array = cfg["spirits_back"]
+	for i in sb.size():
+		var id: String = sb[i]
+		var x := vp.x * (0.94 - 0.085 * (i + 0.5))
+		var u := _unit(stage, id, DataDB.spirits[id]["name"], true, back_px, Vector2(x, back_y), anim)
+		u.scale = Vector2.ONE * float(DataDB.layout["spirit_display_scale"].get(id, 1.0))
+		units.append(u)
 	# 수호물: 왼쪽에서 오른쪽을 보며 한 줄로(앞줄이 조금 아래), 잡귀: 오른쪽에서 왼쪽을 보며
 	var g_ids: Array = cfg["guardians"]
 	for i in g_ids.size():
@@ -145,11 +162,12 @@ func _intro(tag: Label) -> void:
 	t.tween_property(title, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(title, "modulate:a", 1.0, 0.2)
 	t.tween_property(tag, "modulate:a", 1.0, 0.25).set_delay(0.25)
+	var gap := INTRO_STAGGER_SEC / maxf(units.size(), 1)   # 캐릭터가 늘어도 등장 전체 길이는 그대로
 	for i in units.size():
 		var u := units[i]
 		u.modulate.a = 0.0
-		t.tween_property(u, "modulate:a", 1.0, 0.15).set_delay(0.3 + 0.06 * i)
-		t.tween_callback(u.pop_in).set_delay(0.3 + 0.06 * i)
+		t.tween_property(u, "modulate:a", 1.0, 0.15).set_delay(0.3 + gap * i)
+		t.tween_callback(u.pop_in).set_delay(0.3 + gap * i)
 	t.tween_property(start_button, "modulate:a", 1.0, 0.25).set_delay(0.8)
 
 

@@ -705,7 +705,11 @@
         "unit_px",
         "mist_color",
         "mist_alpha",
-        "logo_height_px"
+        "logo_height_px",
+        "guardians_back",
+        "spirits_back",
+        "back_row_scale",
+        "back_row_raise_px"
       ],
       "additionalProperties": false,
       "properties": {
@@ -744,6 +748,30 @@
         "logo_height_px": {
           "type": "number",
           "minimum": 40
+        },
+        "guardians_back": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "spirits_back": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "back_row_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "back_row_raise_px": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },
@@ -923,56 +951,136 @@
     "panel_skin": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["texture", "margin_frac", "tile", "content_pad_px"],
+      "required": [
+        "texture",
+        "margin_frac",
+        "tile",
+        "content_pad_px"
+      ],
       "properties": {
-        "texture": {"type": "string"},
-        "margin_frac": {"type": "number", "exclusiveMinimum": 0},
-        "tile": {"type": "boolean"},
-        "content_pad_px": {"type": "integer", "minimum": 0}
+        "texture": {
+          "type": "string"
+        },
+        "margin_frac": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tile": {
+          "type": "boolean"
+        },
+        "content_pad_px": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "loadout": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["longpress_sec", "hint_touch", "hint_mouse"],
+      "required": [
+        "longpress_sec",
+        "hint_touch",
+        "hint_mouse"
+      ],
       "properties": {
-        "longpress_sec": {"type": "number", "exclusiveMinimum": 0},
-        "hint_touch": {"type": "string", "minLength": 1},
-        "hint_mouse": {"type": "string", "minLength": 1}
+        "longpress_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hint_touch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hint_mouse": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "result_text": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["win_title", "win_sub", "yard_done_title", "yard_done_sub", "all_done_title", "all_done_sub", "lose_title", "lose_sub"],
+      "required": [
+        "win_title",
+        "win_sub",
+        "yard_done_title",
+        "yard_done_sub",
+        "all_done_title",
+        "all_done_sub",
+        "lose_title",
+        "lose_sub"
+      ],
       "properties": {
-        "win_title": {"type": "string", "minLength": 1},
-        "win_sub": {"type": "string", "minLength": 1},
-        "yard_done_title": {"type": "string", "minLength": 1},
-        "yard_done_sub": {"type": "string", "minLength": 1},
-        "all_done_title": {"type": "string", "minLength": 1},
-        "all_done_sub": {"type": "string", "minLength": 1},
-        "lose_title": {"type": "string", "minLength": 1},
-        "lose_sub": {"type": "string", "minLength": 1}
+        "win_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "win_sub": {
+          "type": "string",
+          "minLength": 1
+        },
+        "yard_done_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "yard_done_sub": {
+          "type": "string",
+          "minLength": 1
+        },
+        "all_done_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "all_done_sub": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lose_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lose_sub": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "help": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "stars_label", "rows"],
+      "required": [
+        "title",
+        "stars_label",
+        "rows"
+      ],
       "properties": {
-        "title": {"type": "string", "minLength": 1},
-        "stars_label": {"type": "string", "minLength": 1},
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stars_label": {
+          "type": "string",
+          "minLength": 1
+        },
         "rows": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["label", "text"],
+            "required": [
+              "label",
+              "text"
+            ],
             "properties": {
-              "label": {"type": "string", "minLength": 1},
-              "text": {"type": "string", "minLength": 1}
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }
@@ -981,53 +1089,146 @@
     "stage_select": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["lineup_unit_px", "lineup_gap_px", "lineup_feet_from_bottom_px", "lineup_locked_tint", "lineup_locked_alpha", "lineup_caption", "lineup_locked_text"],
+      "required": [
+        "lineup_unit_px",
+        "lineup_gap_px",
+        "lineup_feet_from_bottom_px",
+        "lineup_locked_tint",
+        "lineup_locked_alpha",
+        "lineup_caption",
+        "lineup_locked_text"
+      ],
       "properties": {
-        "lineup_unit_px": {"type": "number", "minimum": 40},
-        "lineup_gap_px": {"type": "number", "minimum": 40},
-        "lineup_feet_from_bottom_px": {"type": "number", "minimum": 0},
-        "lineup_locked_tint": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
-        "lineup_locked_alpha": {"type": "number", "minimum": 0},
-        "lineup_caption": {"type": "string", "minLength": 1},
-        "lineup_locked_text": {"type": "string", "minLength": 1}
+        "lineup_unit_px": {
+          "type": "number",
+          "minimum": 40
+        },
+        "lineup_gap_px": {
+          "type": "number",
+          "minimum": 40
+        },
+        "lineup_feet_from_bottom_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lineup_locked_tint": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "lineup_locked_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "lineup_caption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineup_locked_text": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "card_skin": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["texture", "margin_frac", "tile", "inner_frac", "dark_center", "hover_brightness", "pressed_brightness"],
+      "required": [
+        "texture",
+        "margin_frac",
+        "tile",
+        "inner_frac",
+        "dark_center",
+        "hover_brightness",
+        "pressed_brightness"
+      ],
       "properties": {
-        "texture": {"type": "string"},
-        "margin_frac": {"type": "number", "exclusiveMinimum": 0},
-        "tile": {"type": "boolean"},
-        "inner_frac": {"type": "number", "minimum": 0},
-        "dark_center": {"type": "boolean"},
-        "hover_brightness": {"type": "number", "exclusiveMinimum": 0},
-        "pressed_brightness": {"type": "number", "exclusiveMinimum": 0}
+        "texture": {
+          "type": "string"
+        },
+        "margin_frac": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tile": {
+          "type": "boolean"
+        },
+        "inner_frac": {
+          "type": "number",
+          "minimum": 0
+        },
+        "dark_center": {
+          "type": "boolean"
+        },
+        "hover_brightness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pressed_brightness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     },
     "bar_skin": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["texture", "margin_frac", "tile"],
+      "required": [
+        "texture",
+        "margin_frac",
+        "tile"
+      ],
       "properties": {
-        "texture": {"type": "string"},
-        "margin_frac": {"type": "number", "minimum": 0},
-        "tile": {"type": "boolean"}
+        "texture": {
+          "type": "string"
+        },
+        "margin_frac": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tile": {
+          "type": "boolean"
+        }
       }
     },
     "button_skin": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["texture", "margin_x_frac", "margin_y_frac", "tile", "content_margin_px", "hover_brightness", "pressed_brightness"],
+      "required": [
+        "texture",
+        "margin_x_frac",
+        "margin_y_frac",
+        "tile",
+        "content_margin_px",
+        "hover_brightness",
+        "pressed_brightness"
+      ],
       "properties": {
-        "texture": {"type": "string"},
-        "margin_x_frac": {"type": "number", "minimum": 0},
-        "margin_y_frac": {"type": "number", "minimum": 0},
-        "tile": {"type": "boolean"},
-        "content_margin_px": {"type": "integer", "minimum": 0},
-        "hover_brightness": {"type": "number", "exclusiveMinimum": 0},
-        "pressed_brightness": {"type": "number", "exclusiveMinimum": 0}
+        "texture": {
+          "type": "string"
+        },
+        "margin_x_frac": {
+          "type": "number",
+          "minimum": 0
+        },
+        "margin_y_frac": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tile": {
+          "type": "boolean"
+        },
+        "content_margin_px": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hover_brightness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pressed_brightness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
       }
     }
   }
