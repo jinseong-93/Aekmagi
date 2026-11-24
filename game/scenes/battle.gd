@@ -90,6 +90,8 @@ func _ready() -> void:
 	esc.pressed.connect(func(): close_menu() if get_tree().paused else open_menu())
 	add_child(esc)
 	sim.battle_ended.connect(_on_battle_ended)
+	# 하던 판으로 적어 둠 — 끝나기 전에 앱이 꺼지면 다음에 켤 때 다시 할지 물음(_exit_tree에서 지우지 않는 게 핵심)
+	SaveManager.set_in_progress(stage_id, Array(sim.stage["cards"]))
 	# 음악: 큰 웨이브 경고·우두머리 등장 → 긴장 곡으로 겹쳐 넘어감, 판이 끝나거나 화면을 떠나면 원래 곡
 	# (2026-11-09 사용자: "1번 음악 진행해줘")
 	sim.big_wave_warning.connect(_on_big_wave_music)
@@ -208,6 +210,7 @@ func _on_spawn_music(s: BattleSim.Spirit) -> void:
 
 
 func _on_battle_ended(won: bool, _row: int) -> void:
+	SaveManager.clear_in_progress()   # 끝난 판은 "하던 판"이 아님
 	Audio.play_music_role("autoplay")
 	SaveManager.mark_met(_met.keys())
 	_select("")
@@ -287,6 +290,7 @@ func _notification(what: int) -> void:
 
 
 func _leave_to(scene_path: String) -> void:
+	SaveManager.clear_in_progress()   # 메뉴로 스스로 나간 판도 "하던 판"이 아님(꺼지거나 튕긴 것만 남김)
 	SceneFader.go_to(scene_path)   # 멈춤은 장면을 바꾸기 직전에 풀림
 
 

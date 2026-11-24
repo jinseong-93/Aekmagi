@@ -127,6 +127,8 @@ func test_not_shown_after_clearing_or_on_other_stages() -> void:
 
 
 func test_does_not_block_taps_on_grid() -> void:
+	# 앞 테스트가 진짜 장면을 판으로 바꿔 두면 그 판이 혼자 지고 결과 창이 탭을 막음(2026-11-24 test_loadout에서 있었음)
+	assert_ne(str(get_tree().current_scene.scene_file_path if get_tree().current_scene else ""), GameState.BATTLE_SCENE, "뒤에서 혼자 도는 판 없음")
 	await _open_battle()
 	var sim: BattleSim = battle.sim
 	# 말풍선은 맨 윗줄 위에 겹친다 — 그 아래 칸도 눌려야 함

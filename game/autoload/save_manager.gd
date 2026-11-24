@@ -36,18 +36,49 @@ func set_setting(key: String, on: bool) -> void:
 	settings_changed.emit()
 
 
+## 읽는 순서: 저장 파일 → (바꿔치기 도중 꺼졌으면) 다 쓴 임시 파일 → 바로 앞 저장본(.bak). 읽을 수 있는 첫 것을 쓴다.
+## (2026-11-24 사용자: "진행하자" — 저장 파일이 깨지면 1판부터 다시 시작하던 것)
+var restored_from := ""   # 저장 파일 대신 되살린 곳(".tmp" / ".bak"), 아니면 "" (테스트·확인용)
+
+
 func load_save() -> void:
 	data = default_data()
-	if not FileAccess.file_exists(save_path):
+	restored_from = ""
+	var found := false
+	# 저장 파일도 임시 파일도 없으면 새로 시작(지운 저장을 백업으로 되살리지 않음). 바꿔치기 도중 꺼졌으면 .tmp가 있다.
+	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(save_path + ".tmp"):
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if parsed is Dictionary:
-		data.merge(parsed, true)
-		var st := default_settings()
-		st.merge(data.get("settings", {}) if data.get("settings") is Dictionary else {}, true)   # 일부만 있어도 나머지는 기본값
-		data["settings"] = st
-	else:
-		push_warning("SaveManager: 저장 파일이 깨져 기본값으로 시작합니다.")
+	for suffix in ["", ".tmp", ".bak"]:
+		var parsed: Variant = _read(save_path + suffix)
+		if parsed is Dictionary:
+			data.merge(parsed, true)
+			found = true
+			restored_from = suffix
+			break
+	var st := default_settings()
+	st.merge(data.get("settings", {}) if data.get("settings") is Dictionary else {}, true)   # 일부만 있어도 나머지는 기본값
+	data["settings"] = st
+	if found and restored_from != "":
+		push_warning("SaveManager: 저장 파일을 못 읽어 %s에서 되살렸습니다." % restored_from)
+		save()   # 되살린 내용으로 저장 파일을 다시 씀
+	elif not found and _any_exists():
+		push_warning("SaveManager: 저장 파일과 백업이 모두 깨져 기본값으로 시작합니다.")
+
+
+static func _read(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var json := JSON.new()   # parse_string은 깨진 글에 엔진 오류를 찍어서, 조용히 실패하는 쪽으로
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return null
+	return json.data
+
+
+func _any_exists() -> bool:
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(save_path + suffix):
+			return true
+	return false
 
 
 func is_cleared(stage_id: String) -> bool:
@@ -168,4 +199,35 @@ func save() -> void:
 		return
 	file.store_string(JSON.stringify(data, "\t"))
 	file.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp_path), ProjectSettings.globalize_path(save_path))
+	# 지금 저장 파일은 바로 앞 저장본(.bak)으로 옮기고, 다 쓴 임시 파일을 저장 파일로.
+	# 덮어쓰기 이름 바꾸기에 기대지 않음(Windows) — 어느 순간에 꺼져도 셋 중 하나는 온전히 남는다.
+	var main_abs := ProjectSettings.globalize_path(save_path)
+	var bak_abs := ProjectSettings.globalize_path(save_path + ".bak")
+	if FileAccess.file_exists(save_path) and _read(save_path) is Dictionary:
+		if FileAccess.file_exists(save_path + ".bak"):
+			DirAccess.remove_absolute(bak_abs)
+		DirAccess.rename_absolute(main_abs, bak_abs)
+	elif FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(main_abs)   # 깨진 저장 파일은 백업으로 남기지 않음
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp_path), main_abs)
+
+
+## 하던 판(2026-11-24): 판에 들어가면 적고, 판이 끝나거나 메뉴로 나가면 지운다. 앱이 꺼지거나 튕기면 남아 있어
+## 다음에 켤 때 첫 화면이 "N판을 하던 중이었어요. 다시 할까요?"를 묻는다. 그 판을 처음부터 다시(판 도중 상태는 안 남김).
+func set_in_progress(stage_id: String, cards: Array) -> void:
+	data["in_progress"] = {"stage": stage_id, "cards": cards.duplicate()}
+	save()
+
+
+func clear_in_progress() -> void:
+	if data.get("in_progress") is Dictionary:
+		data.erase("in_progress")
+		save()
+
+
+## 남아 있는 하던 판({stage, cards}) — 없거나 지금 데이터에 없는 판이면 빈 Dictionary.
+func get_in_progress(stage_order: Array) -> Dictionary:
+	var p: Variant = data.get("in_progress")
+	if not p is Dictionary or not stage_order.has(str(p.get("stage", ""))) or not is_unlocked(str(p["stage"]), stage_order):
+		return {}
+	return p

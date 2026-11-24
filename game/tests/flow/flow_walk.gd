@@ -401,6 +401,40 @@ func _run() -> void:
 	if not await wait_scene(MAIN, "멈춤 메뉴의 '처음 화면'"):
 		return _finish()
 	common("멈춤 메뉴에서 나온 첫 화면")
+	ok(current_scene.resume_panel == null, "메뉴로 스스로 나왔는데 '하던 판' 창이 뜸")
+
+	# ── 5b. 판 도중에 꺼짐(튕김) → 다시 켜면 그 판을 다시 할지 물음 → 같은 카드로 처음부터 ─────────
+	gs.start_stage(big, PackedStringArray(custom))
+	fader.go_to(BATTLE)
+	if not await wait_scene(BATTLE, "꺼지기 전 판"):
+		return _finish()
+	await handle_intro(current_scene, big, false)
+	await frames(10)
+	fader.go_to(MAIN)   # 판이 끝나지도, 메뉴로 나가지도 않은 채 사라짐 = 앱이 꺼짐
+	if not await wait_scene(MAIN, "꺼짐 뒤 첫 화면"):
+		return _finish()
+	sm.load_save()   # 다시 켬
+	gs.clear()
+	fader.go_to(MAIN)
+	if not await wait_scene(MAIN, "다시 켠 첫 화면"):
+		return _finish()
+	var rp: Control = current_scene.resume_panel
+	ok(rp != null, "판 도중에 꺼졌는데 다시 켜도 '하던 판' 창이 안 뜸")
+	if rp == null:
+		return _finish()
+	await shot("07_resume_prompt")
+	rp.yes_button.pressed.emit()
+	if not await wait_scene(BATTLE, "'하던 판' 창의 다시 하기"):
+		return _finish()
+	var b4 := check_battle(big, custom, "꺼진 뒤 다시 하기(고른 카드 그대로)")
+	await handle_intro(b4, big, false)
+	await frames(10)
+	b4.open_menu()
+	button(b4.hud.pause_menu, "처음 화면").pressed.emit()
+	if not await wait_scene(MAIN, "다시 한 판에서 '처음 화면'"):
+		return _finish()
+	ok(current_scene.resume_panel == null, "다시 한 판에서 메뉴로 나왔는데 '하던 판' 창이 또 뜸")
+	common("다시 한 판에서 나온 첫 화면")
 
 	# ── 6. 껐다 켬: 저장에서 다시 읽어도 그대로 ─────────────────────────────
 	var before: Dictionary = sm.data.duplicate(true)

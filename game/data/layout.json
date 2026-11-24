@@ -162,6 +162,11 @@
     "all_done_title": "모든 마당을 지켜냈다!", "all_done_sub": "잡귀가 모두 물러갔다. 모은 별 {stars} / {max}",
     "lose_title": "잡귀가 담장을 넘었다", "lose_sub": "붉게 표시된 줄을 막아 보자."
   },
+  "resume": {
+    "title": "하던 판이 있어요",
+    "text": "{n}판({name})을 하던 중에 게임이 꺼졌어요.\n그 판을 처음부터 다시 할까요?",
+    "yes": "다시 하기", "no": "아니요"
+  },
   "help": {
     "title": "도움말", "stars_label": "별 셋",
     "rows": [
