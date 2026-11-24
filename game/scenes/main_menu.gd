@@ -116,6 +116,26 @@ func _ready() -> void:
 		add_child(HelpPanel.new()))
 	add_child(help_button)
 	_intro(tag)
+	_ask_resume()
+
+
+## 판 도중에 꺼졌으면(하던 판 기록이 남아 있으면) 그 판을 다시 할지 묻는다. 2026-11-24
+var resume_panel: Control
+
+
+func _ask_resume() -> void:
+	var p := SaveManager.get_in_progress(DataDB.stage_order)
+	if p.is_empty():
+		return
+	var stage_id := str(p["stage"])
+	var cards: Array = p.get("cards", []) if p.get("cards") is Array else []
+	resume_panel = load("res://view/resume_panel.gd").new().setup(DataLoader.stage_number(stage_id), str(DataDB.get_stage(stage_id).get("name", stage_id)))
+	resume_panel.answered.connect(func(yes: bool):
+		if yes:
+			SceneFader.go_to(GameState.resume_stage(stage_id, cards))
+		else:
+			SaveManager.clear_in_progress())
+	add_child(resume_panel)
 
 
 func _unit(parent: Node, id: String, display_name: String, spirit: bool, px: float, pos: Vector2, anim: Dictionary) -> UnitView:

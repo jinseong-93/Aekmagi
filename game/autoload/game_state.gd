@@ -27,6 +27,19 @@ func begin_stage(stage_id: String) -> String:
 	return BATTLE_SCENE
 
 
+## 꺼지기 전에 하던 판으로 바로 돌아감(첫 화면의 "다시 하기"). 그때 들고 간 카드가 그 판 카드 안에 있으면 그대로,
+## 아니면(데이터가 바뀌었으면) 평소처럼 들어가는 길로.
+func resume_stage(stage_id: String, cards: Array) -> String:
+	var stage_cards: Array = DataDB.get_stage(stage_id)["cards"]
+	var ok := not cards.is_empty() and cards.size() <= int(DataDB.balance["loadout_max"])
+	for c in cards:
+		ok = ok and stage_cards.has(c)
+	if not ok:
+		return begin_stage(stage_id)
+	start_stage(stage_id, PackedStringArray(cards))
+	return BATTLE_SCENE
+
+
 func clear() -> void:
 	current_stage_id = ""
 	selected_cards = PackedStringArray()

@@ -63,10 +63,15 @@ func test_screen_toggle_limit_and_start() -> void:
 	var r: Rect2 = s.go_button.get_global_rect()
 	for id in s.tiles:
 		assert_false(s.tiles[id].get_global_rect().intersects(r), "출진 버튼과 카드가 안 겹침")
+	# 진짜로 장면을 바꾸면 GUT 화면 뒤에 17판이 혼자 돌다가 져서 결과 창이 다음 테스트의 탭을 막음(2026-11-24) — 경로만 받음
+	var went := []
+	SceneFader.change_fn = func(path: String): went.append(path)
 	s.start()
 	assert_eq(Array(GameState.selected_cards).size(), mx)
 	assert_true(Array(GameState.selected_cards).has(outside), "고른 카드로 출진")
 	await wait_seconds(0.6)
+	SceneFader.change_fn = SceneFader._change_scene
+	assert_eq(went, [GameState.BATTLE_SCENE], "출진 → 전투")
 
 
 func test_battle_uses_chosen_cards_and_bar_fits() -> void:
