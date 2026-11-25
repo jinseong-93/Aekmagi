@@ -932,6 +932,59 @@
                 "spin"
               ]
             }
+          },
+          "battle": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "floor",
+              "floor_foot_frac",
+              "wall",
+              "gate",
+              "gate_overhang_frac",
+              "gate_mist_frac",
+              "bar_shadow_px",
+              "bar_shadow_alpha",
+              "gate_door_frac"
+            ],
+            "properties": {
+              "floor": {
+                "type": "string",
+                "pattern": "^res://.+\\.png$"
+              },
+              "floor_foot_frac": {
+                "type": "number",
+                "minimum": 0
+              },
+              "wall": {
+                "type": "string",
+                "pattern": "^res://.+\\.png$"
+              },
+              "gate": {
+                "type": "string",
+                "pattern": "^res://.+\\.png$"
+              },
+              "gate_overhang_frac": {
+                "type": "number",
+                "minimum": 0
+              },
+              "gate_mist_frac": {
+                "type": "number",
+                "minimum": 0
+              },
+              "bar_shadow_px": {
+                "type": "number",
+                "minimum": 0
+              },
+              "bar_shadow_alpha": {
+                "type": "number",
+                "minimum": 0
+              },
+              "gate_door_frac": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
           }
         }
       }
