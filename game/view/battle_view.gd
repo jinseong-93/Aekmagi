@@ -114,7 +114,8 @@ func _draw() -> void:
 	var g := lay.grid_rect()
 	var spawn_x := g.end.x
 	if not layers.is_empty():
-		draw_texture_rect(_floor_texture, floor_rect(_floor_texture.get_size(), vp, lay.grid_top(), float(layers["floor_foot_frac"])), false)
+		for part in floor_parts(_floor_texture.get_size(), vp, lay.grid_top(), layers):
+			draw_texture_rect_region(_floor_texture, part[1], part[0])
 	elif _bg_texture != null:
 		draw_texture_rect(_bg_texture, _bg_rect(), false)
 	else:
@@ -181,12 +182,23 @@ static func stone_wall_rect(layout: BattleLayout, full: bool = false) -> Rect2:
 	return Rect2(w.position.x, top, w.size.x, layout.viewport_size.y - top)
 
 
-## 바닥 그림(위쪽에 뒷담 띠)을 놓을 자리: 뒷담 아래 끝(foot_frac)이 첫 줄 위(grid_top)에 오고, 화면 가로와 아래를 다 덮는다.
-## 비율은 그대로(가로가 남으면 오른쪽이 잘림 — 워터마크가 있는 쪽). 2026-11-25
-static func floor_rect(tex_size: Vector2, vp: Vector2, grid_top: float, foot_frac: float) -> Rect2:
-	var s := maxf(vp.x / tex_size.x, (vp.y - grid_top) / (tex_size.y * (1.0 - foot_frac)))
-	var size := tex_size * s
-	return Rect2(0, grid_top - foot_frac * size.y, size.x, size.y)
+## 바닥 그림(위쪽에 뒷담 띠)을 나눠 그릴 조각들: [[그림 속 영역, 화면 영역], …]. 2026-11-25
+## - 뒷담 띠(그림 위 ~ foot_frac): 첫 줄 바로 위 band_px 높이에 — 위아래로 눌러 카드바 바로 아래에 초가까지 보이게
+##   (사용자: 왼쪽 위 모서리 "먼가 어색해보여" → 뒷담도 같은 초가 돌담으로, 초가가 카드바에 안 가리게)
+## - 바닥(foot_frac ~ 아래): 첫 줄 위 ~ 화면 아래. 무늬 없는 흙이라 늘려도 티가 안 남
+## - 그 위(세로가 긴 화면): 그림 맨 위 하늘 한 줄을 늘려 채움
+## 가로는 그림 왼쪽 use_frac만 씀(오른쪽 끝 워터마크 빼기).
+static func floor_parts(tex_size: Vector2, vp: Vector2, grid_top: float, b: Dictionary) -> Array:
+	var foot := tex_size.y * float(b["floor_foot_frac"])
+	var w := tex_size.x * float(b["floor_use_frac"])
+	var band_top := grid_top - float(b["floor_band_px"])
+	var parts := [
+		[Rect2(0, 0, w, foot), Rect2(0, band_top, vp.x, grid_top - band_top)],
+		[Rect2(0, foot, w, tex_size.y - foot), Rect2(0, grid_top, vp.x, vp.y - grid_top)],
+	]
+	if band_top > 0.0:
+		parts.append([Rect2(0, 0, w, 2), Rect2(0, 0, vp.x, band_top)])
+	return parts
 
 
 ## 오른쪽 입구 그림을 놓을 자리: 카드바 바로 아래부터 화면 아래까지, 오른쪽 끝에 붙임.

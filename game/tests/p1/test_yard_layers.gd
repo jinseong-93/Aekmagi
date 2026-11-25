@@ -18,14 +18,28 @@ func _folk() -> Dictionary:
 func test_floor_covers_screen_and_back_wall_ends_at_grid() -> void:
 	var b := _folk()
 	var tex: Texture2D = load(b["floor"])
+	var bar := float(DataDB.layout["card_bar_px"])
 	for vp in VPS:
 		var lay := _lay(vp)
-		var r := BattleView.floor_rect(tex.get_size(), vp, lay.grid_top(), float(b["floor_foot_frac"]))
-		assert_lte(r.position.x, 0.0)
-		assert_gte(r.end.x, vp.x - 0.5, "%s 가로를 다 덮음" % vp)
-		assert_gte(r.end.y, vp.y - 0.5, "%s 아래를 다 덮음" % vp)
-		assert_almost_eq(r.position.y + r.size.y * float(b["floor_foot_frac"]), lay.grid_top(), 0.5, "%s 뒷담 아래 끝 = 첫 줄 위" % vp)
-		assert_almost_eq(r.size.x / r.size.y, tex.get_size().x / tex.get_size().y, 0.01, "비율 그대로")
+		var parts := BattleView.floor_parts(tex.get_size(), vp, lay.grid_top(), b)
+		var band: Rect2 = parts[0][1]
+		var ground: Rect2 = parts[1][1]
+		assert_almost_eq(band.end.y, lay.grid_top(), 0.5, "%s 뒷담 아래 끝 = 첫 줄 위" % vp)
+		assert_almost_eq(ground.position.y, lay.grid_top(), 0.5)
+		assert_almost_eq(ground.end.y, vp.y, 0.5, "%s 바닥이 화면 아래까지" % vp)
+		var top := 0.0
+		for p in parts:
+			var d: Rect2 = p[1]
+			assert_almost_eq(d.position.x, 0.0, 0.5)
+			assert_almost_eq(d.size.x, vp.x, 0.5, "%s 가로를 다 덮음" % vp)
+			top = minf(top, d.position.y)
+			var src: Rect2 = p[0]
+			assert_lte(src.end.x, tex.get_size().x * float(b["floor_use_frac"]) + 0.5, "오른쪽 끝(워터마크)은 안 씀")
+		assert_almost_eq(top, 0.0, 0.5, "%s 위까지 빈틈 없음" % vp)
+	# 16:9: 뒷담 띠 위 끝이 카드바 바로 밑(초가가 카드바에 다 가리지 않음)
+	var lay := _lay(Vector2(1920, 1080))
+	var band_top: float = BattleView.floor_parts(tex.get_size(), Vector2(1920, 1080), lay.grid_top(), b)[0][1].position.y
+	assert_between(band_top, bar - 30.0, bar, "뒷담 띠가 카드바 바로 밑에서 시작")
 
 
 func test_gate_at_right_edge_and_clear_of_cells() -> void:
