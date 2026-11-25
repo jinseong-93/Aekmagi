@@ -305,14 +305,31 @@ def import_char(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
     return report
 
 
+def soft_chroma_key(img: Image.Image, lo: float, hi: float) -> Image.Image:
+    """초록 배경을 "초록이 얼마나 짙은가"로 부드럽게 지운다: 초록 기운(G - max(R, B))이 lo 이하면 불투명, hi 이상이면 투명.
+    그 사이(문 사이 어둠이 초록으로 번진 곳)는 반투명 그림자로 남고, 초록 기운은 뺀다(디스필). 판 배경 조각용(2026-11-25 입구)."""
+    rgb = np.asarray(img.convert("RGB")).astype(np.float32)
+    g_cap = np.maximum(rgb[..., 0], rgb[..., 2])
+    excess = np.clip(rgb[..., 1] - g_cap, 0.0, 255.0)
+    alpha = np.clip(1.0 - (excess - lo) / (hi - lo), 0.0, 1.0)
+    rgb[..., 1] = np.minimum(rgb[..., 1], g_cap)
+    out = np.dstack([rgb, alpha * 255.0]).round().clip(0, 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
 def import_bg(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
     report = Report(src.stem)
+    opts = char_options(src.stem)
     img = Image.open(src).convert("RGB")
     report.src_size = img.size
     report.method = "배경(크기만 맞춤)"
-    if img.width / img.height < float(cfg["bg_min_aspect"]):
+    if opts.get("soft_key"):
+        # 판 배경 조각(입구 등): 초록 배경을 지운 세로 그림 — 넓은 배경이 아니라서 비율 검사는 하지 않음
+        img = soft_chroma_key(img, float(opts["soft_key"][0]), float(opts["soft_key"][1]))
+        report.method += " + 초록 배경 부드럽게 지우기"
+    elif img.width / img.height < float(cfg["bg_min_aspect"]):
         report.warnings.append(f"가로세로 비율 {img.width / img.height:.2f} < {cfg['bg_min_aspect']} — 긴 폰에서 빈 곳이 생김")
-    h = int(cfg["bg_height_px"])
+    h = int(opts.get("height", cfg["bg_height_px"]))
     if img.height < h:
         report.warnings.append(f"원본 높이 {img.height}px < {h}px — 늘려서 흐려짐")
     out = img.resize((round(img.width * h / img.height), h), Image.LANCZOS)

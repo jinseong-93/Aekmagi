@@ -183,6 +183,9 @@
   "yard2_fx": {"thorn_color": "#f3e3b8", "salt_color": "#ffffff", "salt_grains": 9, "salt_sec": 0.45, "count_text": "하나, 둘, 셋…", "count_color": "#fff1d0", "steal_text": "부적 -%d", "steal_color": "#ff6b5a", "hop_sec": 0.35, "hop_arc_px": 40, "dust_color": "#b9ae9a"},
   "yards": {
     "folk": {"name": "해질녘 마당", "bg": "yard_folk", "gate_frac": 0.709, "usable_frac": 0.94,
+      "battle": {"floor": "res://assets/bg/floor_folk.png", "floor_foot_frac": 0.33, "wall": "res://assets/ui/wall_folk.png",
+        "gate": "res://assets/bg/gate_folk.png", "gate_overhang_frac": 0.07, "gate_mist_frac": 0.7, "gate_door_frac": 0.4,
+        "bar_shadow_px": 28, "bar_shadow_alpha": 0.35},
       "ambient": [
         {"amount": 34, "lifetime": 9.0, "size_px": 8, "color": "#ffe2a8", "alpha": 0.7, "vel": [10, -6], "spread": 14, "blink": false, "spin": 0},
         {"amount": 9, "lifetime": 11.0, "size_px": 11, "color": "#d9773a", "alpha": 0.9, "vel": [-14, 22], "spread": 10, "blink": false, "spin": 2.5}

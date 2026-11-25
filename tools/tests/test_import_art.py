@@ -140,6 +140,19 @@ class ImportArtTest(unittest.TestCase):
         self.assertEqual(out.shape[:2], (200, 40))
         self.assertTrue(np.array_equal(out[0], out[-1]), "위·아래 끝이 같음")
 
+    def test_soft_chroma_key_keeps_art_and_fades_shadow(self):
+        # 판 배경 조각(입구): 순수 초록은 투명, 그림은 불투명, 초록으로 번진 어둠은 반투명 그림자로 남고 초록 기운이 빠진다
+        img = Image.new("RGB", (30, 10), (0, 255, 0))
+        for x in range(10):
+            for y in range(10):
+                img.putpixel((x, y), (120, 80, 50))            # 나무 문
+                img.putpixel((x + 10, y), (40, 120, 40))       # 초록으로 번진 어둠
+        out = np.asarray(import_art.soft_chroma_key(img, 20, 140))
+        self.assertEqual(out[5, 25, 3], 0, "순수 초록은 투명")
+        self.assertEqual(out[5, 5, 3], 255, "그림은 불투명")
+        self.assertTrue(0 < out[5, 15, 3] < 255, "번진 어둠은 반투명")
+        self.assertLessEqual(out[5, 15, 1], max(out[5, 15, 0], out[5, 15, 2]), "초록 기운이 빠짐")
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)

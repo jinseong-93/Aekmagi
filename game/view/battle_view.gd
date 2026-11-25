@@ -17,6 +17,11 @@ var _views := {}            # uid → Node2D
 var _selected_card := ""
 var _bg_texture: Texture2D
 var _wall_texture: Texture2D   # 돌담 그림(layout scene.stone_wall.texture). 없으면 코드로 돌을 그림
+## 판 화면 배경 조각(2026-11-25 사용자: "위쪽 풍경대신에 왼쪽과 오른쪽 으로 구분하는거지" → "이 방향으로 가자"):
+## 마당에 yards.<마당>.battle이 있으면 통그림 대신 바닥(+뒷담 띠) · 왼쪽 담 · 오른쪽 입구를 따로 그린다. 그림이 없으면 통그림.
+var layers: Dictionary = {}   # yard["battle"](조각 그림이 다 있을 때만)
+var _floor_texture: Texture2D
+var _gate_texture: Texture2D
 var lane_warning: LaneWarningView   # 줄 위험 경고(바닥 띠라 캐릭터보다 뒤)
 
 const BG_PATH := "res://assets/bg/yard_folk.png"   # 민속촌 마당(2026-11-08). 원본 art_raw/bg/yard_folk.png — 메뉴 화면들의 배경
@@ -44,6 +49,12 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	if ResourceLoader.exists(yard_bg_path(yard)):
 		_bg_texture = load(yard_bg_path(yard))
 	var wall_path: String = lay.L["scene"]["stone_wall"].get("texture", "")
+	var b: Dictionary = yard.get("battle", {})
+	if not b.is_empty() and ResourceLoader.exists(b["floor"]) and ResourceLoader.exists(b["gate"]) and ResourceLoader.exists(b["wall"]):
+		layers = b
+		_floor_texture = load(b["floor"])
+		_gate_texture = load(b["gate"])
+		wall_path = b["wall"]   # 마당의 담(돌담 기본 그림 대신)
 	if wall_path != "" and ResourceLoader.exists(wall_path):
 		_wall_texture = load(wall_path)
 	_build_gate_mist()   # 캐릭터보다 뒤
@@ -102,7 +113,9 @@ func _draw() -> void:
 	var vp := lay.viewport_size
 	var g := lay.grid_rect()
 	var spawn_x := g.end.x
-	if _bg_texture != null:
+	if not layers.is_empty():
+		draw_texture_rect(_floor_texture, floor_rect(_floor_texture.get_size(), vp, lay.grid_top(), float(layers["floor_foot_frac"])), false)
+	elif _bg_texture != null:
 		draw_texture_rect(_bg_texture, _bg_rect(), false)
 	else:
 		# 그림이 없을 때(그레이박스): 왼쪽 노을빛 → 오른쪽 보라 안개 (세로 띠로 근사)
@@ -140,9 +153,19 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, lay.cell * 0.42, Color(puddle_c, 0.55))
 		draw_circle(Vector2(-lay.cell * 0.1, -lay.cell * 0.06), lay.cell * 0.18, Color(puddle_c.lightened(0.5), 0.45))
 		draw_set_transform(Vector2.ZERO)
+	# 오른쪽 입구(잡귀가 들어오는 대문): 칸보다 위, 캐릭터보다 뒤
+	if not layers.is_empty():
+		draw_texture_rect(_gate_texture, _gate_rect(), false)
 	# 담장: 돌담(둥근 돌을 엇갈려 쌓고 위에 짚 이엉) + 마당 쪽 그림자
 	var w := lay.wall_rect()
-	_draw_stone_wall(stone_wall_rect(lay), sc["stone_wall"])
+	_draw_stone_wall(stone_wall_rect(lay, not layers.is_empty()), sc["stone_wall"])
+	# 카드바 아래 그림자: 담·입구·뒷담 띠가 카드바 밑으로 들어가 보이게(조각 배경일 때)
+	if not layers.is_empty():
+		var top := float(lay.L["card_bar_px"])
+		var sh := float(layers["bar_shadow_px"])
+		var dark := Color(0, 0, 0, float(layers["bar_shadow_alpha"]))
+		draw_polygon(PackedVector2Array([Vector2(0, top), Vector2(vp.x, top), Vector2(vp.x, top + sh), Vector2(0, top + sh)]),
+			PackedColorArray([dark, dark, Color(dark, 0.0), Color(dark, 0.0)]))
 	# 패배한 줄 강조
 	if sim.result == BattleSim.Result.LOST and sim.breached_row >= 0:
 		var lane := Rect2(w.position.x, lay.grid_top() + sim.breached_row * lay.cell, g.end.x - w.position.x, lay.cell)
@@ -151,10 +174,33 @@ func _draw() -> void:
 
 
 ## 돌담이 차지하는 곳: 담장 칸 폭, 첫 줄보다 조금 위(풍경 띠로 솟음)부터 화면 아래까지.
-static func stone_wall_rect(layout: BattleLayout) -> Rect2:
+## 조각 배경(full)이면 카드바 바로 아래부터 — 뒷담 띠를 덮어 모서리를 담이 차지한다(짚 이엉 머리 없음).
+static func stone_wall_rect(layout: BattleLayout, full: bool = false) -> Rect2:
 	var w := layout.wall_rect()
-	var top := w.position.y - float(layout.L["scene"]["stone_wall"]["top_rise_px"])
+	var top := float(layout.L["card_bar_px"]) if full else w.position.y - float(layout.L["scene"]["stone_wall"]["top_rise_px"])
 	return Rect2(w.position.x, top, w.size.x, layout.viewport_size.y - top)
+
+
+## 바닥 그림(위쪽에 뒷담 띠)을 놓을 자리: 뒷담 아래 끝(foot_frac)이 첫 줄 위(grid_top)에 오고, 화면 가로와 아래를 다 덮는다.
+## 비율은 그대로(가로가 남으면 오른쪽이 잘림 — 워터마크가 있는 쪽). 2026-11-25
+static func floor_rect(tex_size: Vector2, vp: Vector2, grid_top: float, foot_frac: float) -> Rect2:
+	var s := maxf(vp.x / tex_size.x, (vp.y - grid_top) / (tex_size.y * (1.0 - foot_frac)))
+	var size := tex_size * s
+	return Rect2(0, grid_top - foot_frac * size.y, size.x, size.y)
+
+
+## 오른쪽 입구 그림을 놓을 자리: 카드바 바로 아래부터 화면 아래까지, 오른쪽 끝에 붙임.
+## 그림 아래 끝(overhang_frac)은 화면 밖으로 내린다(워터마크 가림). 세로가 긴 화면에선 그림이 커져 문짝 끝(그림 폭 × door_frac)이
+## 칸에 닿으므로, 그만큼 오른쪽으로 밀어 담 일부를 화면 밖으로 보낸다. 2026-11-25
+static func gate_rect(tex_size: Vector2, vp: Vector2, top: float, overhang_frac: float, grid_end_x: float, door_frac: float) -> Rect2:
+	var h := (vp.y - top) / (1.0 - overhang_frac)
+	var w := tex_size.x * h / tex_size.y
+	return Rect2(maxf(vp.x - w, grid_end_x - w * door_frac), top, w, h)
+
+
+func _gate_rect() -> Rect2:
+	return gate_rect(_gate_texture.get_size(), lay.viewport_size, float(lay.L["card_bar_px"]), float(layers["gate_overhang_frac"]),
+		lay.grid_rect().end.x, float(layers["gate_door_frac"]))
 
 
 ## 돌 배치(화면 전용, 늘 같은 모양): 줄마다 반 개씩 엇갈리고 폭은 정해진 범위에서 고르게 섞음.
@@ -203,7 +249,8 @@ func _draw_stone_wall(rect: Rect2, cfg: Dictionary) -> void:
 			draw_texture_rect(_wall_texture, r, false)
 	else:
 		_draw_code_stones(rect, cfg, outline)
-	_draw_wall_cap(rect, cfg, outline)
+	if layers.is_empty():
+		_draw_wall_cap(rect, cfg, outline)   # 조각 배경의 담은 카드바 밑까지 이어져 머리(이엉)가 없음
 
 
 ## 돌담 그림을 담 폭에 맞춰 위에서부터 화면 아래까지 이어 놓을 칸들(마지막 칸은 화면 밖으로 넘쳐도 됨).
@@ -278,7 +325,10 @@ func _bg_rect() -> Rect2:
 func _build_gate_mist() -> void:
 	var cfg: Dictionary = lay.L["scene"]["gate_mist"]
 	var gate_x := lay.x_to_px(float(sim.balance["lane"]["spawn_x_cells"]))
-	if _bg_texture != null:
+	if not layers.is_empty():
+		var gr := _gate_rect()
+		gate_x = gr.position.x + gr.size.x * float(layers["gate_mist_frac"])   # 열린 문 사이
+	elif _bg_texture != null:
 		var r := _bg_rect()
 		gate_x = r.position.x + r.size.x * float(yard["gate_frac"])
 	var g := lay.grid_rect()

@@ -1,0 +1,83 @@
+extends GutTest
+## QA: yard_layers_frame_yard — 조각 배경이 있는 마당(마당 1)은 판 화면을 바닥(+뒷담 띠)·왼쪽 담·오른쪽 입구로 그린다:
+## 바닥은 화면을 다 덮고 뒷담 아래 끝이 첫 줄 위에 오며, 입구는 카드바 밑~화면 아래·오른쪽 끝에 붙고 칸을 가리지 않으며,
+## 담은 카드바 밑까지 올라가 모서리를 덮는다. 그림은 판을 그리기 전에 미리 불러 둔다. 조각이 없는 마당은 통그림 그대로.
+## (2026-11-25 사용자: "위쪽 풍경대신에 왼쪽과 오른쪽 으로 구분하는거지" → "이 방향으로 가자")
+
+const VPS := [Vector2(1920, 1080), Vector2(2340, 1080), Vector2(1920, 1440)]
+
+
+func _lay(vp: Vector2) -> BattleLayout:
+	return BattleLayout.new(DataDB.layout, int(DataDB.balance["grid"]["rows"]), int(DataDB.balance["grid"]["cols"]), vp, 0.0)
+
+
+func _folk() -> Dictionary:
+	return DataDB.layout["yards"]["folk"]["battle"]
+
+
+func test_floor_covers_screen_and_back_wall_ends_at_grid() -> void:
+	var b := _folk()
+	var tex: Texture2D = load(b["floor"])
+	for vp in VPS:
+		var lay := _lay(vp)
+		var r := BattleView.floor_rect(tex.get_size(), vp, lay.grid_top(), float(b["floor_foot_frac"]))
+		assert_lte(r.position.x, 0.0)
+		assert_gte(r.end.x, vp.x - 0.5, "%s 가로를 다 덮음" % vp)
+		assert_gte(r.end.y, vp.y - 0.5, "%s 아래를 다 덮음" % vp)
+		assert_almost_eq(r.position.y + r.size.y * float(b["floor_foot_frac"]), lay.grid_top(), 0.5, "%s 뒷담 아래 끝 = 첫 줄 위" % vp)
+		assert_almost_eq(r.size.x / r.size.y, tex.get_size().x / tex.get_size().y, 0.01, "비율 그대로")
+
+
+func test_gate_at_right_edge_and_clear_of_cells() -> void:
+	var b := _folk()
+	var tex: Texture2D = load(b["gate"])
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	# 그림에서 불투명한 가장 왼쪽 x(문짝 끝)
+	var left := img.get_width()
+	for x in img.get_width():
+		for y in range(0, img.get_height(), 4):
+			if img.get_pixel(x, y).a > 0.5:
+				left = x
+				break
+		if left < img.get_width():
+			break
+	for vp in VPS:
+		var lay := _lay(vp)
+		var r := BattleView.gate_rect(tex.get_size(), vp, float(DataDB.layout["card_bar_px"]), float(b["gate_overhang_frac"]),
+			lay.grid_rect().end.x, float(b["gate_door_frac"]))
+		assert_gte(r.end.x, vp.x - 0.5, "%s 오른쪽 끝까지(세로가 긴 화면에선 밖으로 넘침)" % vp)
+		assert_lte(float(b["gate_door_frac"]), float(left) / img.get_width(), "door_frac이 실제 문짝 끝보다 오른쪽이 아님")
+		assert_almost_eq(r.position.y, float(DataDB.layout["card_bar_px"]), 0.5, "%s 카드바 바로 아래부터" % vp)
+		assert_gt(r.end.y, vp.y, "%s 아래 끝(워터마크)은 화면 밖" % vp)
+		var opaque_x := r.position.x + left * r.size.x / img.get_width()
+		assert_gte(opaque_x, lay.grid_rect().end.x, "%s 문짝이 칸을 가리지 않음" % vp)
+
+
+func test_wall_reaches_card_bar() -> void:
+	for vp in VPS:
+		var lay := _lay(vp)
+		var r := BattleView.stone_wall_rect(lay, true)
+		assert_almost_eq(r.position.y, float(DataDB.layout["card_bar_px"]), 0.5)
+		assert_lte(r.end.x, lay.grid_rect().position.x + 0.5, "담이 칸을 안 가림")
+		assert_almost_eq(r.end.y, vp.y, 0.5)
+
+
+func test_battle_loads_layers_for_folk_only() -> void:
+	SaveManager.data["tutorial_done"] = true
+	for pair in [["stage_02", true], ["stage_11", false]]:
+		GameState.clear()
+		GameState.current_stage_id = pair[0]
+		var bt: Node2D = load("res://scenes/battle.tscn").instantiate()
+		add_child_autofree(bt)
+		await wait_process_frames(1)
+		var v: BattleView = bt.view
+		assert_eq(not v.layers.is_empty(), pair[1], "%s 조각 배경인가" % pair[0])
+		if pair[1]:
+			assert_not_null(v._floor_texture, "바닥을 미리 불러 둠")
+			assert_not_null(v._gate_texture, "입구를 미리 불러 둠")
+			assert_eq(v._wall_texture.resource_path, _folk()["wall"], "마당의 담 그림")
+		else:
+			assert_not_null(v._bg_texture, "조각이 없는 마당은 통그림")
+		bt.free()
