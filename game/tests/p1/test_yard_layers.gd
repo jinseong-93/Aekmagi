@@ -15,8 +15,21 @@ func _folk() -> Dictionary:
 	return DataDB.layout["yards"]["folk"]["battle"]
 
 
+## 조각 배경이 있는 모든 마당
+func _all_layers() -> Array:
+	var out := []
+	for y in DataDB.layout["yards"]:
+		if DataDB.layout["yards"][y].has("battle"):
+			out.append(DataDB.layout["yards"][y]["battle"])
+	return out
+
+
 func test_floor_covers_screen_and_back_wall_ends_at_grid() -> void:
-	var b := _folk()
+	for b in _all_layers():
+		_check_floor(b)
+
+
+func _check_floor(b: Dictionary) -> void:
 	var tex: Texture2D = load(b["floor"])
 	var bar := float(DataDB.layout["card_bar_px"])
 	for vp in VPS:
@@ -44,7 +57,11 @@ func test_floor_covers_screen_and_back_wall_ends_at_grid() -> void:
 
 
 func test_gate_at_right_edge_and_clear_of_cells() -> void:
-	var b := _folk()
+	for b in _all_layers():
+		_check_gate(b)
+
+
+func _check_gate(b: Dictionary) -> void:
 	var tex: Texture2D = load(b["gate"])
 	var img := tex.get_image()
 	if img.is_compressed():
@@ -79,23 +96,32 @@ func test_wall_reaches_card_bar() -> void:
 		assert_almost_eq(r.end.y, vp.y, 0.5)
 
 
-func test_battle_loads_layers_for_folk_only() -> void:
+func test_battle_loads_layers_and_falls_back() -> void:
 	SaveManager.data["tutorial_done"] = true
-	for pair in [["stage_02", true], ["stage_11", false]]:
+	for pair in [["stage_02", "folk"], ["stage_11", "shrine"]]:
 		GameState.clear()
 		GameState.current_stage_id = pair[0]
 		var bt: Node2D = load("res://scenes/battle.tscn").instantiate()
 		add_child_autofree(bt)
 		await wait_process_frames(1)
 		var v: BattleView = bt.view
-		assert_eq(not v.layers.is_empty(), pair[1], "%s 조각 배경인가" % pair[0])
-		if pair[1]:
-			assert_not_null(v._floor_texture, "바닥을 미리 불러 둠")
-			assert_not_null(v._gate_texture, "입구를 미리 불러 둠")
-			assert_eq(v._wall_texture.resource_path, _folk()["wall"], "마당의 담 그림")
-		else:
-			assert_not_null(v._bg_texture, "조각이 없는 마당은 통그림")
+		assert_false(v.layers.is_empty(), "%s 조각 배경" % pair[0])
+		assert_not_null(v._floor_texture, "바닥을 미리 불러 둠")
+		assert_not_null(v._gate_texture, "입구를 미리 불러 둠")
+		assert_eq(v._wall_texture.resource_path, DataDB.layout["yards"][pair[1]]["battle"]["wall"], "마당의 담 그림")
 		bt.free()
+	# 조각이 없는 마당(마당 3처럼 그림이 아직 없음)은 통그림
+	var saved: Dictionary = DataDB.layout["yards"]["shrine"]["battle"]
+	DataDB.layout["yards"]["shrine"].erase("battle")
+	GameState.clear()
+	GameState.current_stage_id = "stage_11"
+	var b2: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(b2)
+	await wait_process_frames(1)
+	assert_true(b2.view.layers.is_empty())
+	assert_not_null(b2.view._bg_texture, "조각이 없는 마당은 통그림")
+	b2.free()
+	DataDB.layout["yards"]["shrine"]["battle"] = saved
 
 
 ## QA: gate_fx_big_wave — 큰 웨이브 경고에 입구가 덜컹이다(rattle_px 안에서) 정확히 제자리로 돌아오고, 짙은 안개가 몰려나왔다 걷히며,
@@ -139,11 +165,14 @@ func test_gate_fx_big_wave() -> void:
 
 func test_gate_fx_absent_without_layers() -> void:
 	SaveManager.data["tutorial_done"] = true
+	var saved: Dictionary = DataDB.layout["yards"]["shrine"]["battle"]
+	DataDB.layout["yards"]["shrine"].erase("battle")
 	GameState.clear()
 	GameState.current_stage_id = "stage_11"
 	var bt: Node2D = load("res://scenes/battle.tscn").instantiate()
 	add_child_autofree(bt)
 	await wait_process_frames(2)
+	DataDB.layout["yards"]["shrine"]["battle"] = saved
 	assert_null(bt.view.gate_sprite)
 	assert_true(bt.hud.gate_fog, "조각 배경이 없는 마당은 예전 안개 그대로")
 	bt.sim.big_wave_warning.emit("백귀야행이 몰려온다!")
