@@ -193,6 +193,10 @@
         {"amount": 9, "lifetime": 11.0, "size_px": 11, "color": "#d9773a", "alpha": 0.9, "vel": [-14, 22], "spread": 10, "blink": false, "spin": 2.5}
       ]},
     "shrine": {"name": "산속 서낭당", "bg": "shrine", "gate_frac": 0.71, "usable_frac": 0.94,
+      "battle": {"floor": "res://assets/bg/floor_shrine.png", "floor_foot_frac": 0.3, "floor_band_px": 104, "floor_band_under_bar_px": 14, "floor_use_frac": 0.9,
+        "wall": "res://assets/ui/wall_shrine.png",
+        "gate": "res://assets/bg/gate_shrine.png", "gate_overhang_frac": 0.07, "gate_mist_frac": 0.68, "gate_door_frac": 0.24,
+        "bar_shadow_px": 28, "bar_shadow_alpha": 0.35},
       "ambient": [
         {"amount": 26, "lifetime": 7.0, "size_px": 12, "color": "#eaffa0", "alpha": 0.95, "vel": [4, -5], "spread": 12, "blink": true, "spin": 0},
         {"amount": 18, "lifetime": 10.0, "size_px": 7, "color": "#cfe0ff", "alpha": 0.5, "vel": [-8, -3], "spread": 8, "blink": false, "spin": 0}
