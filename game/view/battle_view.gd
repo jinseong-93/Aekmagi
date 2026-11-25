@@ -26,7 +26,7 @@ var _gate_texture: Texture2D
 ## 그리기만 하고 판정과 무관. 조각 배경(입구 그림)이 있는 마당만.
 var gate_sprite: Sprite2D   # 오른쪽 입구(덜컹일 때 움직임). 없으면 null
 var gate_rest := Vector2.ZERO
-var gate_surge: Polygon2D   # 큰 웨이브 때 짙어지는 안개(평소엔 투명)
+var gate_surge: Node2D   # 큰 웨이브 때 짙어지는 안개(평소엔 투명)
 var _puff_tex: GradientTexture2D
 var lane_warning: LaneWarningView   # 줄 위험 경고(바닥 띠라 캐릭터보다 뒤)
 
@@ -424,6 +424,9 @@ func _build_gate_mist() -> void:
 	var vp := lay.viewport_size
 	var c := Color(Color.html(cfg["color"]), float(cfg["alpha"]))
 	var clear := Color(c, 0.0)
+	if not layers.is_empty():
+		_build_soft_mists(gate_x, c, cfg)
+		return
 	var mist := Polygon2D.new()
 	mist.name = "GateMist"
 	# 왼쪽(투명) → 문(짙음) → 오른쪽 끝(짙음). 위·아래 가장자리는 조금 옅게
@@ -432,20 +435,48 @@ func _build_gate_mist() -> void:
 	var edge := Color(c, c.a * 0.55)
 	mist.vertex_colors = PackedColorArray([clear, edge, edge, edge, c, clear])
 	add_child(mist)
-	# 큰 웨이브 때만 보이는 짙은 안개(같은 모양, 더 멀리) — 평소엔 투명
-	gate_surge = Polygon2D.new()
-	gate_surge.name = "GateSurge"
-	var x1 := gate_x - float(cfg["reach_px"]) * 1.6
-	gate_surge.polygon = PackedVector2Array([Vector2(x1, top), Vector2(gate_x, top), Vector2(vp.x, top),
-		Vector2(vp.x, g.end.y), Vector2(gate_x, g.end.y), Vector2(x1, g.end.y)])
-	var sc := Color(c, 1.0)
-	gate_surge.vertex_colors = PackedColorArray([Color(sc, 0.0), sc, sc, sc, sc, Color(sc, 0.0)])
-	gate_surge.modulate.a = 0.0
-	add_child(gate_surge)
+	_breathe(mist, cfg)
+
+
+func _breathe(mist: CanvasItem, cfg: Dictionary) -> void:
 	var t := mist.create_tween().set_loops()
 	var half := float(cfg["breath_sec"]) * 0.5
 	t.tween_property(mist, "modulate:a", float(cfg["breath_min"]), half).set_trans(Tween.TRANS_SINE)
 	t.tween_property(mist, "modulate:a", 1.0, half).set_trans(Tween.TRANS_SINE)
+
+
+## 조각 배경(입구 그림)의 안개: 가장자리가 없는 부드러운 타원(오른쪽 끝 가운데가 가장 짙음)으로, 카드바 밑~화면 아래를 덮는다.
+## 바닥이 밝은 흙이라 띠 모양 안개의 가로 경계선이 보였음(2026-11-25 대문 연출 화면 확인). 평소 안개 + 큰 웨이브 때 짙은 안개.
+func _build_soft_mists(gate_x: float, c: Color, cfg: Dictionary) -> void:
+	var vp := lay.viewport_size
+	var top := float(lay.L["card_bar_px"])
+	var mist := _soft_mist("GateMist", gate_x - float(cfg["reach_px"]), top, c)
+	add_child(mist)
+	_breathe(mist, cfg)
+	gate_surge = _soft_mist("GateSurge", gate_x - float(cfg["reach_px"]) * 2.2, top, Color(c, 1.0))
+	gate_surge.modulate.a = 0.0
+	add_child(gate_surge)
+
+
+func _soft_mist(node_name: String, x_left: float, top: float, c: Color) -> Sprite2D:
+	var vp := lay.viewport_size
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	grad.colors = PackedColorArray([c, Color(c, c.a * 0.75), Color(c, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(1.0, 0.55)
+	tex.fill_to = Vector2(0.0, 0.55)
+	tex.width = 128
+	tex.height = 128
+	var sp := Sprite2D.new()
+	sp.name = node_name
+	sp.texture = tex
+	sp.centered = false
+	sp.position = Vector2(x_left, top)
+	sp.scale = Vector2((vp.x - x_left) / 128.0, (vp.y - top) / 128.0)
+	return sp
 
 
 ## 칸마다 고정된 -1~1 값(같은 칸은 항상 같음 — 화면용이라 시뮬레이션 RNG를 쓰지 않음).

@@ -111,6 +111,7 @@ func test_gate_fx_big_wave() -> void:
 	var v: BattleView = bt.view
 	var fx: Dictionary = DataDB.layout["scene"]["gate_fx"]
 	assert_not_null(v.gate_sprite, "입구가 노드로 있음")
+	assert_false(bt.hud.gate_fog, "예전 띠 모양 안개는 끔(가로 경계선이 보였음)")
 	var rest := v.gate_sprite.position
 	assert_almost_eq(v.gate_surge.modulate.a, 0.0, 0.001, "평소엔 짙은 안개 없음")
 	bt.sim.big_wave_warning.emit("백귀야행이 몰려온다!")
@@ -144,6 +145,7 @@ func test_gate_fx_absent_without_layers() -> void:
 	add_child_autofree(bt)
 	await wait_process_frames(2)
 	assert_null(bt.view.gate_sprite)
+	assert_true(bt.hud.gate_fog, "조각 배경이 없는 마당은 예전 안개 그대로")
 	bt.sim.big_wave_warning.emit("백귀야행이 몰려온다!")
 	await wait_process_frames(2)
 	assert_true(true, "조각 배경이 없어도 오류 없음")
