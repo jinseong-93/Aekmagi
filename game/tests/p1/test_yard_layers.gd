@@ -21,11 +21,12 @@ func test_floor_covers_screen_and_back_wall_ends_at_grid() -> void:
 	var bar := float(DataDB.layout["card_bar_px"])
 	for vp in VPS:
 		var lay := _lay(vp)
-		var parts := BattleView.floor_parts(tex.get_size(), vp, lay.grid_top(), b)
+		var parts := BattleView.floor_parts(tex.get_size(), vp, lay.grid_top(), bar, b)
 		var band: Rect2 = parts[0][1]
 		var ground: Rect2 = parts[1][1]
-		assert_almost_eq(band.end.y, lay.grid_top(), 0.5, "%s 뒷담 아래 끝 = 첫 줄 위" % vp)
-		assert_almost_eq(ground.position.y, lay.grid_top(), 0.5)
+		assert_lte(band.end.y, lay.grid_top() + 0.5, "%s 뒷담이 첫 줄을 안 가림" % vp)
+		assert_between(band.position.y, bar - 30.0, bar, "%s 뒷담 띠가 카드바 바로 밑에서 시작(위에 하늘 덩어리 없음)" % vp)
+		assert_almost_eq(ground.position.y, band.end.y, 0.5, "%s 뒷담 바로 아래부터 바닥" % vp)
 		assert_almost_eq(ground.end.y, vp.y, 0.5, "%s 바닥이 화면 아래까지" % vp)
 		var top := 0.0
 		for p in parts:
@@ -38,7 +39,7 @@ func test_floor_covers_screen_and_back_wall_ends_at_grid() -> void:
 		assert_almost_eq(top, 0.0, 0.5, "%s 위까지 빈틈 없음" % vp)
 	# 16:9: 뒷담 띠 위 끝이 카드바 바로 밑(초가가 카드바에 다 가리지 않음)
 	var lay := _lay(Vector2(1920, 1080))
-	var band_top: float = BattleView.floor_parts(tex.get_size(), Vector2(1920, 1080), lay.grid_top(), b)[0][1].position.y
+	var band_top: float = BattleView.floor_parts(tex.get_size(), Vector2(1920, 1080), lay.grid_top(), bar, b)[0][1].position.y
 	assert_between(band_top, bar - 30.0, bar, "뒷담 띠가 카드바 바로 밑에서 시작")
 
 

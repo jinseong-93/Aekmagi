@@ -947,7 +947,8 @@
               "bar_shadow_alpha",
               "gate_door_frac",
               "floor_band_px",
-              "floor_use_frac"
+              "floor_use_frac",
+              "floor_band_under_bar_px"
             ],
             "properties": {
               "floor": {
@@ -993,6 +994,10 @@
               "floor_use_frac": {
                 "type": "number",
                 "exclusiveMinimum": 0
+              },
+              "floor_band_under_bar_px": {
+                "type": "number",
+                "minimum": 0
               }
             }
           }
