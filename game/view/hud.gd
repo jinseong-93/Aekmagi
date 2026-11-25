@@ -430,7 +430,8 @@ func shake_talisman() -> void:
 func show_banner(text: String) -> void:
 	Haptics.buzz("big_wave", lay.L)
 	Audio.play_sfx("big_wave")
-	_thicken_gate_fog()
+	if gate_fog:
+		_thicken_gate_fog()
 	var band := ColorRect.new()
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	band.color = Color(0.08, 0.04, 0.12, 0.75)
@@ -454,6 +455,10 @@ func show_banner(text: String) -> void:
 
 
 ## 큰 웨이브: 대문 쪽(그리드 오른쪽 끝부터 화면 끝까지) 보라 안개가 짙어졌다 걷힘.
+## 조각 배경 마당은 BattleView의 부드러운 안개(gate_surge)가 대신하므로 끈다(battle.gd가 정함) — 이 띠는 가로 경계선이 보임.
+var gate_fog := true
+
+
 func _thicken_gate_fog() -> void:
 	var anim: Dictionary = lay.L["anim"]
 	var g := Gradient.new()

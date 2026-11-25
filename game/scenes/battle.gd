@@ -69,6 +69,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	ui.add_child(hud)
 	hud.setup(sim, lay)
+	hud.gate_fog = view.gate_surge == null   # 조각 배경 마당은 대문 안개를 BattleView가 그림
 	view.collect_target = hud.talisman_target()
 	hud.card_pressed.connect(_on_card_pressed)
 	hud.retry_pressed.connect(SceneFader.reload)

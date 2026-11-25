@@ -64,6 +64,8 @@
     "cell_seam": "#2e2117",
     "cell_seam_alpha": 0.2,
     "cell_place_alpha": 0.2,
+    "gate_fx": {"rattle_px": 6, "rattle_sec": 1.1, "rattle_steps": 12, "surge_alpha": 0.75, "surge_in_sec": 0.4, "surge_hold_sec": 1.6, "surge_out_sec": 1.2,
+      "puff_px": 150, "puff_alpha": 0.45, "puff_sec": 0.7, "puff_color": "#7a5cc0"},
     "gate_mist": {
       "color": "#6f52b0",
       "alpha": 0.42,
