@@ -22,6 +22,12 @@ var _wall_texture: Texture2D   # 돌담 그림(layout scene.stone_wall.texture).
 var layers: Dictionary = {}   # yard["battle"](조각 그림이 다 있을 때만)
 var _floor_texture: Texture2D
 var _gate_texture: Texture2D
+## 대문 연출(2026-11-25 사용자: "대문 연출 진행해줘"): 큰 웨이브 경고에 문이 덜컹이고 안개가 몰려나오며, 잡귀가 나올 때 문 앞에 안개가 훅.
+## 그리기만 하고 판정과 무관. 조각 배경(입구 그림)이 있는 마당만.
+var gate_sprite: Sprite2D   # 오른쪽 입구(덜컹일 때 움직임). 없으면 null
+var gate_rest := Vector2.ZERO
+var gate_surge: Polygon2D   # 큰 웨이브 때 짙어지는 안개(평소엔 투명)
+var _puff_tex: GradientTexture2D
 var lane_warning: LaneWarningView   # 줄 위험 경고(바닥 띠라 캐릭터보다 뒤)
 
 const BG_PATH := "res://assets/bg/yard_folk.png"   # 민속촌 마당(2026-11-08). 원본 art_raw/bg/yard_folk.png — 메뉴 화면들의 배경
@@ -57,7 +63,11 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 		wall_path = b["wall"]   # 마당의 담(돌담 기본 그림 대신)
 	if wall_path != "" and ResourceLoader.exists(wall_path):
 		_wall_texture = load(wall_path)
+	if not layers.is_empty():
+		_build_gate()   # 입구 그림은 노드로(덜컹 연출) — 안개보다 뒤
 	_build_gate_mist()   # 캐릭터보다 뒤
+	if not layers.is_empty():
+		_build_bar_shadow()   # 입구 위까지 덮도록 입구 다음에
 	# 마당의 공기(먼지·낙엽·반딧불): 칸 위를 천천히 떠다님, 캐릭터보다 뒤
 	var air := AmbientView.new()
 	air.name = "Ambient"
@@ -79,6 +89,7 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.smash_windup_started.connect(_on_smash_windup)
 	sim.smashed.connect(_on_smashed)
 	sim.spirit_spawned.connect(_on_spirit_spawned)
+	sim.big_wave_warning.connect(_on_big_wave_gate)
 	sim.spirit_hit.connect(_on_spirit_hit)
 	sim.spirit_died.connect(_on_spirit_died)
 	sim.spirit_died.connect(func(_s): Audio.play_sfx("spirit_die"))   # 분열(spirit_split)은 따로 split 소리
@@ -154,19 +165,9 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, lay.cell * 0.42, Color(puddle_c, 0.55))
 		draw_circle(Vector2(-lay.cell * 0.1, -lay.cell * 0.06), lay.cell * 0.18, Color(puddle_c.lightened(0.5), 0.45))
 		draw_set_transform(Vector2.ZERO)
-	# 오른쪽 입구(잡귀가 들어오는 대문): 칸보다 위, 캐릭터보다 뒤
-	if not layers.is_empty():
-		draw_texture_rect(_gate_texture, _gate_rect(), false)
 	# 담장: 돌담(둥근 돌을 엇갈려 쌓고 위에 짚 이엉) + 마당 쪽 그림자
 	var w := lay.wall_rect()
 	_draw_stone_wall(stone_wall_rect(lay, not layers.is_empty()), sc["stone_wall"])
-	# 카드바 아래 그림자: 담·입구·뒷담 띠가 카드바 밑으로 들어가 보이게(조각 배경일 때)
-	if not layers.is_empty():
-		var top := float(lay.L["card_bar_px"])
-		var sh := float(layers["bar_shadow_px"])
-		var dark := Color(0, 0, 0, float(layers["bar_shadow_alpha"]))
-		draw_polygon(PackedVector2Array([Vector2(0, top), Vector2(vp.x, top), Vector2(vp.x, top + sh), Vector2(0, top + sh)]),
-			PackedColorArray([dark, dark, Color(dark, 0.0), Color(dark, 0.0)]))
 	# 패배한 줄 강조
 	if sim.result == BattleSim.Result.LOST and sim.breached_row >= 0:
 		var lane := Rect2(w.position.x, lay.grid_top() + sim.breached_row * lay.cell, g.end.x - w.position.x, lay.cell)
@@ -334,6 +335,78 @@ func _bg_rect() -> Rect2:
 		float(yard["gate_frac"]), float(yard["usable_frac"]))
 
 
+func _build_gate() -> void:
+	var r := _gate_rect()
+	gate_sprite = Sprite2D.new()
+	gate_sprite.name = "Gate"
+	gate_sprite.centered = false
+	gate_sprite.texture = _gate_texture
+	gate_sprite.position = r.position
+	gate_sprite.scale = r.size / _gate_texture.get_size()
+	gate_rest = r.position
+	add_child(gate_sprite)
+
+
+## 카드바 아래 그림자: 담·입구·뒷담 띠가 카드바 밑으로 들어가 보이게(조각 배경일 때)
+func _build_bar_shadow() -> void:
+	var vp := lay.viewport_size
+	var top := float(lay.L["card_bar_px"])
+	var sh := float(layers["bar_shadow_px"])
+	var dark := Color(0, 0, 0, float(layers["bar_shadow_alpha"]))
+	var p := Polygon2D.new()
+	p.name = "BarShadow"
+	p.polygon = PackedVector2Array([Vector2(0, top), Vector2(vp.x, top), Vector2(vp.x, top + sh), Vector2(0, top + sh)])
+	p.vertex_colors = PackedColorArray([dark, dark, Color(dark, 0.0), Color(dark, 0.0)])
+	add_child(p)
+
+
+## 큰 웨이브 경고: 문이 덜컹(좌우로 잦아들며 흔들리다 제자리) + 짙은 안개가 몰려나왔다 걷힘
+func _on_big_wave_gate(_label: String) -> void:
+	var fx: Dictionary = lay.L["scene"]["gate_fx"]
+	if gate_sprite:
+		var steps := int(fx["rattle_steps"])
+		var dt := float(fx["rattle_sec"]) / float(steps + 1)
+		var t := gate_sprite.create_tween()
+		for i in steps:
+			var amp := float(fx["rattle_px"]) * (1.0 - float(i) / steps)
+			t.tween_property(gate_sprite, "position", gate_rest + Vector2(amp if i % 2 == 0 else -amp, 0), dt)
+		t.tween_property(gate_sprite, "position", gate_rest, dt)
+	if gate_surge:
+		var m := gate_surge.create_tween()
+		m.tween_property(gate_surge, "modulate:a", float(fx["surge_alpha"]), float(fx["surge_in_sec"]))
+		m.tween_interval(float(fx["surge_hold_sec"]))
+		m.tween_property(gate_surge, "modulate:a", 0.0, float(fx["surge_out_sec"]))
+
+
+## 잡귀가 나올 때 그 자리에 안개가 훅 퍼졌다 사라짐(일반 사건이라 흔들림 없이 작게)
+func _gate_puff(pos: Vector2) -> void:
+	var fx: Dictionary = lay.L["scene"]["gate_fx"]
+	if _puff_tex == null:
+		var grad := Gradient.new()
+		grad.set_color(0, Color(1, 1, 1, 1))
+		grad.set_color(1, Color(1, 1, 1, 0))
+		_puff_tex = GradientTexture2D.new()
+		_puff_tex.gradient = grad
+		_puff_tex.fill = GradientTexture2D.FILL_RADIAL
+		_puff_tex.fill_from = Vector2(0.5, 0.5)
+		_puff_tex.fill_to = Vector2(0.5, 0.0)
+		_puff_tex.width = 64
+		_puff_tex.height = 64
+	var p := Sprite2D.new()
+	p.name = "GatePuff"
+	p.texture = _puff_tex
+	p.position = pos
+	var size := float(fx["puff_px"]) / 64.0
+	p.scale = Vector2(size * 0.5, size * 0.3)
+	p.modulate = Color(Color.html(fx["puff_color"]), float(fx["puff_alpha"]))
+	add_child(p)
+	move_child(p, _units.get_index())   # 잡귀 뒤에서 퍼지게
+	var t := p.create_tween().set_parallel()
+	t.tween_property(p, "scale", Vector2(size * 1.2, size * 0.6), float(fx["puff_sec"])).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	t.tween_property(p, "modulate:a", 0.0, float(fx["puff_sec"]))
+	t.chain().tween_callback(p.queue_free)
+
+
 ## 문 앞 보라 안개: 그림 속 문 가운데에서 왼쪽으로 옅어지며 마당 몇 칸까지 흘러듦. 잡귀가 어디서 오는지 보이게.
 ## 가만히 있지 않고 천천히 숨쉬듯 짙어졌다 옅어짐. 그리기만 하고 판정과 무관.
 func _build_gate_mist() -> void:
@@ -359,6 +432,16 @@ func _build_gate_mist() -> void:
 	var edge := Color(c, c.a * 0.55)
 	mist.vertex_colors = PackedColorArray([clear, edge, edge, edge, c, clear])
 	add_child(mist)
+	# 큰 웨이브 때만 보이는 짙은 안개(같은 모양, 더 멀리) — 평소엔 투명
+	gate_surge = Polygon2D.new()
+	gate_surge.name = "GateSurge"
+	var x1 := gate_x - float(cfg["reach_px"]) * 1.6
+	gate_surge.polygon = PackedVector2Array([Vector2(x1, top), Vector2(gate_x, top), Vector2(vp.x, top),
+		Vector2(vp.x, g.end.y), Vector2(gate_x, g.end.y), Vector2(x1, g.end.y)])
+	var sc := Color(c, 1.0)
+	gate_surge.vertex_colors = PackedColorArray([Color(sc, 0.0), sc, sc, sc, sc, Color(sc, 0.0)])
+	gate_surge.modulate.a = 0.0
+	add_child(gate_surge)
 	var t := mist.create_tween().set_loops()
 	var half := float(cfg["breath_sec"]) * 0.5
 	t.tween_property(mist, "modulate:a", float(cfg["breath_min"]), half).set_trans(Tween.TRANS_SINE)
@@ -527,6 +610,8 @@ func _on_spirit_spawned(s: BattleSim.Spirit) -> void:
 	v.modulate.a = 0.0
 	create_tween().tween_property(v, "modulate:a", 1.0, 0.4)
 	_units.add_child(v)
+	if gate_sprite:
+		_gate_puff(v.position - Vector2(0, lay.cell * 0.3))
 	_views[s.uid] = v
 
 

@@ -96,3 +96,54 @@ func test_battle_loads_layers_for_folk_only() -> void:
 		else:
 			assert_not_null(v._bg_texture, "조각이 없는 마당은 통그림")
 		bt.free()
+
+
+## QA: gate_fx_big_wave — 큰 웨이브 경고에 입구가 덜컹이다(rattle_px 안에서) 정확히 제자리로 돌아오고, 짙은 안개가 몰려나왔다 걷히며,
+## 잡귀가 나오면 그 자리에 안개가 훅 퍼졌다 사라진다. 조각 배경이 없는 마당은 연출 없이 그대로(오류 없음). 판 결과와 무관.
+## (2026-11-25 사용자: "대문 연출 진행해줘")
+func test_gate_fx_big_wave() -> void:
+	SaveManager.data["tutorial_done"] = true
+	GameState.clear()
+	GameState.current_stage_id = "stage_02"
+	var bt: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(bt)
+	await wait_process_frames(2)
+	var v: BattleView = bt.view
+	var fx: Dictionary = DataDB.layout["scene"]["gate_fx"]
+	assert_not_null(v.gate_sprite, "입구가 노드로 있음")
+	var rest := v.gate_sprite.position
+	assert_almost_eq(v.gate_surge.modulate.a, 0.0, 0.001, "평소엔 짙은 안개 없음")
+	bt.sim.big_wave_warning.emit("백귀야행이 몰려온다!")
+	var max_dx := 0.0
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < int(float(fx["rattle_sec"]) * 1000.0 * 0.8):
+		await wait_process_frames(1)
+		max_dx = maxf(max_dx, absf(v.gate_sprite.position.x - rest.x))
+		assert_almost_eq(v.gate_sprite.position.y, rest.y, 0.01, "위아래로는 안 움직임")
+	assert_gt(max_dx, 1.0, "덜컹임")
+	assert_lte(max_dx, float(fx["rattle_px"]) + 0.01, "rattle_px 안에서")
+	assert_gt(v.gate_surge.modulate.a, 0.1, "짙은 안개가 몰려나옴")
+	await wait_seconds(float(fx["surge_in_sec"]) + float(fx["surge_hold_sec"]) + float(fx["surge_out_sec"]))
+	assert_eq(v.gate_sprite.position, rest, "제자리로 돌아옴")
+	assert_almost_eq(v.gate_surge.modulate.a, 0.0, 0.001, "안개가 걷힘")
+	# 잡귀가 나오면 안개 훅
+	var sp := SimFactory.put_spirit(bt.sim, "egg_ghost", 2, float(bt.sim.balance["lane"]["spawn_x_cells"]))
+	bt.sim.spirit_spawned.emit(sp)
+	await wait_process_frames(1)
+	var puffs := v.find_children("GatePuff*", "Sprite2D", false, false)
+	assert_eq(puffs.size(), 1, "나온 자리에 안개 한 번")
+	await wait_seconds(float(fx["puff_sec"]) + 0.2)
+	assert_eq(v.find_children("GatePuff*", "Sprite2D", false, false).size(), 0, "사라지면 지움(쌓이지 않음)")
+
+
+func test_gate_fx_absent_without_layers() -> void:
+	SaveManager.data["tutorial_done"] = true
+	GameState.clear()
+	GameState.current_stage_id = "stage_11"
+	var bt: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(bt)
+	await wait_process_frames(2)
+	assert_null(bt.view.gate_sprite)
+	bt.sim.big_wave_warning.emit("백귀야행이 몰려온다!")
+	await wait_process_frames(2)
+	assert_true(true, "조각 배경이 없어도 오류 없음")

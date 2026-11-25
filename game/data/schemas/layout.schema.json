@@ -526,7 +526,8 @@
         "cell_place_alpha",
         "bg_usable_width_frac",
         "gate_mist",
-        "stone_wall"
+        "stone_wall",
+        "gate_fx"
       ],
       "additionalProperties": false,
       "properties": {
@@ -684,6 +685,69 @@
             "shadow_alpha": {
               "type": "number",
               "minimum": 0
+            }
+          }
+        },
+        "gate_fx": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rattle_px",
+            "rattle_sec",
+            "rattle_steps",
+            "surge_alpha",
+            "surge_in_sec",
+            "surge_hold_sec",
+            "surge_out_sec",
+            "puff_px",
+            "puff_alpha",
+            "puff_sec",
+            "puff_color"
+          ],
+          "properties": {
+            "rattle_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rattle_sec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rattle_steps": {
+              "type": "number",
+              "minimum": 0
+            },
+            "surge_alpha": {
+              "type": "number",
+              "minimum": 0
+            },
+            "surge_in_sec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "surge_hold_sec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "surge_out_sec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "puff_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "puff_alpha": {
+              "type": "number",
+              "minimum": 0
+            },
+            "puff_sec": {
+              "type": "number",
+              "minimum": 0
+            },
+            "puff_color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
             }
           }
         }
