@@ -78,6 +78,9 @@ func _ready() -> void:
 	hud.next_pressed.connect(_go_next)
 	hud.skip_requested.connect(_end_slowmo)
 	hud.select_pressed.connect(func(): _leave_to("res://scenes/stage_select.tscn"))
+	hud.ending_pressed.connect(func():
+		GameState.ending_credits_only = false
+		_leave_to("res://scenes/ending.tscn"))
 	hud.main_pressed.connect(func(): _leave_to("res://scenes/main_menu.tscn"))
 	hud.menu_pressed.connect(open_menu)
 	hud.fast_pressed.connect(func():

@@ -8,6 +8,7 @@ signal card_pressed(card_id: String)
 signal retry_pressed
 signal next_pressed
 signal select_pressed
+signal ending_pressed     # 모든 마당을 지킨 결과 창의 "끝맺음"(2026-11-26)
 signal menu_pressed      # 카드바 오른쪽 ≡ 버튼: 잠깐 멈춤 메뉴 열기
 signal resume_pressed
 signal settings_pressed
@@ -605,6 +606,10 @@ func show_result(won: bool, info: Dictionary) -> void:
 	if won and info.get("has_next", false):
 		primary = make_button("다음 마당", UiStyle.GOLD)
 		primary.pressed.connect(func(): next_pressed.emit())
+	elif won and kind == "all_done":
+		# 게임의 마지막 판: 끝맺음(마당 셋 돌아보기 + 만든 사람)이 주요 버튼
+		primary = make_button(lay.L["ending"]["result_button"], UiStyle.GOLD)
+		primary.pressed.connect(func(): ending_pressed.emit())
 	elif won:
 		primary = null
 	else:

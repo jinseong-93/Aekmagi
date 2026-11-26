@@ -3,6 +3,7 @@ extends Node
 
 var current_stage_id: String = ""
 var selected_cards: PackedStringArray = []
+var ending_credits_only := false   # 끝맺음 화면을 만든 사람(크레딧)부터 — 첫 화면 "만든 사람" 버튼
 var fast_forward := false   # 빨리 감기 켜 둔 채로 다음 판에 가도 그대로(앱을 끄면 꺼짐)
 
 

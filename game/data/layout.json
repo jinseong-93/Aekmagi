@@ -169,6 +169,33 @@
   },
   "stage_select": {"lineup_unit_px": 100, "lineup_gap_px": 136, "lineup_feet_from_bottom_px": 70, "lineup_locked_tint": "#1a1210", "lineup_locked_alpha": 0.62, "lineup_caption": "함께하는\n수호물 %d / %d", "lineup_locked_text": "%d번째 마당"},
   "loadout": {"longpress_sec": 0.45, "hint_touch": "카드를 길게 누르면 설명만 볼 수 있어요", "hint_mouse": "카드에 마우스를 올리면 설명을 볼 수 있어요"},
+  "ending": {
+    "result_button": "끝맺음",
+    "page_sec": 7.0, "fade_sec": 0.9, "unit_px": 160, "spirits_leave_delay_sec": 1.6, "spirits_leave_sec": 2.4,
+    "credits_px_per_sec": 110, "credits_head_px": 56, "credits_role_px": 26, "credits_name_px": 34, "credits_small_px": 16,
+    "skip_text": "건너뛰기", "tap_hint": "화면을 누르면 다음으로",
+    "yards": [
+      {"yard": "folk", "text": "해질녘 마당에 다시 저녁연기가 오른다.\n부적 걸개 아래에서 해태가 꾸벅꾸벅 존다."},
+      {"yard": "shrine", "text": "산속 서낭당의 오색 천이 바람에 나부낀다.\n길 잃은 잡귀들도 제 갈 길로 돌아갔다."},
+      {"yard": "palace", "text": "궁궐의 긴 밤이 지나고 처마 끝에 새벽빛이 든다.\n지하국 대적은 다시 땅 밑으로 물러갔다."}
+    ],
+    "stars_text": "모은 별 %d / %d", "total_stars_text": "세 마당에서 모은 별 %d / %d",
+    "closing": ["잡귀는 물러갔지만 밤은 또 온다.", "그때도 이 마당은 수호물들이 지킬 것이다.", "끝까지 지켜 주어 고맙습니다."],
+    "credits_title": "액막이",
+    "credits": [
+      {"role": "만든 사람", "name": ""},
+      {"role": "그림", "name": "Gemini로 그리고, 사람이 하나하나 골랐어요"},
+      {"role": "소리·음악", "name": "징·북·방울·가야금·대금 소리를 숫자로 직접 빚었어요"},
+      {"role": "옛이야기", "name": "한국의 민속과 설화"},
+      {"role": "글꼴", "name": "Noto Sans KR · 송명 Song Myung (SIL Open Font License 1.1)"},
+      {"role": "엔진", "name": "Godot Engine (godotengine.org/license)"}
+    ],
+    "notices_title": "사용한 소프트웨어",
+    "notices": ["Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved."],
+    "end_text": "끝",
+    "back_button": "마당 고르기", "back_button_menu": "처음으로",
+    "menu_button": "만든 사람"
+  },
   "result_text": {
     "win_title": "마당을 지켜냈다!", "win_sub": "{yard}의 밤이 조용해졌다.",
     "yard_done_title": "마당을 모두 지켜냈다!", "yard_done_sub": "{yard}의 잡귀가 모두 물러갔다.",
