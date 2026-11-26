@@ -76,7 +76,11 @@ func shot(name: String) -> void:
 func common(where: String) -> void:
 	ok(not paused, "%s: 멈춘 채로 남음" % where)
 	eq(Engine.time_scale, 1.0, "%s: 게임 속도가 원래대로가 아님" % where)
-	eq(audio.music_name, str(audio._cfg["music"]["autoplay"]), "%s: 배경음이 기본 곡이 아님" % where)
+	# 판 화면이면 그 마당 곡, 다른 화면은 첫 화면 곡(2026-11-26 마당마다 곡)
+	var yard := ""
+	if current_scene != null and "sim" in current_scene and current_scene.sim != null:
+		yard = str(current_scene.sim.stage.get("yard", "folk"))
+	eq(audio.music_name, audio.music_for("autoplay", yard), "%s: 배경음이 기본 곡이 아님" % where)
 
 
 ## 지금 튜토리얼 판에 들어가면 안내가 또 나오나(view/tutorial_view.gd should_show와 같은 조건 —
@@ -241,7 +245,7 @@ func _run() -> void:
 			await frames(5)
 			b.sim.big_wave_warning.emit("백귀야행이 몰려온다!")
 			await frames(5)
-			eq(audio.music_name, str(audio._cfg["music"]["tense"]), "%s: 큰 웨이브 경고에 긴장 곡" % id)
+			eq(audio.music_name, audio.music_for("tense", str(b.sim.stage.get("yard", "folk"))), "%s: 큰 웨이브 경고에 긴장 곡" % id)
 		await force_end(b, true)
 		eq(sm.get_stars(id, db.balance["stars"].size()).size(), db.balance["stars"].size(), "%s: 별 기록" % id)
 		ok(sm.get_stars(id, db.balance["stars"].size())[0], "%s: 이겼으니 첫 별(마당 지키기)" % id)

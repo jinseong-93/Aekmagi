@@ -6,7 +6,7 @@
 이음새 없이 반복되게: 끝에서 울리던 소리(꼬리)는 앞쪽에 겹쳐 넣는다.
 나중에 더 좋은 음악으로 바꾸려면 game/assets/music/<이름>.ogg 파일만 바꿔 넣으면 된다.
 
-  python3 tools/make_bgm.py            # 두 곡 모두: game/assets/music/yard.ogg, yard_tense.ogg (ffmpeg 없으면 .wav)
+  python3 tools/make_bgm.py            # 모든 곡: yard·yard_tense(마당 1)·shrine·shrine_tense(마당 2)·palace·palace_tense(마당 3)·boss(우두머리) .ogg (ffmpeg 없으면 .wav)
   python3 tools/make_bgm.py yard_tense # 한 곡만
 필요: numpy, (ogg로 줄이려면) ffmpeg
 """
@@ -33,7 +33,7 @@ LOOP_SEC = BAR * BARS         # 28.8초
 TAIL_SEC = 3.0                # 끝을 넘어 울리는 소리 → 앞으로 감음
 PEAK = 0.7
 
-NOTE = {"D3": 146.83, "E3": 164.81, "G3": 196.0, "A3": 220.0, "C4": 261.63, "D4": 293.66, "E4": 329.63,
+NOTE = {"A2": 110.0, "C3": 130.81, "D3": 146.83, "E3": 164.81, "G3": 196.0, "A3": 220.0, "C4": 261.63, "D4": 293.66, "E4": 329.63,
         "G4": 392.0, "A4": 440.0, "C5": 523.25, "D5": 587.33, "E5": 659.26}
 
 # 가락: (마디, 8분 위치, 음, 길이(8분 개수), 꾸밈) — 꾸밈: "v" 농현(떨기), "u" 밀어 올리기(추성)
@@ -73,6 +73,32 @@ def pluck(f0: float, sec: float, orn: str = "", bright: float = 1.0) -> np.ndarr
     return out * release * np.minimum(1, t / 0.003)
 
 
+def flute(f0: float, sec: float, orn: str = "") -> np.ndarray:
+    """대금·피리 느낌의 부는 소리: 천천히 부풀고, 숨소리, 늦게 들어오는 떨림(농음). 2026-11-26"""
+    t = sx.t_axis(sec + 0.35)
+    f = np.full_like(t, f0)
+    if orn == "v":
+        depth = np.clip((t - 0.3) / 0.7, 0, 1) * 0.01
+        f = f0 * (1 + depth * np.sin(2 * np.pi * 5.5 * t))
+    elif orn == "u":
+        f = f0 * (1 - 0.04 * np.exp(-t / 0.12))
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(phase) + 0.35 * np.sin(2 * phase) + 0.12 * np.sin(3 * phase)
+    env = np.minimum(1, t / 0.07) * np.clip(1 - (t - sec) / 0.3, 0.0, 1.0)
+    breath = sx.bandpass(sx.noise(len(t)), 900, 3200) * (0.08 + 0.25 * np.exp(-t / 0.05))
+    return (tone + breath) * env * 0.55
+
+
+def shaman_bells() -> np.ndarray:
+    """무당 방울 '찰랑': 높은 방울 여러 개가 조금씩 어긋나게."""
+    return sx.at(0.9, *[(i * 0.035, sx.bell(f, 0.5) * 0.5) for i, f in enumerate([2300, 2650, 2480, 2900, 2550])])
+
+
+def pyeonjong(f0: float) -> np.ndarray:
+    """편종: 낮고 맑은 쇠 종(정악)."""
+    return sx.bell(f0, 1.6)
+
+
 def janggu(kind: str) -> np.ndarray:
     if kind == "deong":
         return sx.at(0.5, (0.0, sx.buk(95, 60, 0.5) * 0.55), (0.0, sx.wood_tok(0.7, 0.08) * 0.25))
@@ -101,15 +127,86 @@ TENSE_JANGGU = [(0, "deong"), (2, "deok"), (3, "kung"), (5, "deok"), (6, "deong"
                 (10, "deok_s"), (11, "deok")]
 TENSE_GONG_BARS = (0, 2, 4, 6)   # 2장단마다 징
 
+# ---------------------------------------------------------------- 마당별 곡 (2026-11-26 사용자: "A에서 사람 플레이뺴고 진행해줘" — 세 마당이 한 곡을 같이 쓰던 것)
+# 마당 2 산속 서낭당: 느리고 신비롭게, 대금 가락 + 무당 방울, 라 중심
+SHRINE_EIGHTH = 0.34
+SHRINE_MELODY = [
+    (0, 0, "E5", 6, "v"), (0, 6, "D5", 3, ""), (0, 9, "C5", 3, ""),
+    (1, 0, "D5", 4, "u"), (1, 4, "C5", 2, ""), (1, 6, "A4", 6, "v"),
+    (2, 0, "C5", 3, ""), (2, 3, "D5", 3, ""), (2, 6, "E5", 3, ""), (2, 9, "D5", 3, ""),
+    (3, 0, "C5", 6, "v"), (3, 6, "A4", 6, ""),
+    (4, 0, "A4", 3, ""), (4, 3, "C5", 3, ""), (4, 6, "D5", 6, "u"),
+    (5, 0, "E5", 4, "v"), (5, 4, "D5", 2, ""), (5, 6, "C5", 3, ""), (5, 9, "D5", 3, ""),
+    (6, 0, "C5", 3, ""), (6, 3, "A4", 3, ""), (6, 6, "G4", 6, "v"),
+    (7, 0, "A4", 12, "v"),
+]
+SHRINE_BASS = [(b, 0, "A3") for b in range(BARS)] + [(b, 6, "E3") for b in range(BARS)]
+SHRINE_JANGGU = [(0, "kung"), (6, "deok_s"), (9, "deok")]
+
+# 마당 3 밤의 궁궐: 아주 느리고 의젓하게(정악), 피리 가락 + 편종, 솔 중심 평조
+PALACE_EIGHTH = 0.42
+PALACE_BARS = 6
+PALACE_MELODY = [
+    (0, 0, "G4", 6, "v"), (0, 6, "A4", 3, ""), (0, 9, "C5", 3, ""),
+    (1, 0, "D5", 6, "v"), (1, 6, "C5", 6, ""),
+    (2, 0, "E5", 4, "u"), (2, 4, "D5", 2, ""), (2, 6, "C5", 6, "v"),
+    (3, 0, "A4", 6, ""), (3, 6, "C5", 3, ""), (3, 9, "A4", 3, ""),
+    (4, 0, "G4", 4, ""), (4, 4, "A4", 2, ""), (4, 6, "D4", 6, "v"),
+    (5, 0, "G4", 12, "v"),
+]
+PALACE_BASS = [(b, 0, "G3") for b in range(PALACE_BARS)] + [(b, 6, "D3") for b in range(PALACE_BARS)]
+PALACE_JANGGU = [(0, "kung"), (6, "deok_s")]
+
+# 궁궐 긴장 곡: 계면조, 편종이 마디 첫 박을 짚음
+PALACE_TENSE_MELODY = [
+    (0, 0, "E5", 3, "u"), (0, 3, "D5", 3, ""), (0, 6, "C5", 2, ""), (0, 8, "D5", 1, ""), (0, 9, "E5", 3, "v"),
+    (1, 0, "A4", 3, ""), (1, 3, "C5", 3, ""), (1, 6, "D5", 6, "v"),
+    (2, 0, "E5", 2, ""), (2, 2, "D5", 1, ""), (2, 3, "C5", 2, ""), (2, 5, "A4", 1, ""), (2, 6, "C5", 3, ""), (2, 9, "D5", 3, ""),
+    (3, 0, "E5", 6, "u"), (3, 6, "D5", 3, ""), (3, 9, "C5", 3, ""),
+    (4, 0, "A4", 2, ""), (4, 2, "C5", 1, ""), (4, 3, "D5", 2, ""), (4, 5, "E5", 1, ""), (4, 6, "D5", 3, ""), (4, 9, "C5", 3, "v"),
+    (5, 0, "D5", 3, ""), (5, 3, "C5", 3, ""), (5, 6, "A4", 6, "v"),
+    (6, 0, "C5", 2, ""), (6, 2, "D5", 1, ""), (6, 3, "E5", 3, "u"), (6, 6, "D5", 2, ""), (6, 8, "C5", 1, ""), (6, 9, "D5", 3, ""),
+    (7, 0, "A4", 3, ""), (7, 3, "E4", 3, ""), (7, 6, "A4", 6, "v"),
+]
+
+# 우두머리 곡(그슨대·이무기·대적): 빠르고 무겁게 — 박마다 북, 마디마다 징, 낮은 줄이 몰아침
+BOSS_EIGHTH = 0.19
+BOSS_MELODY = [
+    (0, 0, "A4", 3, "u"), (0, 3, "A4", 3, ""), (0, 6, "C5", 3, ""), (0, 9, "A4", 3, ""),
+    (1, 0, "E4", 6, "v"), (1, 6, "D4", 6, "v"),
+    (2, 0, "A4", 2, ""), (2, 2, "C5", 1, ""), (2, 3, "D5", 3, "u"), (2, 6, "C5", 3, ""), (2, 9, "A4", 3, ""),
+    (3, 0, "E5", 6, "v"), (3, 6, "D5", 3, ""), (3, 9, "C5", 3, ""),
+    (4, 0, "E5", 3, "u"), (4, 3, "E5", 3, ""), (4, 6, "D5", 3, ""), (4, 9, "C5", 3, ""),
+    (5, 0, "A4", 6, "v"), (5, 6, "E4", 6, ""),
+    (6, 0, "C5", 2, ""), (6, 2, "D5", 1, ""), (6, 3, "E5", 2, ""), (6, 5, "D5", 1, ""), (6, 6, "C5", 3, ""), (6, 9, "D5", 3, ""),
+    (7, 0, "A4", 12, "v"),
+]
+BOSS_BASS = [(b, p, "A2" if p in (0, 6) else "E3") for b in range(BARS) for p in (0, 3, 6, 9)]
+BOSS_JANGGU = [(0, "deong"), (1.5, "deok_s"), (3, "kung"), (4.5, "deok_s"), (6, "deong"), (7.5, "deok_s"), (9, "kung"), (10.5, "deok")]
+
 TRACKS = {
     "yard": {"eighth": EIGHTH, "melody": MELODY, "bass": BASS, "janggu": JANGGU, "gong_bars": (), "bass_len": 6, "bass_gain": 0.28},
     "yard_tense": {"eighth": TENSE_EIGHTH, "melody": TENSE_MELODY, "bass": TENSE_BASS, "janggu": TENSE_JANGGU,
                    "gong_bars": TENSE_GONG_BARS, "bass_len": 3, "bass_gain": 0.3},
+    "shrine": {"eighth": SHRINE_EIGHTH, "melody": SHRINE_MELODY, "bass": SHRINE_BASS, "janggu": SHRINE_JANGGU, "gong_bars": (),
+               "bass_len": 6, "bass_gain": 0.22, "lead": "flute", "shaman_bars": (0, 4)},
+    "shrine_tense": {"eighth": 0.21, "melody": TENSE_MELODY, "bass": TENSE_BASS, "janggu": TENSE_JANGGU, "gong_bars": (),
+                     "bass_len": 3, "bass_gain": 0.3, "lead": "both", "shaman_bars": (0, 2, 4, 6)},
+    "palace": {"eighth": PALACE_EIGHTH, "melody": PALACE_MELODY, "bass": PALACE_BASS, "janggu": PALACE_JANGGU, "gong_bars": (),
+               "bass_len": 6, "bass_gain": 0.22, "lead": "flute", "bars": PALACE_BARS, "jong": True},
+    "palace_tense": {"eighth": 0.22, "melody": PALACE_TENSE_MELODY, "bass": TENSE_BASS, "janggu": TENSE_JANGGU, "gong_bars": (0, 4),
+                     "bass_len": 3, "bass_gain": 0.3, "lead": "both", "jong": True},
+    "boss": {"eighth": BOSS_EIGHTH, "melody": BOSS_MELODY, "bass": BOSS_BASS, "janggu": BOSS_JANGGU, "gong_bars": tuple(range(BARS)),
+             "bass_len": 3, "bass_gain": 0.36, "lead": "both"},
 }
 
 
+def bars(track: str = "yard") -> int:
+    return int(TRACKS[track].get("bars", BARS))
+
+
 def loop_sec(track: str = "yard") -> float:
-    return TRACKS[track]["eighth"] * 12 * BARS
+    return TRACKS[track]["eighth"] * 12 * bars(track)
 
 
 def render(track: str = "yard") -> np.ndarray:
@@ -125,11 +222,20 @@ def render(track: str = "yard") -> np.ndarray:
         m = min(len(x), n - i)
         out[i:i + m] += x[:m] * gain
 
+    lead = t.get("lead", "pluck")
     for bar, pos, note, dur, orn in t["melody"]:
-        put(bar * bar_sec + pos * eighth, pluck(NOTE[note], dur * eighth, orn), 0.5)
+        at_sec = bar * bar_sec + pos * eighth
+        if lead in ("pluck", "both"):
+            put(at_sec, pluck(NOTE[note], dur * eighth, orn), 0.5 if lead == "pluck" else 0.35)
+        if lead in ("flute", "both"):
+            put(at_sec, flute(NOTE[note], dur * eighth, orn), 0.5 if lead == "flute" else 0.3)
+        if t.get("jong") and pos == 0:
+            put(at_sec, pyeonjong(NOTE[note] * 2), 0.18)
+    for bar in t.get("shaman_bars", ()):
+        put(bar * bar_sec, shaman_bells(), 0.22)
     for bar, pos, note in t["bass"]:
         put(bar * bar_sec + pos * eighth, pluck(NOTE[note], t["bass_len"] * eighth, "", bright=0.6), t["bass_gain"])
-    for bar in range(BARS):
+    for bar in range(bars(track)):
         for pos, kind in t["janggu"]:
             put(bar * bar_sec + pos * eighth, janggu(kind), 1.0)
     for bar in t["gong_bars"]:

@@ -75,7 +75,41 @@ func test_battle_big_wave_and_boss_go_tense_and_end_returns() -> void:
 	battle.sim.battle_ended.emit(true, -1)
 	assert_eq(Audio.music_name, m["autoplay"], "판이 끝나면 원래 곡")
 	battle.sim._spawn_spirit("geuseundae", 2)
-	assert_eq(Audio.music_name, m["tense"], "우두머리 등장 → 긴장 곡")
+	assert_eq(Audio.music_name, m["boss"], "우두머리 등장 → 우두머리 곡")
+	battle.sim.big_wave_warning.emit("테스트")
+	assert_eq(Audio.music_name, m["boss"], "우두머리 곡이 흐르는 동안 큰 웨이브가 와도 그대로")
 	battle.free()
 	assert_eq(Audio.music_name, m["autoplay"], "판 화면을 떠나면 원래 곡")
+	SaveManager.load_save()
+
+
+
+## 마당마다 곡이 다름(2026-11-26): 모든 곡 파일이 있고, 스테이지의 마당마다 평소·긴장 곡이 있으며, 궁궐 판은 궁궐 곡으로 시작.
+func test_each_yard_has_own_music() -> void:
+	var m := _cfg()
+	for name in m["tracks"]:
+		assert_true(ResourceLoader.exists("res://assets/music/%s.ogg" % name), "곡 파일 없음: %s" % name)
+	assert_true(m["tracks"].has(m["boss"]), "우두머리 곡")
+	var seen := {}
+	for id in DataDB.stage_order:
+		var yard := str(DataDB.get_stage(id).get("yard", "folk"))
+		if seen.has(yard):
+			continue
+		seen[yard] = Audio.music_for("autoplay", yard)
+		for role in ["autoplay", "tense"]:
+			assert_true(m["tracks"].has(Audio.music_for(role, yard)), "%s 마당 %s 곡" % [yard, role])
+	assert_eq(seen.size(), 3, "마당 셋")
+	var distinct := {}
+	for v in seen.values():
+		distinct[v] = true
+	assert_eq(distinct.size(), 3, "마당마다 다른 곡")
+	GameState.clear()
+	GameState.current_stage_id = "stage_21"
+	SaveManager.data["tutorial_done"] = true
+	var battle: Node2D = load("res://scenes/battle.tscn").instantiate()
+	add_child_autofree(battle)
+	await wait_process_frames(2)
+	assert_eq(Audio.music_name, Audio.music_for("autoplay", "palace"), "궁궐 판은 궁궐 곡")
+	battle.free()
+	assert_eq(Audio.music_name, m["autoplay"], "판을 떠나면 첫 화면 곡")
 	SaveManager.load_save()

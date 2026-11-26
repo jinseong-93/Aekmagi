@@ -105,7 +105,7 @@ func _ready() -> void:
 	sim.big_wave_warning.connect(_on_big_wave_music)
 	sim.spirit_spawned.connect(_on_spawn_music)
 	sim.spirit_spawned.connect(func(s): _met[s.def_id] = true)   # 도감: 만난 잡귀(끝날 때 저장)
-	Audio.play_music_role("autoplay")   # 앞 판이 긴장 곡에서 끝났어도 새 판은 원래 곡으로
+	Audio.play_music_role("autoplay", _yard())   # 앞 판이 긴장 곡에서 끝났어도 새 판은 그 마당 곡으로
 	if TutorialView.should_show(stage_id, DataDB.tutorial):
 		tutorial = TutorialView.new()
 		ui.add_child(tutorial)
@@ -211,19 +211,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## 이 판의 마당(stage.yard) — 마당마다 곡이 다름.
+func _yard() -> String:
+	return str(sim.stage.get("yard", "folk"))
+
+
 func _on_big_wave_music(_label: String) -> void:
-	Audio.play_music_role("tense")
+	if Audio.music_name != Audio.music_for("boss", _yard()):   # 우두머리 곡이 흐르는 중이면 그대로
+		Audio.play_music_role("tense", _yard())
 
 
 func _on_spawn_music(s: BattleSim.Spirit) -> void:
 	if sim.spirit_defs[s.def_id].get("boss", false):
-		Audio.play_music_role("tense")
+		Audio.play_music_role("boss", _yard())
 
 
 func _on_battle_ended(won: bool, _row: int) -> void:
 	_log_result("win" if won else "lose")
 	SaveManager.clear_in_progress()   # 끝난 판은 "하던 판"이 아님
-	Audio.play_music_role("autoplay")
+	Audio.play_music_role("autoplay", _yard())
 	SaveManager.mark_met(_met.keys())
 	_select("")
 	Haptics.buzz("win" if won else "lose", DataDB.layout)

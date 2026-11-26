@@ -11,7 +11,13 @@ M2 콘텐츠 MVP 코드 완료(수호물 5·잡귀 4+작은 그림자·스테이
    - 새 소리: thorn(가시)·count(체 똑딱)·salt(소금 사각)·steal(야광귀)·lane_hop(이무기 휙+쿵)·reveal(구미호 펑+방울)·fire_breath(화마 화르륵, 0.7초 간격)·scare(드므 딩~)·sick(역신 병, 걸릴 때만)·ward(처용 탁!)·heads_shed(대적 머리 쿵+징)
    - 음량·간격 data/audio.json, 연결 view/battle_view.gd. 테스트 test_yard_events_have_sound(사건마다 소리가 붙고 audio.json에 있음)
    - 확인 못 함: 귀로 듣기(클라우드라 소리를 못 들음 — 길이·클리핑·무음·끝 잡음만 수치로 확인). 시끄럽거나 거슬리면 audio.json volume_db만 고치면 됨
- ② 마당별 배경음 + 보스곡 ← 지금 여기
+ ② [완료 2026-11-26] 마당별 배경음 + 우두머리 곡
+   - 새 곡 5개(tools/make_bgm.py): shrine(서낭당 — 느린 대금 가락 + 무당 방울, 라 중심)·shrine_tense·palace(궁궐 — 아주 느린 정악풍 피리 + 편종, 솔 중심, 6마디)·palace_tense(계면조 + 편종 + 징)·boss(빠른 북·마디마다 징·낮은 줄 — 그슨대·이무기·대적 공통). 새 소리: flute(부는 소리)·shaman_bells·pyeonjong
+   - data/audio.json music.yards(마당별 autoplay·tense), music.boss. Audio.play_music_role(role, yard) / music_for. 판은 그 마당 곡으로 시작·끝, 큰 웨이브 → 마당 긴장 곡, 우두머리 → 우두머리 곡(우두머리 곡 중엔 큰 웨이브가 와도 그대로), 판을 떠나면 첫 화면 곡(yard)
+   - 음량: 곡마다 RMS가 달라 volume_db로 맞춤(shrine -18.5, palace -18 …)
+   - 테스트: test_each_yard_has_own_music, 우두머리 곡 테스트, 도구 test_yard_tracks, 흐름 점검이 마당 곡을 기대하도록. P0+P1 273·흐름 1354 문제 0·도구 테스트 통과
+   - 확인 못 함: 귀로 듣기(이음새·음량·분위기는 수치로만). 메뉴 화면은 여전히 마당 1 곡
+ ③ 엔딩·크레딧 ← 지금 여기
  ③ 엔딩·크레딧
  ④ 별로 여는 도전 판
 
