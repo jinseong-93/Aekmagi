@@ -72,7 +72,9 @@ func _ready() -> void:
 	hud.gate_fog = view.gate_surge == null   # 조각 배경 마당은 대문 안개를 BattleView가 그림
 	view.collect_target = hud.talisman_target()
 	hud.card_pressed.connect(_on_card_pressed)
-	hud.retry_pressed.connect(SceneFader.reload)
+	hud.retry_pressed.connect(func():
+		_log_result("retry")   # 판 도중 다시 하기(끝난 판은 이미 기록됨)
+		SceneFader.reload())
 	hud.next_pressed.connect(_go_next)
 	hud.skip_requested.connect(_end_slowmo)
 	hud.select_pressed.connect(func(): _leave_to("res://scenes/stage_select.tscn"))
@@ -92,7 +94,12 @@ func _ready() -> void:
 	add_child(esc)
 	sim.battle_ended.connect(_on_battle_ended)
 	# 하던 판으로 적어 둠 — 끝나기 전에 앱이 꺼지면 다음에 켤 때 다시 할지 물음(_exit_tree에서 지우지 않는 게 핵심)
+	_try = PlayLog.next_try(stage_id)
 	SaveManager.set_in_progress(stage_id, Array(sim.stage["cards"]))
+	SaveManager.data["in_progress"]["try"] = _try   # 꺼졌을 때 기록에 쓰임
+	SaveManager.save()
+	sim.amakki_used.connect(func(row: int): _rec_amakki.append([snappedf(sim.time_sec, 0.1), row]))
+	sim.guardian_placed.connect(_on_placed_for_log)
 	# 음악: 큰 웨이브 경고·우두머리 등장 → 긴장 곡으로 겹쳐 넘어감, 판이 끝나거나 화면을 떠나면 원래 곡
 	# (2026-11-09 사용자: "1번 음악 진행해줘")
 	sim.big_wave_warning.connect(_on_big_wave_music)
@@ -143,6 +150,9 @@ func _process(delta: float) -> void:
 	# 실제 1초에 게임 시간이 game_speed초 흐름(모든 것이 같이 빨라져 밸런스는 그대로).
 	# 2026-11-08 사용자: "게임 진행이 너무 느린것같아" → 1.5배
 	# 빨리 감기(2026-11-09 로드맵 2b): 틱을 더 자주 돌릴 뿐이라 판 결과는 같음(연출 Tween은 실제 시간 그대로)
+	_rec_play_sec += delta
+	if GameState.fast_forward:
+		_rec_ff_sec += delta
 	_acc += delta * float(DataDB.balance["game_speed"]) * (float(DataDB.balance["fast_forward_scale"]) if GameState.fast_forward else 1.0)
 	var n := 0
 	var t0 := Time.get_ticks_usec()
@@ -211,6 +221,7 @@ func _on_spawn_music(s: BattleSim.Spirit) -> void:
 
 
 func _on_battle_ended(won: bool, _row: int) -> void:
+	_log_result("win" if won else "lose")
 	SaveManager.clear_in_progress()   # 끝난 판은 "하던 판"이 아님
 	Audio.play_music_role("autoplay")
 	SaveManager.mark_met(_met.keys())
@@ -235,6 +246,37 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 	hud.show_result(won, {"has_next": next_id != "", "unlocked_ids": unlocked, "stars": stars, "hint": hint,
 		"yard_name": DataDB.layout["yards"][yard_id]["name"], "yard_done": yard_done, "all_done": next_id == "",
 		"star_total": SaveManager.total_stars(), "star_max": DataDB.stage_order.size() * DataDB.balance["stars"].size()})
+
+
+## 플레이 기록(2026-11-26): 판마다 한 줄. 판 결과와 무관(sim 값을 읽기만).
+var _try := 0
+var _logged := false
+var _rec_play_sec := 0.0   # 실제로 판이 흐른 시간(소개·멈춤 제외)
+var _rec_ff_sec := 0.0     # 그중 빨리 감기를 켠 시간
+var _rec_amakki: Array = []   # [게임 초, 줄]
+var _rec_first: Array = []    # 처음 몇 초 동안 놓은 수호물(차례대로)
+var _rec_placed := {}         # 수호물별로 놓은 수
+
+
+func _on_placed_for_log(g: BattleSim.Guardian) -> void:
+	_rec_placed[g.def_id] = int(_rec_placed.get(g.def_id, 0)) + 1
+	if sim.time_sec <= float(DataDB.balance["play_log"]["first_window_sec"]):
+		_rec_first.append(g.def_id)
+
+
+## result: win · lose · retry(판 도중 다시 하기) · quit(판 도중 메뉴로) — 한 판에 한 번만.
+func _log_result(result: String) -> void:
+	if _logged:
+		return
+	if result in ["retry", "quit"] and sim.result != BattleSim.Result.PLAYING:
+		return
+	_logged = true
+	var won := result == "win"
+	PlayLog.append({"stage": stage_id, "try": _try, "result": result,
+		"play_sec": snappedf(_rec_play_sec, 0.1), "game_sec": snappedf(sim.time_sec, 0.1), "ff_sec": snappedf(_rec_ff_sec, 0.1),
+		"defeated": sim.spirits_defeated, "breach_row": sim.breached_row, "breach_by": sim.breached_by,
+		"amakki": _rec_amakki, "first_placed": _rec_first, "placed": _rec_placed,
+		"stars": Stars.evaluate(sim, won) if won else [], "cards": Array(sim.stage["cards"])})
 
 
 ## 클라이맥스: 마지막 퇴치 순간 잠깐 느리게(히트스톱 느낌) → 원래 속도. 판은 이미 끝나 결과엔 영향 없음.
@@ -291,6 +333,7 @@ func _notification(what: int) -> void:
 
 
 func _leave_to(scene_path: String) -> void:
+	_log_result("quit")   # 판 도중 메뉴로 나감(끝난 판은 이미 기록됨)
 	SaveManager.clear_in_progress()   # 메뉴로 스스로 나간 판도 "하던 판"이 아님(꺼지거나 튕긴 것만 남김)
 	SceneFader.go_to(scene_path)   # 멈춤은 장면을 바꾸기 직전에 풀림
 

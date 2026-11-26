@@ -21,6 +21,7 @@
     { "type": "no_amakki", "text": "액막이 없이" },
     { "type": "far_from_wall", "cells": 2.0, "text": "담장 2칸 밖에서" }
   ],
+  "play_log": {"first_window_sec": 30},
   "defeat_hints": [
     {"type": "no_counter", "text": "{spirit}에게는 {guardian}! 뚫린 줄에 놓아 보세요."},
     {"type": "no_wall", "text": "벽이 없었어요. {guardian}부터 앞에 세워 보세요."},

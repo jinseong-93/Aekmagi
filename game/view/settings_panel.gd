@@ -12,6 +12,7 @@ const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
 
 var toggles := {}   # key → Button
+var export_button: Button
 
 
 func _ready() -> void:
@@ -24,7 +25,7 @@ func _ready() -> void:
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(PAPER))
 	var rows: Array = ROWS + (PC_ROWS if WindowMode.supported() else [])
-	panel.size = Vector2(620, 150 + rows.size() * 110 + 130)
+	panel.size = Vector2(620, 150 + (rows.size() + 1) * 110 + 130)   # +1: 플레이 기록 줄
 	panel.position = (vp - panel.size) * 0.5
 	add_child(panel)
 	var title := UiStyle.label("설정", 52, INK, 0)
@@ -48,6 +49,18 @@ func _ready() -> void:
 		panel.add_child(b)
 		toggles[key] = b
 		y += 110.0
+	# 플레이 기록 내보내기(2026-11-26): 클립보드로 복사 + PC면 기록 폴더 열기. 플레이테스트에서 받는 용도
+	var log_name := UiStyle.label("플레이 기록", 38, INK, 0)
+	log_name.position = Vector2(60, y + 18)
+	panel.add_child(log_name)
+	export_button = Hud.make_button("복사", Color("#d9c9ad"))
+	export_button.size = Vector2(220, 88)
+	export_button.position = Vector2(panel.size.x - export_button.size.x - 60, y)
+	export_button.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		var n := PlayLog.export_to_clipboard()
+		export_button.text = "%d판 복사" % n)
+	panel.add_child(export_button)
 	var close := Hud.make_button("닫기", Color("#d9c9ad"))
 	close.position = Vector2((panel.size.x - close.size.x) * 0.5, panel.size.y - close.size.y - 34)
 	close.pressed.connect(func():
