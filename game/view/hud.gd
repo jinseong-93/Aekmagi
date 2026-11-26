@@ -500,7 +500,7 @@ var result_panel: Panel   # 테스트·확인용
 
 var result_stars: Array[StarIcon] = []   # 결과 패널의 별(테스트용)
 var result_hint: Label                   # 졌을 때 힌트 한 줄(없으면 null)
-var result_kind := ""                    # "win" | "yard_done" | "all_done" | "lose" (테스트·확인용)
+var result_kind := ""                    # "win" | "yard_done" | "all_done" | "challenge" | "lose" (테스트·확인용)
 const HINT_PX := 28
 const GOLD_WIDE_W := 380.0               # 다섯 글자("마당 고르기")가 들어가는 금빛 버튼 폭
 const HINT_GAP := 4.0                    # 힌트 높이에 더해 창을 키우는 만큼(버튼과의 간격)
@@ -538,6 +538,8 @@ func show_result(won: bool, info: Dictionary) -> void:
 	var kind := "lose"
 	if won:
 		kind = "all_done" if info.get("all_done", false) else ("yard_done" if info.get("yard_done", false) else "win")
+		if info.get("challenge", false):
+			kind = "challenge"   # 도전 판(2026-11-26)
 	result_kind = kind
 	var title := UiStyle.label(rt[kind + "_title"], 60, ink if won else Color("#8a1f18"), 0)
 	title.size = Vector2(panel.size.x, 90)

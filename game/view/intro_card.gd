@@ -19,7 +19,7 @@ var panel: Panel
 ## 이 마당에서 처음 보여 줄 소개 목록(이미 본 것·튜토리얼 판·분열로만 나오는 잡귀는 뺌).
 static func entries_for(stage_id: String, stage: Dictionary, defs: Dictionary, tutorial_stage: String) -> Array:
 	var out: Array = []
-	if stage_id == tutorial_stage:
+	if stage_id == tutorial_stage or DataLoader.is_challenge(stage_id):   # 도전 판엔 새 얼굴이 없음
 		return out
 	var number := DataLoader.stage_number(stage_id)
 	var seen_spirits: Array = []

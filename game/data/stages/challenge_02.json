@@ -1,0 +1,281 @@
+{
+  "id": "challenge_02",
+  "name": "도전. 서낭당 큰굿",
+  "seed": 102002,
+  "big_waves": [
+    {
+      "time": 167.6,
+      "label": "이무기가 깨어났다!"
+    },
+    {
+      "time": 206.4,
+      "label": "마지막 백귀야행!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 30,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 45.0,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 51.7,
+      "spirit": "yagwanggwi",
+      "lane": 4
+    },
+    {
+      "time": 58.3,
+      "spirit": "bulgasari",
+      "lane": 2
+    },
+    {
+      "time": 65.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 71.7,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 78.3,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 85.0,
+      "spirit": "bulgasari",
+      "lane": 1
+    },
+    {
+      "time": 91.7,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 98.3,
+      "spirit": "dueoksini",
+      "lane": 4
+    },
+    {
+      "time": 105.0,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 111.7,
+      "spirit": "bulgasari",
+      "lane": 3
+    },
+    {
+      "time": 115.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 115.2,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 115.2,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 115.2,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 118.4,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 118.5,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 118.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 118.6,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 142.6,
+      "spirit": "bulgasari",
+      "lane": 4
+    },
+    {
+      "time": 146.8,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 150.9,
+      "spirit": "yagwanggwi",
+      "lane": 0
+    },
+    {
+      "time": 155.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 159.3,
+      "spirit": "bulgasari",
+      "lane": 3
+    },
+    {
+      "time": 163.4,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 167.6,
+      "spirit": "yagwanggwi",
+      "lane": 3
+    },
+    {
+      "time": 171.8,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 172.6,
+      "spirit": "imugi",
+      "lane": 2
+    },
+    {
+      "time": 175.9,
+      "spirit": "bulgasari",
+      "lane": 0
+    },
+    {
+      "time": 180.1,
+      "spirit": "dueoksini",
+      "lane": 4
+    },
+    {
+      "time": 184.3,
+      "spirit": "yagwanggwi",
+      "lane": 2
+    },
+    {
+      "time": 188.4,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 212.4,
+      "spirit": "yagwanggwi",
+      "lane": 0
+    },
+    {
+      "time": 212.4,
+      "spirit": "bulgasari",
+      "lane": 0
+    },
+    {
+      "time": 212.6,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 214.4,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 214.6,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 214.7,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 216.5,
+      "spirit": "bulgasari",
+      "lane": 4
+    },
+    {
+      "time": 216.5,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 216.6,
+      "spirit": "yagwanggwi",
+      "lane": 4
+    },
+    {
+      "time": 218.5,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 218.6,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 218.6,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 220.5,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 220.6,
+      "spirit": "bulgasari",
+      "lane": 3
+    },
+    {
+      "time": 220.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 222.5,
+      "spirit": "yagwanggwi",
+      "lane": 0
+    },
+    {
+      "time": 222.6,
+      "spirit": "bulgasari",
+      "lane": 0
+    },
+    {
+      "time": 222.7,
+      "spirit": "dueoksini",
+      "lane": 0
+    }
+  ],
+  "yard": "shrine",
+  "challenge": {
+    "stars_required": 20
+  }
+}

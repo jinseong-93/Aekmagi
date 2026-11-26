@@ -123,6 +123,18 @@ func test_bot_stage_30_clearable() -> void:
 	_check("stage_30")
 
 
+func test_bot_challenge_01_clearable() -> void:
+	_check("challenge_01")
+
+
+func test_bot_challenge_02_clearable() -> void:
+	_check("challenge_02")
+
+
+func test_bot_challenge_03_clearable() -> void:
+	_check("challenge_03")
+
+
 func test_every_stage_has_bot_test() -> void:
 	var defs := DataLoader.load_all()
 	for id in defs["stage_order"]:

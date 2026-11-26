@@ -10,6 +10,7 @@ var spirits: Dictionary = {}    # id → Dictionary
 var stages: Dictionary = {}     # id → Dictionary
 var tutorial: Dictionary = {}   # data/tutorial.json (첫 스테이지 안내)
 var stage_order: Array = []     # ["stage_01", "stage_02", …]
+var challenge_order: Array = []  # ["challenge_01", …] 별로 여는 도전 판(차례에는 없음)
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func reload() -> void:
 	stages = all["stages"]
 	tutorial = all["tutorial"]
 	stage_order = all["stage_order"]
+	challenge_order = all["challenge_order"]
 
 
 func get_guardian(id: String) -> Dictionary:
@@ -46,3 +48,11 @@ func get_stage(id: String) -> Dictionary:
 func next_stage_id(id: String) -> String:
 	var i := stage_order.find(id)
 	return stage_order[i + 1] if i >= 0 and i + 1 < stage_order.size() else ""
+
+
+## 그 마당의 도전 판 id(없으면 "").
+func challenge_of_yard(yard: String) -> String:
+	for id in challenge_order:
+		if str(stages[id].get("yard", "folk")) == yard:
+			return id
+	return ""

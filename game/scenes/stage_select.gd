@@ -27,6 +27,7 @@ var tabs := {}            # 마당 id → 탭 버튼
 var current_yard := ""
 var next_stage := ""     # 다음에 할(열렸고 아직 못 지킨 첫) 마당
 var bg: TextureRect
+var challenge_banner: Button   # 지금 마당의 도전 판 띠(없으면 null)
 
 
 func _ready() -> void:
@@ -176,6 +177,9 @@ func show_yard(y: String) -> void:
 	for id in slots:
 		slots[id].queue_free()
 	slots.clear()
+	if challenge_banner:
+		challenge_banner.queue_free()
+		challenge_banner = null
 	var vp := get_viewport_rect().size
 	var ids: Array = DataDB.stage_order.filter(func(id): return yard_id_of(id) == y)
 	var total_w := COLS * slot_size.x + (COLS - 1) * GAP
@@ -196,6 +200,7 @@ func show_yard(y: String) -> void:
 		var t := slot.create_tween().set_parallel()
 		t.tween_property(slot, "scale", Vector2.ONE, 0.22).set_delay(0.04 * i).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.tween_property(slot, "modulate:a", 1.0, 0.15).set_delay(0.04 * i)
+	_build_challenge(y, x0, total_w)
 
 
 ## 첫 화면과 같은 마당 그림(워터마크 자리 숨김·비율 유지)을 어둡게 깔아 카드가 잘 보이게.
@@ -356,3 +361,73 @@ func _start(stage_id: String) -> void:
 	if SceneFader.busy:
 		return
 	SceneFader.go_to(GameState.begin_stage(stage_id))   # 카드가 많은 판(마당 2)은 출진 준비로
+
+
+## 도전 판 띠(2026-11-26 사용자: 별 쓸모 "도전 판 열기"): 마당 칸 위 한 줄. 그 마당을 모두 지키고 별을 모으면 열림.
+func _build_challenge(y: String, x0: float, w: float) -> void:
+	var id := DataDB.challenge_of_yard(y)
+	if id == "":
+		return
+	var cc: Dictionary = DataDB.layout["challenge"]
+	var stage := DataDB.get_stage(id)
+	var open := GameState.challenge_open(id)
+	var cleared := SaveManager.is_cleared(id)
+	var h := float(cc["banner_h"])
+	var b := Button.new()
+	b.name = "Challenge"
+	b.size = Vector2(w, h)
+	b.position = Vector2(x0, float(cc["banner_y"]))
+	b.disabled = not open
+	var paper := Color("#3a1712") if open else TAB_LOCKED
+	var border := UiStyle.GOLD if open and not cleared else Color(1, 1, 1, 0.12)
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var p := paper.lightened(0.06) if st == "hover" else (paper.darkened(0.1) if st == "pressed" else paper)
+		b.add_theme_stylebox_override(st, UiStyle.box(p, border, 4 if open else 2, 16))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		_start(id))
+	add_child(b)
+	challenge_banner = b
+	# 붉은 "도전" 도장
+	var seal := Panel.new()
+	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	seal.add_theme_stylebox_override("panel", UiStyle.box(SEAL if open else Color(1, 1, 1, 0.12), Color.TRANSPARENT, 0, 10))
+	seal.size = Vector2(96, h - 28)
+	seal.position = Vector2(18, 14)
+	b.add_child(seal)
+	var sl := UiStyle.label(cc["label"], 30, PAPER if open else UiStyle.TEXT_DIM, 0)
+	sl.size = seal.size
+	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	seal.add_child(sl)
+	var full_name: String = stage.get("name", id)
+	var short_name := full_name.get_slice(". ", 1) if full_name.contains(". ") else full_name
+	var name := UiStyle.label(short_name, 32, Color("#fff1d0") if open else UiStyle.TEXT_DIM, 0)
+	name.position = Vector2(136, (h - 46) * 0.5)
+	name.size = Vector2(440, 46)
+	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.add_child(name)
+	# 나오는 잡귀(열렸을 때만)
+	if open:
+		var spirits: Array = []
+		for ev in stage.get("spawns", []):
+			if not spirits.has(ev["spirit"]):
+				spirits.append(ev["spirit"])
+		var px := 52.0
+		for i in spirits.size():
+			b.add_child(_icon(spirits[i], Vector2(590 + i * (px + 8), (h - px) * 0.5), px))
+	# 오른쪽 글: 잠김(별 몇 개 필요) / 열림 / 이김
+	var stars := GameState.yard_stars(y)
+	var need := int(stage["challenge"]["stars_required"])
+	var text: String = str(cc["cleared_text"]) if cleared else (str(cc["open_text"]) if open else str(cc["locked_text"]) % [need, stars.x])
+	var info := UiStyle.label(text, 24, SEAL.lightened(0.35) if cleared else (UiStyle.GOLD if open else UiStyle.TEXT_DIM), 0)
+	info.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	info.size = Vector2(w - 620 if not open else 520, 40)
+	info.position = Vector2(w - info.size.x - 28, (h - 40) * 0.5)
+	b.add_child(info)
+	if open and not cleared:
+		var t := b.create_tween().set_loops()
+		t.tween_property(b, "self_modulate", Color(1.15, 1.08, 0.95), 0.9).set_trans(Tween.TRANS_SINE)
+		t.tween_property(b, "self_modulate", Color.WHITE, 0.9).set_trans(Tween.TRANS_SINE)
