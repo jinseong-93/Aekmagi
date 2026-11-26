@@ -842,6 +842,8 @@ func _blocking_guardian(s: Spirit, contact: float) -> Guardian:
 
 ## 잡귀 능력(뛰어넘기 등)으로 이 수호물을 지나갈 수 있나.
 func _spirit_can_pass(s: Spirit, g: Guardian) -> bool:
+	if s.hidden:
+		return true   # 둔갑한 구미호: 사람인 척 수호물을 그냥 지나감(2026-11-26 사용자: "1번이랑 2번 진행해줘")
 	for ability in s.abilities:
 		if ability.can_pass(guardian_defs[g.def_id]):
 			return true
@@ -854,7 +856,7 @@ func is_leaping(s: Spirit) -> bool:
 	if col < 0 or col >= cols:
 		return false
 	var g: Guardian = grid[s.row][col]
-	return g != null and _spirit_can_pass(s, g)
+	return g != null and not s.hidden and _spirit_can_pass(s, g)   # 둔갑은 뛰어넘지 않고 걸어서 지나감
 
 
 func _kill_guardian(g: Guardian) -> void:

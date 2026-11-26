@@ -31,7 +31,7 @@ func _run(id: String, seed_value: int, target: String, use_target: bool, strateg
 	var bot := StageBot.new(sim)
 	bot.strategy = strategy
 	if not use_target:
-		for role in ["producer", "shooter", "wall", "slow_shooter", "smasher", "thorn_wall", "stopper", "salter"]:
+		for role in ["producer", "shooter", "wall", "slow_shooter", "smasher", "thorn_wall", "stopper", "salter", "revealer", "mirrorer", "warder"]:
 			if bot.get(role) == target:
 				bot.set(role, "")
 	var em := [0]
