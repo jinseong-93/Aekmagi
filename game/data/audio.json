@@ -18,6 +18,17 @@
     "smash":        { "volume_db": -2,  "min_interval_sec": 0.2,  "max_voices": 2, "pitch_jitter": 0.05 },
     "split":        { "volume_db": -4,  "min_interval_sec": 0.3,  "max_voices": 1, "pitch_jitter": 0.0 },
     "boss_appear":  { "volume_db": -2,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 },
+    "thorn":        { "volume_db": -16, "min_interval_sec": 0.25, "max_voices": 2, "pitch_jitter": 0.1 },
+    "count":        { "volume_db": -12, "min_interval_sec": 0.4,  "max_voices": 1, "pitch_jitter": 0.05 },
+    "salt":         { "volume_db": -12, "min_interval_sec": 0.3,  "max_voices": 2, "pitch_jitter": 0.08 },
+    "steal":        { "volume_db": -8,  "min_interval_sec": 0.4,  "max_voices": 1, "pitch_jitter": 0.0 },
+    "lane_hop":     { "volume_db": -8,  "min_interval_sec": 0.5,  "max_voices": 1, "pitch_jitter": 0.05 },
+    "reveal":       { "volume_db": -9,  "min_interval_sec": 0.3,  "max_voices": 2, "pitch_jitter": 0.06 },
+    "fire_breath":  { "volume_db": -16, "min_interval_sec": 0.7,  "max_voices": 2, "pitch_jitter": 0.1 },
+    "scare":        { "volume_db": -10, "min_interval_sec": 0.4,  "max_voices": 2, "pitch_jitter": 0.05 },
+    "sick":         { "volume_db": -15, "min_interval_sec": 0.6,  "max_voices": 2, "pitch_jitter": 0.08 },
+    "ward":         { "volume_db": -9,  "min_interval_sec": 0.4,  "max_voices": 1, "pitch_jitter": 0.05 },
+    "heads_shed":   { "volume_db": -3,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 },
     "win":          { "volume_db": -3,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 },
     "lose":         { "volume_db": -3,  "min_interval_sec": 1.0,  "max_voices": 1, "pitch_jitter": 0.0 }
   }

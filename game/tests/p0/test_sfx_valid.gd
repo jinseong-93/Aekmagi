@@ -53,3 +53,15 @@ func test_frequent_sfx_respects_min_interval() -> void:
 	Audio._last_play.erase("shoot")
 	assert_true(Audio.play_sfx("shoot"), "첫 번째는 울림")
 	assert_false(Audio.play_sfx("shoot"), "최소 간격 안에 다시 부르면 안 울림")
+
+
+## 마당 2·3 사건은 그림 연출만 있고 소리가 빠져 있었음(2026-11-26) — 사건마다 소리가 붙어 있어야 한다.
+func test_yard_events_have_sound() -> void:
+	var text := FileAccess.get_file_as_string("res://view/battle_view.gd")
+	for sig in ["thorns_pricked", "spirit_stunned", "salt_thrown", "talisman_stolen", "spirit_hopped",
+			"spirit_revealed", "fire_breathed", "mirror_scared", "guardian_sick_changed", "ward_repelled", "heads_shed"]:
+		var re := RegEx.create_from_string("sim\\." + sig + "\\.connect\\(func[^\\n]*play_sfx\\(\"([a-z_]+)\"")
+		var m := re.search(text)
+		assert_not_null(m, "%s에 소리가 없음" % sig)
+		if m:
+			assert_true(_audio_cfg()["sfx"].has(m.get_string(1)), "%s 소리 '%s'가 audio.json에 없음" % [sig, m.get_string(1)])

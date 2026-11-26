@@ -115,6 +115,18 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.guardian_sick_changed.connect(_on_guardian_sick)
 	sim.ward_repelled.connect(func(g, _sp): _float_text(g.row, g.center_x(), lay.L["yard3_fx"]["ward_text"], lay.L["yard3_fx"]["ward_color"], "collect"))
 	sim.heads_shed.connect(_on_heads_shed)
+	# 마당 2·3 사건 소리(2026-11-26 — 그림 연출만 있고 소리가 없었음). 자주 나는 것은 audio.json 최소 간격이 거름
+	sim.thorns_pricked.connect(func(_g, _sp): Audio.play_sfx("thorn"))
+	sim.spirit_stunned.connect(func(_sp, _sec): Audio.play_sfx("count"))
+	sim.salt_thrown.connect(func(_g, _r): Audio.play_sfx("salt"))
+	sim.talisman_stolen.connect(func(_sp, _a, _c): Audio.play_sfx("steal"))
+	sim.spirit_hopped.connect(func(_sp, _r): Audio.play_sfx("lane_hop"))
+	sim.spirit_revealed.connect(func(_sp): Audio.play_sfx("reveal"))
+	sim.fire_breathed.connect(func(_sp, _g): Audio.play_sfx("fire_breath"))
+	sim.mirror_scared.connect(func(_sp, _g, _sec): Audio.play_sfx("scare"))
+	sim.guardian_sick_changed.connect(func(_g, sick): if sick: Audio.play_sfx("sick"))
+	sim.ward_repelled.connect(func(_g, _sp): Audio.play_sfx("ward"))
+	sim.heads_shed.connect(func(_sp, _h): Audio.play_sfx("heads_shed"))
 	queue_redraw()
 
 
