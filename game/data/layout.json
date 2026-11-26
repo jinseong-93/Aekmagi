@@ -200,7 +200,13 @@
       "ambient": [
         {"amount": 26, "lifetime": 7.0, "size_px": 12, "color": "#eaffa0", "alpha": 0.95, "vel": [4, -5], "spread": 12, "blink": true, "spin": 0},
         {"amount": 18, "lifetime": 10.0, "size_px": 7, "color": "#cfe0ff", "alpha": 0.5, "vel": [-8, -3], "spread": 8, "blink": false, "spin": 0}
-      ]}
+      ]},
+    "palace": {"name": "밤의 궁궐", "bg": "palace", "gate_frac": 0.71, "usable_frac": 0.94,
+      "battle": {"floor": "res://assets/bg/floor_palace.png", "floor_foot_frac": 0.288, "floor_band_px": 104, "floor_band_under_bar_px": 14, "floor_use_frac": 0.9,
+        "wall": "res://assets/ui/wall_palace.png",
+        "gate": "res://assets/bg/gate_palace.png", "gate_overhang_frac": 0.07, "gate_mist_frac": 0.68, "gate_door_frac": 0.39,
+        "bar_shadow_px": 28, "bar_shadow_alpha": 0.35},
+      "ambient": [{"amount": 26, "lifetime": 7.0, "size_px": 12, "color": "#eaffa0", "alpha": 0.95, "vel": [4, -5], "spread": 12, "blink": true, "spin": 0}, {"amount": 18, "lifetime": 10.0, "size_px": 7, "color": "#cfe0ff", "alpha": 0.5, "vel": [-8, -3], "spread": 8, "blink": false, "spin": 0}]}
   },
   "vignette": {"color": "#140a10", "inner": 0.55, "outer": 1.05, "strength": 0.5},
   "title_font_min_px": 40,
