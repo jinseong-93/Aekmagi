@@ -1497,6 +1497,136 @@
           "minimum": 0
         }
       }
+    },
+    "ending": {
+      "type": "object",
+      "required": [
+        "result_button",
+        "page_sec",
+        "fade_sec",
+        "yards",
+        "closing",
+        "credits",
+        "end_text",
+        "back_button",
+        "menu_button"
+      ],
+      "properties": {
+        "result_button": {
+          "type": "string"
+        },
+        "page_sec": {
+          "type": "number",
+          "minimum": 1
+        },
+        "fade_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit_px": {
+          "type": "number"
+        },
+        "spirits_leave_delay_sec": {
+          "type": "number"
+        },
+        "spirits_leave_sec": {
+          "type": "number"
+        },
+        "credits_px_per_sec": {
+          "type": "number",
+          "minimum": 1
+        },
+        "credits_head_px": {
+          "type": "integer"
+        },
+        "credits_role_px": {
+          "type": "integer"
+        },
+        "credits_name_px": {
+          "type": "integer"
+        },
+        "credits_small_px": {
+          "type": "integer"
+        },
+        "skip_text": {
+          "type": "string"
+        },
+        "tap_hint": {
+          "type": "string"
+        },
+        "yards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "yard",
+              "text"
+            ],
+            "properties": {
+              "yard": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "stars_text": {
+          "type": "string"
+        },
+        "closing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "credits_title": {
+          "type": "string"
+        },
+        "credits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "name"
+            ],
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notices_title": {
+          "type": "string"
+        },
+        "notices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "end_text": {
+          "type": "string"
+        },
+        "back_button": {
+          "type": "string"
+        },
+        "back_button_menu": {
+          "type": "string"
+        },
+        "menu_button": {
+          "type": "string"
+        },
+        "total_stars_text": {
+          "type": "string"
+        }
+      }
     }
   }
 }

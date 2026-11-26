@@ -6,6 +6,7 @@ var start_button: Button
 var settings_button: Button
 var codex_button: Button
 var help_button: Button
+var credits_button: Button
 var title: Control   # 로고 그림(assets/ui/title_logo.png)이 있으면 그림, 없으면 글자
 const LOGO_PATH := "res://assets/ui/title_logo.png"
 const INTRO_STAGGER_SEC := 0.54   # 캐릭터들이 차례로 나오는 데 걸리는 전체 시간(예전 9명 × 0.06초)
@@ -132,6 +133,15 @@ func _ready() -> void:
 		Audio.play_sfx("ui_tap")
 		add_child(HelpPanel.new()))
 	add_child(help_button)
+	# 만든 사람(도움말 왼쪽, 2026-11-26) — 엔진·글꼴 고지를 끝맺음까지 가지 않아도 볼 수 있게
+	credits_button = Hud.make_button(DataDB.layout["ending"]["menu_button"], Color("#e8dccb"))
+	credits_button.size = settings_button.size
+	credits_button.position = help_button.position - Vector2(credits_button.size.x + 20, 0)
+	credits_button.pressed.connect(func():
+		Audio.play_sfx("ui_tap")
+		GameState.ending_credits_only = true
+		SceneFader.go_to("res://scenes/ending.tscn"))
+	add_child(credits_button)
 	_intro(tag)
 	_ask_resume()
 
