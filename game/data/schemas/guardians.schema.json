@@ -65,7 +65,10 @@
                     "block",
                     "thorns",
                     "count_stop",
-                    "salt"
+                    "salt",
+                    "reveal",
+                    "mirror",
+                    "ward"
                   ]
                 }
               }
@@ -84,6 +87,9 @@
           "lore": {
             "type": "string",
             "minLength": 1
+          },
+          "fireproof": {
+            "type": "boolean"
           }
         }
       }

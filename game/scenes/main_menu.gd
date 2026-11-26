@@ -25,6 +25,23 @@ func _ready() -> void:
 	add_child(stage)
 	# 뒷줄: 마당 2 캐릭터(2026-11-21 사용자: "첫 화면에 마당 2 캐릭터도 넣어줘"). 앞줄 사이사이에 조금 작고 높게 서서
 	# 앞줄 뒤에 그려진다(먼저 붙임). 자리는 앞줄 간격의 반 칸씩 어긋나게.
+	# 맨 뒷줄: 마당 3 캐릭터(2026-11-26). 뒷줄보다 더 작고 높게, 가장 먼저 붙여 맨 뒤에 그려짐. 자리는 앞줄 칸 사이
+	var far_px := px * float(cfg["far_row_scale"])
+	var far_y := ground_y - float(cfg["far_row_raise_px"])
+	var gf: Array = cfg["guardians_far"]
+	for i in gf.size():
+		var id: String = gf[i]
+		var x := UiStyle.safe_left_px(vp) + vp.x * (0.06 + 0.075 * (i + 1))
+		var u := _unit(stage, id, DataDB.guardians[id]["name"], false, far_px, Vector2(x, far_y), anim)
+		u.scale = Vector2.ONE * float(DataDB.layout["guardian_display_scale"].get(id, 1.0))
+		units.append(u)
+	var sf: Array = cfg["spirits_far"]
+	for i in sf.size():
+		var id: String = sf[i]
+		var x := vp.x * (0.94 - 0.085 * (i + 1))
+		var u := _unit(stage, id, DataDB.spirits[id]["name"], true, far_px, Vector2(x, far_y), anim)
+		u.scale = Vector2.ONE * float(DataDB.layout["spirit_display_scale"].get(id, 1.0))
+		units.append(u)
 	var back_px := px * float(cfg["back_row_scale"])
 	var back_y := ground_y - float(cfg["back_row_raise_px"])
 	var gb: Array = cfg["guardians_back"]

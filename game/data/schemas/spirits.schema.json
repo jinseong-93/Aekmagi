@@ -64,7 +64,12 @@
                     "fire_resist",
                     "devour",
                     "steal",
-                    "lane_hop"
+                    "lane_hop",
+                    "disguise",
+                    "fire_breath",
+                    "plague",
+                    "three_lane",
+                    "shed_heads"
                   ]
                 }
               }

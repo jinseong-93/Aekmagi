@@ -22,7 +22,8 @@ func test_no_placeholder_text() -> void:
 
 func test_characters_inside_screen() -> void:
 	var cfg: Dictionary = DataDB.layout["main_menu"]
-	assert_eq(menu.units.size(), cfg["guardians"].size() + cfg["spirits"].size() + cfg["guardians_back"].size() + cfg["spirits_back"].size())
+	assert_eq(menu.units.size(), cfg["guardians"].size() + cfg["spirits"].size() + cfg["guardians_back"].size() + cfg["spirits_back"].size()
+		+ cfg["guardians_far"].size() + cfg["spirits_far"].size())
 	var vp := menu.get_viewport_rect().size
 	for u in menu.units:
 		var half: float = u.box_px * u.scale.x * 0.5
@@ -90,7 +91,7 @@ func test_logo_fits_and_keeps_aspect() -> void:
 
 
 ## 첫 화면 뒷줄: 마당 2 캐릭터가 앞줄 뒤(먼저 그려짐), 조금 위에 서고, 모든 수호물·잡귀(작은 그림자 빼고)가 첫 화면에 나온다.
-## (2026-11-21 사용자: "첫 화면에 마당 2 캐릭터도 넣어줘")
+## (2026-11-21 사용자: "첫 화면에 마당 2 캐릭터도 넣어줘"; 2026-11-26 마당 3은 맨 뒷줄)
 func test_back_row_shows_yard_two_behind_front_row() -> void:
 	var cfg: Dictionary = DataDB.layout["main_menu"]
 	var ids := []
@@ -104,7 +105,8 @@ func test_back_row_shows_yard_two_behind_front_row() -> void:
 	var front_y := -INF
 	var back_y := INF
 	for u in menu.units:
-		var back: bool = cfg["guardians_back"].has(u.unit_id) or cfg["spirits_back"].has(u.unit_id)
+		var back: bool = cfg["guardians_back"].has(u.unit_id) or cfg["spirits_back"].has(u.unit_id) \
+			or cfg["guardians_far"].has(u.unit_id) or cfg["spirits_far"].has(u.unit_id)   # 맨 뒷줄(마당 3)도 뒷줄
 		if back:
 			back_y = minf(back_y, u.position.y)
 		else:
@@ -114,7 +116,8 @@ func test_back_row_shows_yard_two_behind_front_row() -> void:
 	var first_front := 999
 	var last_back := -1
 	for u in menu.units:
-		var back: bool = cfg["guardians_back"].has(u.unit_id) or cfg["spirits_back"].has(u.unit_id)
+		var back: bool = cfg["guardians_back"].has(u.unit_id) or cfg["spirits_back"].has(u.unit_id) \
+			or cfg["guardians_far"].has(u.unit_id) or cfg["spirits_far"].has(u.unit_id)   # 맨 뒷줄(마당 3)도 뒷줄
 		if back:
 			last_back = maxi(last_back, u.get_index())
 		else:

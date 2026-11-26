@@ -38,6 +38,9 @@ var smasher := ""        # 범위 한 방(도깨비)
 var thorn_wall := ""     # 가시 벽(엄나무) — 세게 무는 잡귀 줄의 벽 (마당 2, 2026-11-09)
 var stopper := ""        # 멈추게 하는 벽(체) — 뛰어넘는 잡귀 줄의 벽
 var salter := ""         # 소금 단지 — 불에 덜 다치는 잡귀(불가사리) 줄의 공격수 앞
+var revealer := ""       # 방상시 — 둔갑한 잡귀(구미호) 줄의 공격수 자리에 (마당 3, 2026-11-26)
+var mirrorer := ""       # 드므 — 불 뿜는 잡귀(화마) 줄의 공격수 앞
+var warder := ""         # 처용탈 — 병 옮기는 잡귀(역신) 줄의 공격수 앞
 const HEAVY_BITER_DPS := 50.0   # 이만큼 세게 무는 잡귀가 있는 줄엔 가시 벽
 var strategy := "balanced"   # "balanced" | "wall"
 
@@ -51,7 +54,13 @@ func _init(battle: BattleSim) -> void:
 		var types: Array = []
 		for a in sim.guardian_defs[id]["abilities"]:
 			types.append(a["type"])
-		if types.has("smash") and smasher == "":
+		if types.has("reveal") and revealer == "":
+			revealer = id
+		elif types.has("mirror") and mirrorer == "":
+			mirrorer = id
+		elif types.has("ward") and warder == "":
+			warder = id
+		elif types.has("smash") and smasher == "":
 			smasher = id
 		elif types.has("produce") and producer == "":
 			producer = id
@@ -118,6 +127,36 @@ func _try_salt() -> bool:
 	return false
 
 
+## 마당 3(2026-11-26): 이 판 잡귀를 푸는 수호물을 그 잡귀가 오는 줄에.
+## 방상시: 둔갑한 잡귀 줄에 없으면 공격수 자리에. 드므·처용탈: 화마·역신 줄 공격수 바로 앞(벽보다 먼저).
+func _try_palace() -> bool:
+	for row in _rows_by_urgency():
+		if revealer != "" and _count(row, revealer) == 0 and _shooters(row) > 0 and _has_spirit_with(row, "disguise", true):
+			if _place_first(revealer, row, SHOOTER_COLS):
+				return true
+		for pair in [[mirrorer, "fire_breath"], [warder, "plague"]]:
+			var card: String = pair[0]
+			# 공격수가 먼저(이것만 깔다가 부적이 바닥나면 안 됨) — 공격수가 있는 줄에만
+			if card == "" or _count(row, card) > 0 or _shooters(row) == 0 or not _has_spirit_with(row, pair[1], false):
+				continue
+			var col := _front_col(row) + 1
+			while col < sim.cols and sim.guardian_at(row, col) != null:
+				col += 1
+			if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(card, row, col):
+				return true
+	return false
+
+
+func _has_spirit_with(row: int, type_name: String, hidden_only: bool) -> bool:
+	for s in sim.spirits:
+		if s.row != row or (hidden_only and not s.hidden):
+			continue
+		for a in sim.spirit_defs[s.def_id].get("abilities", []):
+			if a["type"] == type_name:
+				return true
+	return false
+
+
 func _resists_fire(s) -> bool:
 	for a in sim.spirit_defs[s.def_id].get("abilities", []):
 		if a["type"] == "fire_resist":
@@ -149,6 +188,8 @@ func _try_build_wall_spam() -> void:
 	if smasher != "" and _try_smash():
 		return
 	if _try_salt():
+		return
+	if _try_palace():
 		return
 	# 0.5) 뛰어넘는 잡귀가 오는 줄: 체(있으면)로 먼저
 	if stopper != "":
@@ -210,6 +251,8 @@ func _try_build() -> void:
 	if smasher != "" and _try_smash():
 		return
 	if _try_salt():
+		return
+	if _try_palace():
 		return
 	# 0.5) 뛰어넘는 잡귀(혼불·야광귀)가 오는 줄: 공격수 앞에 뛰어넘기를 막는 벽이 없으면 먼저 세움(체가 있으면 체 — 싸고 멈추게 함)
 	var leap_wall := stopper if stopper != "" else (wall if wall != "" and sim.guardian_defs[wall].get("blocks_leap", false) else "")

@@ -1,0 +1,139 @@
+{
+  "id": "stage_23",
+  "name": "23. 구미호의 둔갑",
+  "seed": 23023,
+  "big_waves": [
+    {
+      "time": 148.2,
+      "label": "구미호가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 22,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 38,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 55.0,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 64.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 73.0,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 82.0,
+      "spirit": "gumiho",
+      "lane": 0
+    },
+    {
+      "time": 91.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 100.0,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 124.0,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 124.1,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 124.1,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 130.1,
+      "spirit": "gumiho",
+      "lane": 3
+    },
+    {
+      "time": 130.3,
+      "spirit": "gumiho",
+      "lane": 3
+    },
+    {
+      "time": 154.3,
+      "spirit": "gumiho",
+      "lane": 0
+    },
+    {
+      "time": 154.3,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 156.1,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 156.1,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 157.9,
+      "spirit": "gumiho",
+      "lane": 4
+    },
+    {
+      "time": 158.1,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 159.7,
+      "spirit": "dueoksini",
+      "lane": 1
+    },
+    {
+      "time": 159.8,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 161.4,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 161.7,
+      "spirit": "gumiho",
+      "lane": 3
+    },
+    {
+      "time": 163.2,
+      "spirit": "dueoksini",
+      "lane": 0
+    },
+    {
+      "time": 163.3,
+      "spirit": "honbul",
+      "lane": 0
+    }
+  ],
+  "yard": "palace"
+}

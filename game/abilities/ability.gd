@@ -48,3 +48,15 @@ func on_ate_guardian(_sim: BattleSim, _spirit) -> void:
 ## 이 유닛이 쏘는 투사체에 실을 효과(예: 감속). 없으면 빈 Dictionary.
 func projectile_effect() -> Dictionary:
 	return {}
+
+
+# --- 마당 3(2026-11-26) ---
+
+## (잡귀) 이번 틱 걷기 전에: true면 제자리에 선다(화마가 멀리서 불을 뿜는 동안). 물기 판정보다 먼저.
+func holds_position(_sim: BattleSim, _unit, _dt: float) -> bool:
+	return false
+
+
+## (잡귀) 수호물을 무는 틱마다(역신의 병 옮기기·대적의 세 줄 물기).
+func on_bite(_sim: BattleSim, _spirit, _guardian, _dt: float) -> void:
+	pass

@@ -20,6 +20,15 @@ const TYPES := {
 	"devour": preload("res://abilities/devour.gd"),
 	"steal": preload("res://abilities/steal.gd"),
 	"lane_hop": preload("res://abilities/lane_hop.gd"),
+	# 마당 3(2026-11-26)
+	"reveal": preload("res://abilities/reveal.gd"),
+	"mirror": preload("res://abilities/mirror.gd"),
+	"ward": preload("res://abilities/ward.gd"),
+	"disguise": preload("res://abilities/disguise.gd"),
+	"fire_breath": preload("res://abilities/fire_breath.gd"),
+	"plague": preload("res://abilities/plague.gd"),
+	"three_lane": preload("res://abilities/three_lane.gd"),
+	"shed_heads": preload("res://abilities/shed_heads.gd"),
 }
 
 

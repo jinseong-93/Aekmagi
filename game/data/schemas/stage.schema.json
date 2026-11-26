@@ -80,7 +80,8 @@
       "type": "string",
       "enum": [
         "folk",
-        "shrine"
+        "shrine",
+        "palace"
       ]
     }
   }

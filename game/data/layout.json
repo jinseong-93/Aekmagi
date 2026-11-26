@@ -17,6 +17,13 @@
   "placeholder_colors": {
     "talisman_stand": "#d9a441",
     "haetae": "#c8452f",
+    "bangsangsi": "#c9a23a",
+    "deumeu": "#b07a4a",
+    "cheoyong": "#b8402e",
+    "gumiho": "#c9c4e6",
+    "hwama": "#4a5a8a",
+    "yeoksin": "#8a84a0",
+    "daejeok": "#33365a",
     "egg_ghost": "#b9bfcc",
     "jangseung": "#8a5a3c",
     "honbul": "#5f8dff",
@@ -151,12 +158,16 @@
     "spirits_back": ["yagwanggwi", "dueoksini", "bulgasari", "imugi"],
     "back_row_scale": 0.82,
     "back_row_raise_px": 70,
+    "guardians_far": ["bangsangsi", "deumeu", "cheoyong"],
+    "spirits_far": ["daejeok", "yeoksin", "hwama", "gumiho"],
+    "far_row_scale": 0.66,
+    "far_row_raise_px": 128,
     "unit_px": 150,
     "logo_height_px": 230,
     "mist_color": "#6f52b0",
     "mist_alpha": 0.5
   },
-  "stage_select": {"lineup_unit_px": 112, "lineup_gap_px": 176, "lineup_feet_from_bottom_px": 70, "lineup_locked_tint": "#1a1210", "lineup_locked_alpha": 0.62, "lineup_caption": "함께하는\n수호물 %d / %d", "lineup_locked_text": "%d번째 마당"},
+  "stage_select": {"lineup_unit_px": 100, "lineup_gap_px": 136, "lineup_feet_from_bottom_px": 70, "lineup_locked_tint": "#1a1210", "lineup_locked_alpha": 0.62, "lineup_caption": "함께하는\n수호물 %d / %d", "lineup_locked_text": "%d번째 마당"},
   "loadout": {"longpress_sec": 0.45, "hint_touch": "카드를 길게 누르면 설명만 볼 수 있어요", "hint_mouse": "카드에 마우스를 올리면 설명을 볼 수 있어요"},
   "result_text": {
     "win_title": "마당을 지켜냈다!", "win_sub": "{yard}의 밤이 조용해졌다.",
@@ -182,6 +193,9 @@
     ]
   },
   "lane_warning": {"start_cells": 2.0, "length_cells": 2.5, "max_alpha": 0.5, "pulse_hz_min": 1.0, "pulse_hz_max": 2.6, "amakki_hint_danger": 0.5},
+  "yard3_fx": {"hidden_alpha": 0.38, "reveal_text": "본모습!", "reveal_color": "#e8dcff", "breath_color": "#7fd6ff", "breath_every_sec": 0.3,
+    "scare_text": "깜짝!", "scare_color": "#9fe0ff", "sick_tint": "#b59ad8", "ward_text": "물러가라!", "ward_color": "#ffcf6a",
+    "heads_text": "머리 %d개 남음!", "heads_color": "#ffb0b0", "heads_shake_px": 9},
   "yard2_fx": {"thorn_color": "#f3e3b8", "salt_color": "#ffffff", "salt_grains": 9, "salt_sec": 0.45, "count_text": "하나, 둘, 셋…", "count_color": "#fff1d0", "steal_text": "부적 -%d", "steal_color": "#ff6b5a", "hop_sec": 0.35, "hop_arc_px": 40, "dust_color": "#b9ae9a"},
   "yards": {
     "folk": {"name": "해질녘 마당", "bg": "yard_folk", "gate_frac": 0.709, "usable_frac": 0.94,
@@ -201,7 +215,7 @@
         {"amount": 26, "lifetime": 7.0, "size_px": 12, "color": "#eaffa0", "alpha": 0.95, "vel": [4, -5], "spread": 12, "blink": true, "spin": 0},
         {"amount": 18, "lifetime": 10.0, "size_px": 7, "color": "#cfe0ff", "alpha": 0.5, "vel": [-8, -3], "spread": 8, "blink": false, "spin": 0}
       ]},
-    "palace": {"name": "밤의 궁궐", "bg": "palace", "gate_frac": 0.71, "usable_frac": 0.94,
+    "palace": {"name": "밤의 궁궐", "bg": "palace", "gate_frac": 0.79, "usable_frac": 0.94,
       "battle": {"floor": "res://assets/bg/floor_palace.png", "floor_foot_frac": 0.288, "floor_band_px": 104, "floor_band_under_bar_px": 14, "floor_use_frac": 0.9,
         "wall": "res://assets/ui/wall_palace.png",
         "gate": "res://assets/bg/gate_palace.png", "gate_overhang_frac": 0.07, "gate_mist_frac": 0.68, "gate_door_frac": 0.39,
@@ -227,13 +241,15 @@
   },
   "spirit_growth_visual_ratio": 0.5,
   "spirit_max_height_cells": 1.4,
+  "guardian_display_scale": {"deumeu": 0.85},
   "spirit_display_scale": {
     "geuseundae": 1.2,
     "shadow_small": 0.7,
     "honbul": 0.8,
     "water_ghost": 1.15,
     "bulgasari": 0.85,
-    "imugi": 1.25
+    "imugi": 1.25,
+    "daejeok": 1.15
   },
   "glow": {
     "honbul": {

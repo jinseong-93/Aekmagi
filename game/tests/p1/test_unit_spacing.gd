@@ -19,7 +19,7 @@ func test_spirit_stops_touching_but_not_overlapping() -> void:
 	var contact_px := float(DataDB.balance["lane"]["spirit_contact_cells"]) * cell
 	var disp: Dictionary = L["spirit_display_scale"]
 	for gid in DataDB.guardians:
-		var g_half := _half_width_px(gid, 1.0, box)
+		var g_half := _half_width_px(gid, float(L["guardian_display_scale"].get(gid, 1.0)), box)
 		for sid in DataDB.spirits:
 			var s_half := _half_width_px(sid, float(disp.get(sid, 1.0)), box)
 			var overlap := g_half + s_half - contact_px

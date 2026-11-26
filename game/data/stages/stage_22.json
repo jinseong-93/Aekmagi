@@ -1,0 +1,164 @@
+{
+  "id": "stage_22",
+  "name": "22. 나례의 밤",
+  "seed": 22022,
+  "big_waves": [
+    {
+      "time": 148.5,
+      "label": "잡귀 무리가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 40,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 55.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 63.3,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 71.7,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 80.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 88.3,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 96.7,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 105.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 125.0,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 125.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 125.2,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 125.2,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 130.4,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 130.5,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 130.5,
+      "spirit": "gumiho",
+      "lane": 3
+    },
+    {
+      "time": 154.5,
+      "spirit": "gumiho",
+      "lane": 0
+    },
+    {
+      "time": 154.6,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 154.7,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 156.8,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 156.9,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 157.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 159.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 159.1,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 159.2,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 161.3,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 161.3,
+      "spirit": "water_ghost",
+      "lane": 1
+    },
+    {
+      "time": 161.4,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 163.7,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 163.8,
+      "spirit": "gumiho",
+      "lane": 3
+    }
+  ],
+  "yard": "palace"
+}

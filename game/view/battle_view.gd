@@ -108,6 +108,13 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	sim.salt_thrown.connect(_on_salt_thrown)
 	sim.talisman_stolen.connect(_on_talisman_stolen)
 	sim.spirit_hopped.connect(_on_spirit_hopped)
+	# 마당 3(2026-11-26)
+	sim.spirit_revealed.connect(_on_spirit_revealed)
+	sim.fire_breathed.connect(_on_fire_breathed)
+	sim.mirror_scared.connect(func(sp, _g, _sec): _float_text(sp.row, sp.x, lay.L["yard3_fx"]["scare_text"], lay.L["yard3_fx"]["scare_color"], "reject"))
+	sim.guardian_sick_changed.connect(_on_guardian_sick)
+	sim.ward_repelled.connect(func(g, _sp): _float_text(g.row, g.center_x(), lay.L["yard3_fx"]["ward_text"], lay.L["yard3_fx"]["ward_color"], "collect"))
+	sim.heads_shed.connect(_on_heads_shed)
 	queue_redraw()
 
 
@@ -507,6 +514,8 @@ func _process(_delta: float) -> void:
 					_row_hops.erase(s.uid)
 			v.position = Vector2(lay.x_to_px(sx), feet_y - hop)
 			v.set_tint(slow_tint if s.slow_factor < 1.0 else Color.WHITE)
+			if s.hidden:
+				v.modulate.a = minf(v.modulate.a, float(lay.L["yard3_fx"]["hidden_alpha"]))   # 둔갑 중(구미호): 흐릿하게
 			v.scale = Vector2.ONE * spirit_visual_scale(float(display_scale.get(s.def_id, 1.0)), s.size_factor, lay.L, lay.cell)
 			if s.attacking:
 				v.bite(s.slow_factor)   # 막혀서 무는 중: 간격 두고 덥석(감속되면 느리게)
@@ -598,6 +607,7 @@ func _on_guardian_placed(g: BattleSim.Guardian) -> void:
 	var v := UnitView.new()
 	v.setup(g.def_id, sim.guardian_defs[g.def_id]["name"], lay.placeholder_color(g.def_id), float(lay.L["unit_box_px"]), false, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(g.center_x()), lay.row_feet_y(g.row))
+	v.scale = Vector2.ONE * float(lay.L["guardian_display_scale"].get(g.def_id, 1.0))   # 옆으로 넓은 그림(드므)
 	if lay.L["glow"].has(g.def_id):
 		v.add_glow(lay.L["glow"][g.def_id])
 	_units.add_child(v)
@@ -972,6 +982,69 @@ func _on_talisman_stolen(sp: BattleSim.Spirit, amount: int, col: int) -> void:
 	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
 	t.chain().tween_callback(l.queue_free)
 	Audio.play_sfx("reject")
+
+
+# --- 마당 3(2026-11-26) 연출 — 그리기만 ---
+
+## 글자가 떠올랐다 사라짐(놀람·물러가라 등).
+func _float_text(row: int, x: float, text: String, color: String, sfx: String) -> void:
+	var l := UiStyle.label(text, 26, Color.html(color), 8)
+	l.size = l.get_minimum_size()
+	l.position = Vector2(lay.x_to_px(x) - l.size.x * 0.5, lay.row_feet_y(row) - lay.cell * 1.05)
+	_fx.add_child(l)
+	var t := create_tween().set_parallel()
+	t.tween_property(l, "position:y", l.position.y - 30.0, 0.9).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
+	t.chain().tween_callback(l.queue_free)
+	if sfx != "":
+		Audio.play_sfx(sfx)
+
+
+func _on_spirit_revealed(sp: BattleSim.Spirit) -> void:
+	var v: Node2D = _views.get(sp.uid)
+	if v:
+		create_tween().tween_property(v, "modulate:a", 1.0, 0.25)
+		_impact(v.position - Vector2(0, lay.cell * 0.4), Color.html(lay.L["yard3_fx"]["reveal_color"]))
+	_float_text(sp.row, sp.x, lay.L["yard3_fx"]["reveal_text"], lay.L["yard3_fx"]["reveal_color"], "")
+
+
+var _breath_last := {}   # 잡귀 uid → 마지막 불 연출 시각(실제 초)
+
+
+## 화마 불: 잡귀 입에서 수호물로 푸른 불덩이 몇 개(틱마다 오는 신호를 간격을 두고 그림).
+func _on_fire_breathed(sp: BattleSim.Spirit, g: BattleSim.Guardian) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var fx: Dictionary = lay.L["yard3_fx"]
+	if now - float(_breath_last.get(sp.uid, -99.0)) < float(fx["breath_every_sec"]):
+		return
+	_breath_last[sp.uid] = now
+	var from := Vector2(lay.x_to_px(sp.x) - lay.cell * 0.3, lay.row_center_y(sp.row) - lay.cell * 0.1)
+	var to := Vector2(lay.x_to_px(g.center_x()) + lay.cell * 0.2, lay.row_center_y(g.row) - lay.cell * 0.1)
+	var c := Color.html(fx["breath_color"])
+	for i in 3:
+		var ball := Sprite2D.new()
+		ball.texture = AmbientView.soft_dot()
+		ball.modulate = c
+		ball.scale = Vector2.ONE * (0.7 - i * 0.15)
+		ball.position = from
+		_fx.add_child(ball)
+		var t := ball.create_tween().set_parallel()
+		t.tween_property(ball, "position", to + Vector2(0, (i - 1) * 8.0), 0.28 + i * 0.05).set_delay(i * 0.04)
+		t.tween_property(ball, "modulate:a", 0.0, 0.18).set_delay(0.22 + i * 0.05)
+		t.chain().tween_callback(ball.queue_free)
+
+
+func _on_guardian_sick(g: BattleSim.Guardian, sick: bool) -> void:
+	var v = _views.get(g.uid)
+	if v and v.has_method("set_tint"):
+		v.set_tint(Color.html(lay.L["yard3_fx"]["sick_tint"]) if sick else Color.WHITE)
+
+
+func _on_heads_shed(sp: BattleSim.Spirit, heads_left: int) -> void:
+	var fx: Dictionary = lay.L["yard3_fx"]
+	_float_text(sp.row, sp.x, fx["heads_text"] % heads_left, fx["heads_color"], "split")
+	_shake(float(fx["heads_shake_px"]), 0.3)
+	Haptics.buzz("split", lay.L)
 
 
 ## 이무기: 옆 줄로 휙 — 앞 줄에 먼지, 작은 포물선으로 옮겨 감.

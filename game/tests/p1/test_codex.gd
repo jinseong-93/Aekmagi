@@ -92,3 +92,19 @@ func test_main_menu_has_codex_button() -> void:
 	assert_not_null(m.codex_button)
 	assert_false(m.codex_button.get_global_rect().intersects(m.settings_button.get_global_rect()), "설정과 안 겹침")
 	assert_true(m.title.get_global_rect().end.y < m.codex_button.position.y or not m.codex_button.get_global_rect().intersects(m.title.get_global_rect()), "제목과 안 겹침")
+
+
+## 마당 3(2026-11-26): 칸이 늘어도 모든 칸이 화면 안, 이름이 칸 안(줄임표 없이)
+func test_all_tiles_inside_screen() -> void:
+	var c: Control = load("res://scenes/codex.tscn").instantiate()
+	add_child_autofree(c)
+	await wait_process_frames(2)
+	var vp := c.get_viewport_rect().size
+	for id in c.tiles:
+		var t: Control = c.tiles[id]
+		assert_lte(t.position.y + t.size.y, vp.y, "%s 칸이 화면 아래로 안 나감" % id)
+		assert_lte(t.position.x + t.size.x, c.detail.position.x, "%s 칸이 설명 창과 안 겹침" % id)
+		var def: Dictionary = DataDB.spirits[id] if DataDB.spirits.has(id) else DataDB.guardians[id]
+		var nm := UiStyle.label(def["name"], 18)
+		assert_lte(nm.get_minimum_size().x, t.size.x, "%s 이름이 칸 안" % id)
+		nm.free()
