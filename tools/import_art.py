@@ -317,12 +317,31 @@ def soft_chroma_key(img: Image.Image, lo: float, hi: float) -> Image.Image:
     return Image.fromarray(out, "RGBA")
 
 
+def fade_lines(img: Image.Image, from_frac: float, mix: float, thr: float, median: int = 9) -> Image.Image:
+    """바닥 그림의 먹선(돌 줄눈)만 흐리게: 그림 위 from_frac 아래에서, 주변(중앙값)보다 어두운 선 픽셀을 주변 색 쪽으로 mix만큼 당긴다.
+    돌 면·밝은 결은 그대로라 번지거나 뿌옇지 않다(통째로 흐리게 하면 안개 낀 것처럼 보였음). 2026-11-26 마당 3 박석:
+    사용자 "박석 줄눈이 마당 1·2 바닥보다 뚜렷합니다 이부분 보완해줘"."""
+    from PIL import ImageFilter
+    y0 = int(img.height * from_frac)
+    part = img.crop((0, y0, img.width, img.height)).convert("RGB")
+    p = np.asarray(part).astype(np.float32)
+    m = np.asarray(part.filter(ImageFilter.MedianFilter(median))).astype(np.float32)
+    dark = np.clip((m.mean(axis=2) - p.mean(axis=2) - 2.0) / thr, 0.0, 1.0)[..., None]
+    out = img.convert("RGB").copy()
+    out.paste(Image.fromarray((p + (m - p) * dark * mix).round().clip(0, 255).astype(np.uint8)), (0, y0))
+    return out
+
+
 def import_bg(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
     report = Report(src.stem)
     opts = char_options(src.stem)
     img = Image.open(src).convert("RGB")
     report.src_size = img.size
     report.method = "배경(크기만 맞춤)"
+    if opts.get("fade_lines"):
+        fl = opts["fade_lines"]
+        img = fade_lines(img, float(fl["from_frac"]), float(fl["mix"]), float(fl["thr"]))
+        report.method += " + 바닥 줄눈 흐리게"
     if opts.get("soft_key"):
         # 판 배경 조각(입구 등): 초록 배경을 지운 세로 그림 — 넓은 배경이 아니라서 비율 검사는 하지 않음
         img = soft_chroma_key(img, float(opts["soft_key"][0]), float(opts["soft_key"][1]))

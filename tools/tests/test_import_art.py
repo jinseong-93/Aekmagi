@@ -153,6 +153,16 @@ class ImportArtTest(unittest.TestCase):
         self.assertTrue(0 < out[5, 15, 3] < 255, "번진 어둠은 반투명")
         self.assertLessEqual(out[5, 15, 1], max(out[5, 15, 0], out[5, 15, 2]), "초록 기운이 빠짐")
 
+    def test_fade_lines_only_dark_lines_below_band(self):
+        # 바닥 줄눈만 흐리게: 위 띠(뒷담)는 그대로, 아래의 어두운 선은 주변 색 쪽으로, 돌 면은 그대로
+        img = Image.new("RGB", (60, 60), (150, 160, 180))
+        for y in range(60):
+            img.putpixel((30, y), (40, 40, 50))   # 세로 먹선
+        out = np.asarray(import_art.fade_lines(img, 0.5, 0.7, 10))
+        self.assertEqual(tuple(out[10, 30]), (40, 40, 50), "위 띠는 그대로")
+        self.assertGreater(int(out[45, 30, 0]), 90, "아래 먹선은 밝아짐")
+        self.assertEqual(tuple(out[45, 10]), (150, 160, 180), "돌 면은 그대로")
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)
