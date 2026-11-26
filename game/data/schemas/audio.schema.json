@@ -79,6 +79,27 @@
         "crossfade_sec": {
           "type": "number",
           "minimum": 0
+        },
+        "boss": {
+          "type": "string"
+        },
+        "yards": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "autoplay": {
+                "type": "string"
+              },
+              "tense": {
+                "type": "string"
+              },
+              "boss": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     }

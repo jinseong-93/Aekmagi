@@ -1,7 +1,19 @@
 {
   "sfx_bus_db": 0.0,
   "max_players": 16,
-  "music": { "autoplay": "yard", "tense": "yard_tense", "crossfade_sec": 1.5, "tracks": { "yard": { "volume_db": -14 }, "yard_tense": { "volume_db": -15 } } },
+  "music": {
+    "autoplay": "yard", "tense": "yard_tense", "boss": "boss", "crossfade_sec": 1.5,
+    "yards": {
+      "shrine": { "autoplay": "shrine", "tense": "shrine_tense" },
+      "palace": { "autoplay": "palace", "tense": "palace_tense" }
+    },
+    "tracks": {
+      "yard": { "volume_db": -14 }, "yard_tense": { "volume_db": -15 },
+      "shrine": { "volume_db": -18.5 }, "shrine_tense": { "volume_db": -16.5 },
+      "palace": { "volume_db": -18 }, "palace_tense": { "volume_db": -15 },
+      "boss": { "volume_db": -15 }
+    }
+  },
   "sfx": {
     "ui_tap":       { "volume_db": -10, "min_interval_sec": 0.03, "max_voices": 2, "pitch_jitter": 0.05 },
     "place":        { "volume_db": -6,  "min_interval_sec": 0.05, "max_voices": 2, "pitch_jitter": 0.05 },

@@ -93,10 +93,16 @@ func play_music(track: String, fade_sec: float = 0.0) -> bool:
 	return true
 
 
-## data/audio.json music의 이름표(autoplay·tense 등)로 곡 틀기.
-func play_music_role(role: String) -> bool:
+## data/audio.json music의 이름표(autoplay·tense·boss)로 곡 틀기.
+## yard를 주면 그 마당 곡(music.yards.<yard>.<role>)을 먼저 찾고, 없으면 공통 곡(2026-11-26 마당마다 곡).
+func play_music_role(role: String, yard: String = "") -> bool:
+	return play_music(music_for(role, yard), float(_cfg.get("music", {}).get("crossfade_sec", 0.0)))
+
+
+func music_for(role: String, yard: String = "") -> String:
 	var m: Dictionary = _cfg.get("music", {})
-	return play_music(str(m.get(role, "")), float(m.get("crossfade_sec", 0.0)))
+	var y: Dictionary = m.get("yards", {}).get(yard, {})
+	return str(y.get(role, m.get(role, "")))
 
 
 func is_music_muted() -> bool:
