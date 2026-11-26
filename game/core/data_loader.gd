@@ -127,9 +127,13 @@ static func recommend_loadout(stage: Dictionary, guardians: Dictionary, spirits:
 	for ev in stage.get("spawns", []):
 		if not seen.has(ev["spirit"]):
 			seen.append(ev["spirit"])
+	# 잡귀마다 푸는 카드 하나(countered_by에서 이 판에 있는 첫 번째) — 둘 다 넣으면(혼불: 장승·체) 다른 잡귀를 푸는 카드가
+	# 6장에서 밀려났음(2026-11-26 26판: 방상시가 빠져 구미호가 담장까지)
 	for sid in seen:
 		for id in spirits.get(sid, {}).get("countered_by", []):
-			add.call(id)
+			if cards.has(id):
+				add.call(id)
+				break
 	for i in range(by_unlock.size() - 1, -1, -1):
 		add.call(by_unlock[i])
 	picked.sort_custom(func(a, b): return by_unlock.find(a) < by_unlock.find(b))

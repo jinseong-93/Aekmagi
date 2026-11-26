@@ -131,8 +131,9 @@ func _try_salt() -> bool:
 ## 방상시: 둔갑한 잡귀 줄에 없으면 공격수 자리에. 드므·처용탈: 화마·역신 줄 공격수 바로 앞(벽보다 먼저).
 func _try_palace() -> bool:
 	for row in _rows_by_urgency():
-		if revealer != "" and _count(row, revealer) == 0 and _shooters(row) > 0 and _has_spirit_with(row, "disguise", true):
-			if _place_first(revealer, row, SHOOTER_COLS):
+		# 둔갑한 구미호는 벽을 지나 담장까지 옴(2026-11-26) → 공격수가 없어도 그 줄에 먼저 방상시(뒤쪽 칸부터)
+		if revealer != "" and _count(row, revealer) == 0 and _has_spirit_with(row, "disguise", true):
+			if _place_first(revealer, row, SHOOTER_COLS) or _place_first(revealer, row, range(1, sim.cols)):
 				return true
 		for pair in [[mirrorer, "fire_breath"], [warder, "plague"]]:
 			var card: String = pair[0]

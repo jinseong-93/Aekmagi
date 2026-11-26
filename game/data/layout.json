@@ -224,7 +224,7 @@
     ]
   },
   "lane_warning": {"start_cells": 2.0, "length_cells": 2.5, "max_alpha": 0.5, "pulse_hz_min": 1.0, "pulse_hz_max": 2.6, "amakki_hint_danger": 0.5},
-  "yard3_fx": {"hidden_alpha": 0.38, "reveal_text": "본모습!", "reveal_color": "#e8dcff", "breath_color": "#7fd6ff", "breath_every_sec": 0.3,
+  "yard3_fx": {"hidden_alpha": 0.38, "float_text_rise_cells": 1.3, "float_text_sec": 1.3, "reveal_text": "본모습!", "reveal_color": "#e8dcff", "breath_color": "#7fd6ff", "breath_every_sec": 0.3,
     "scare_text": "깜짝!", "scare_color": "#9fe0ff", "sick_tint": "#b59ad8", "ward_text": "물러가라!", "ward_color": "#ffcf6a",
     "heads_text": "머리 %d개 남음!", "heads_color": "#ffb0b0", "heads_shake_px": 9},
   "yard2_fx": {"thorn_color": "#f3e3b8", "salt_color": "#ffffff", "salt_grains": 9, "salt_sec": 0.45, "count_text": "하나, 둘, 셋…", "count_color": "#fff1d0", "steal_text": "부적 -%d", "steal_color": "#ff6b5a", "hop_sec": 0.35, "hop_arc_px": 40, "dust_color": "#b9ae9a"},

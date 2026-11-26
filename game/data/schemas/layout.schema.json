@@ -1505,6 +1505,13 @@
         "heads_shake_px": {
           "type": "number",
           "minimum": 0
+        },
+        "float_text_rise_cells": {
+          "type": "number"
+        },
+        "float_text_sec": {
+          "type": "number",
+          "minimum": 0.5
         }
       }
     },

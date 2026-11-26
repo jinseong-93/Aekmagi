@@ -4,11 +4,11 @@
   "seed": 103003,
   "big_waves": [
     {
-      "time": 155.9,
+      "time": 149.2,
       "label": "지하국 대적이 다시 나타났다!"
     },
     {
-      "time": 197.2,
+      "time": 191.3,
       "label": "마지막 백귀야행!"
     }
   ],
@@ -29,23 +29,18 @@
       "lane": 1
     },
     {
-      "time": 58.3,
+      "time": 63.2,
       "spirit": "hwama",
       "lane": 0
     },
     {
-      "time": 71.7,
+      "time": 81.4,
       "spirit": "yeoksin",
       "lane": 2
     },
     {
-      "time": 85.0,
+      "time": 99.5,
       "spirit": "egg_ghost",
-      "lane": 4
-    },
-    {
-      "time": 98.3,
-      "spirit": "gumiho",
       "lane": 4
     },
     {
@@ -69,82 +64,62 @@
       "lane": 0
     },
     {
-      "time": 121.9,
-      "spirit": "egg_ghost",
-      "lane": 4
-    },
-    {
-      "time": 145.9,
+      "time": 139.2,
       "spirit": "hwama",
       "lane": 2
     },
     {
-      "time": 154.2,
+      "time": 150.6,
       "spirit": "yeoksin",
       "lane": 1
     },
     {
-      "time": 160.9,
+      "time": 154.2,
       "spirit": "daejeok",
       "lane": 2
     },
     {
-      "time": 162.6,
+      "time": 161.9,
       "spirit": "gumiho",
       "lane": 3
     },
     {
-      "time": 170.9,
+      "time": 173.3,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 179.2,
-      "spirit": "hwama",
-      "lane": 1
-    },
-    {
-      "time": 203.2,
+      "time": 197.3,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 203.5,
+      "time": 197.6,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 203.5,
+      "time": 197.6,
       "spirit": "hwama",
       "lane": 0
     },
     {
-      "time": 207.2,
+      "time": 202.8,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 207.4,
-      "spirit": "yeoksin",
-      "lane": 1
-    },
-    {
-      "time": 207.4,
+      "time": 202.9,
       "spirit": "gumiho",
       "lane": 1
     },
     {
-      "time": 211.2,
-      "spirit": "hwama",
-      "lane": 2
+      "time": 203.0,
+      "spirit": "yeoksin",
+      "lane": 1
     },
     {
-      "time": 211.3,
-      "spirit": "egg_ghost",
-      "lane": 2
-    },
-    {
-      "time": 211.4,
+      "time": 208.3,
       "spirit": "egg_ghost",
       "lane": 2
     }

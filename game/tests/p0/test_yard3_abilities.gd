@@ -1,7 +1,7 @@
 extends GutTest
 ## 마당 3 능력(2026-11-26 사용자: "능력이랑 데이터부터 진행해주고 현재 기준으로 마당3도 구현해줘"). QA yard3_abilities:
-## - 구미호는 둔갑한 동안 안 맞고(해태가 쏘지 않음), 방상시가 있는 줄에선 드러나 맞으며, 수호물을 물면 스스로 드러난다.
-## - 화마는 두 칸 앞 수호물에 멀리서 불을 뿜어(제자리) 태우고, 해태 불꽃에 덜 다치며, 드므 앞에선 놀라 멈추고 드므는 불에 안 탄다.
+## - 구미호는 둔갑한 동안 안 맞고(해태가 쏘지 않음) 수호물을 그냥 지나쳐 담장으로 가며, 방상시가 있는 줄에선 드러나 막히고 맞는다.
+## - 화마는 두 칸 앞 수호물에 멀리서 불을 뿜어(제자리) 태우고, 해태 불꽃에 덜 다치며, 드므 앞 네 칸 안에선 되풀이해 놀라 멈추고 드므는 불에 안 탄다.
 ## - 역신에게 물린 수호물은 병에 걸려 공격이 느려지고 옆 칸으로 번지며, 처용탈 둘레에선 안 걸리고 낫고, 역신은 처용탈 앞에서 물러난다.
 ## - 지하국 대적은 위·아래 줄 수호물도 물고, 체력이 줄 때마다 머리가 떨어지며 빨라진다.
 
@@ -41,13 +41,27 @@ func test_gumiho_hidden_until_revealed() -> void:
 	assert_false(k.hidden, "방상시가 드러냄")
 	SimFactory.run_seconds(sim, 3.0)
 	assert_lt(k.hp, k.max_hp, "드러나면 맞음")
-	# 다른 줄: 수호물을 물면 스스로 드러남
-	var sim2 := _sim(["jangseung"])
+	# 둔갑한 채로는 벽(장승)도 그냥 지나쳐 담장으로 감(2026-11-26) — 방상시가 같은 줄 뒤에 있으면 드러나 막힘
+	var sim2 := _sim(["jangseung", "bangsangsi"])
 	assert_true(_put(sim2, "jangseung", 3, 3))
+	SimFactory.put_spirit(sim2, "egg_ghost", 0, 9.0)
 	var k2 := SimFactory.put_spirit(sim2, "gumiho", 3, 4.6)
-	SimFactory.run_seconds(sim2, 2.0)
-	assert_true(k2.attacking)
-	assert_false(k2.hidden, "물면 본모습")
+	var wall := sim2.guardian_at(3, 3)
+	SimFactory.run_seconds(sim2, 6.0)
+	assert_true(k2.hidden, "둔갑 그대로")
+	assert_false(k2.attacking, "벽을 물지 않음")
+	assert_lt(k2.x, wall.center_x(), "벽을 지나침")
+	assert_eq(wall.hp, wall.max_hp, "벽은 멀쩡")
+	assert_false(sim2.is_leaping(k2), "뛰어넘지 않고 걸어서 지나감(화면)")
+	var sim3 := _sim(["jangseung", "bangsangsi"])
+	assert_true(_put(sim3, "jangseung", 3, 3))
+	assert_true(_put(sim3, "bangsangsi", 3, 1))
+	SimFactory.put_spirit(sim3, "egg_ghost", 0, 9.0)
+	var k3 := SimFactory.put_spirit(sim3, "gumiho", 3, 6.0)
+	SimFactory.run_seconds(sim3, 0.2)
+	assert_false(k3.hidden, "방상시 줄에선 나오자마자 드러남")
+	SimFactory.run_seconds(sim3, 8.0)
+	assert_true(k3.attacking and k3.x > sim3.guardian_at(3, 3).center_x(), "드러나면 벽에 막혀 물음")
 
 
 func test_hwama_breathes_from_range_and_deumeu_scares() -> void:
@@ -69,19 +83,31 @@ func test_hwama_breathes_from_range_and_deumeu_scares() -> void:
 	for ab in f.abilities:
 		dmg = ab.damage_factor("fire") if ab.damage_factor("fire") < 1.0 else dmg
 	assert_almost_eq(dmg, factor, 0.001)
-	# 드므: 놀라 멈추고(한 번), 불에 안 탐
-	var sim2 := _sim(["deumeu"])
+	# 드므: 앞 range 칸 안의 화마는 놀라 멈추고, 범위 안에 있는 동안 repeat초마다 다시 놀람. 불에 안 탐
+	var mirror := _ab("deumeu", "mirror")
+	var sim2 := _sim(["deumeu", "jangseung"])
 	assert_true(_put(sim2, "deumeu", 2, 3))
 	var d := sim2.guardian_at(2, 3)
-	var f2 := SimFactory.put_spirit(sim2, "hwama", 2, 5.4)
+	var f2 := SimFactory.put_spirit(sim2, "hwama", 2, d.center_x() + float(mirror["range_cells"]) - 0.1)
 	SimFactory.run_seconds(sim2, 0.2)
 	assert_gt(f2.stun_left, 0.0, "물에 비친 얼굴에 놀람")
-	SimFactory.run_seconds(sim2, float(_ab("deumeu", "mirror")["stun_sec"]) + 4.0)
-	assert_eq(f2.stun_left, 0.0, "한 번만 놀람")
-	assert_lt(f2.x, 5.4, "다 놀란 뒤엔 걸어와 물기")
+	SimFactory.run_seconds(sim2, float(mirror["stun_sec"]) + 0.1)
+	assert_eq(f2.stun_left, 0.0, "놀람이 풀림")
+	SimFactory.run_seconds(sim2, float(mirror["repeat_sec"]) - float(mirror["stun_sec"]))
+	assert_gt(f2.stun_left, 0.0, "범위 안에 있으면 다시 놀람")
 	assert_true(d.alive)
 	var bitten_only := d.max_hp - d.hp
-	assert_lte(bitten_only, float(DataDB.spirits["hwama"]["attack_dps"]) * 4.5, "불에는 안 탐(문 만큼만)")
+	assert_lte(bitten_only, float(DataDB.spirits["hwama"]["attack_dps"]) * float(mirror["repeat_sec"]) * 2.0, "불에는 안 탐(문 만큼만)")
+	# 벽(장승) 두 칸 앞에서 불 뿜는 화마에게도 벽 바로 뒤 드므가 닿음(전엔 2.5칸이라 안 닿았음)
+	var sim3 := _sim(["deumeu", "jangseung"])
+	assert_true(_put(sim3, "jangseung", 2, 4))
+	assert_true(_put(sim3, "deumeu", 2, 3))
+	SimFactory.put_spirit(sim3, "egg_ghost", 0, 9.0)
+	var f3 := SimFactory.put_spirit(sim3, "hwama", 2, 9.0)
+	var scared := [0]
+	sim3.mirror_scared.connect(func(_s, _g, _t): scared[0] += 1)
+	SimFactory.run_seconds(sim3, 40.0)
+	assert_gte(scared[0], 2, "벽 앞에서 불 뿜는 화마도 되풀이해 놀람")
 
 
 func test_yeoksin_sickness_spreads_and_ward_cures() -> void:

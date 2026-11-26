@@ -111,9 +111,9 @@ func setup(battle: BattleSim, layout: BattleLayout) -> void:
 	# 마당 3(2026-11-26)
 	sim.spirit_revealed.connect(_on_spirit_revealed)
 	sim.fire_breathed.connect(_on_fire_breathed)
-	sim.mirror_scared.connect(func(sp, _g, _sec): _float_text(sp.row, sp.x, lay.L["yard3_fx"]["scare_text"], lay.L["yard3_fx"]["scare_color"], "reject"))
+	sim.mirror_scared.connect(func(sp, _g, _sec): _float_text(sp.row, sp.x, lay.L["yard3_fx"]["scare_text"], lay.L["yard3_fx"]["scare_color"], ""))   # 소리는 아래 "scare"(겹치지 않게)
 	sim.guardian_sick_changed.connect(_on_guardian_sick)
-	sim.ward_repelled.connect(func(g, _sp): _float_text(g.row, g.center_x(), lay.L["yard3_fx"]["ward_text"], lay.L["yard3_fx"]["ward_color"], "collect"))
+	sim.ward_repelled.connect(func(g, _sp): _float_text(g.row, g.center_x(), lay.L["yard3_fx"]["ward_text"], lay.L["yard3_fx"]["ward_color"], ""))   # 소리는 아래 "ward"
 	sim.heads_shed.connect(_on_heads_shed)
 	# 마당 2·3 사건 소리(2026-11-26 — 그림 연출만 있고 소리가 없었음). 자주 나는 것은 audio.json 최소 간격이 거름
 	sim.thorns_pricked.connect(func(_g, _sp): Audio.play_sfx("thorn"))
@@ -1002,11 +1002,13 @@ func _on_talisman_stolen(sp: BattleSim.Spirit, amount: int, col: int) -> void:
 func _float_text(row: int, x: float, text: String, color: String, sfx: String) -> void:
 	var l := UiStyle.label(text, 26, Color.html(color), 8)
 	l.size = l.get_minimum_size()
-	l.position = Vector2(lay.x_to_px(x) - l.size.x * 0.5, lay.row_feet_y(row) - lay.cell * 1.05)
+	# 체력 막대(머리 위) 보다 위에서 시작(2026-11-26 화면 확인: "깜짝!"이 막대에 반쯤 가렸음), 조금 더 오래
+	var fx: Dictionary = lay.L["yard3_fx"]
+	l.position = Vector2(lay.x_to_px(x) - l.size.x * 0.5, lay.row_feet_y(row) - lay.cell * float(fx["float_text_rise_cells"]))
 	_fx.add_child(l)
 	var t := create_tween().set_parallel()
-	t.tween_property(l, "position:y", l.position.y - 30.0, 0.9).set_ease(Tween.EASE_OUT)
-	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
+	t.tween_property(l, "position:y", l.position.y - 30.0, float(fx["float_text_sec"])).set_ease(Tween.EASE_OUT)
+	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(float(fx["float_text_sec"]) - 0.4)
 	t.chain().tween_callback(l.queue_free)
 	if sfx != "":
 		Audio.play_sfx(sfx)
