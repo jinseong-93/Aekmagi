@@ -193,6 +193,9 @@
     ]
   },
   "lane_warning": {"start_cells": 2.0, "length_cells": 2.5, "max_alpha": 0.5, "pulse_hz_min": 1.0, "pulse_hz_max": 2.6, "amakki_hint_danger": 0.5},
+  "yard3_fx": {"hidden_alpha": 0.38, "reveal_text": "본모습!", "reveal_color": "#e8dcff", "breath_color": "#7fd6ff", "breath_every_sec": 0.3,
+    "scare_text": "깜짝!", "scare_color": "#9fe0ff", "sick_tint": "#b59ad8", "ward_text": "물러가라!", "ward_color": "#ffcf6a",
+    "heads_text": "머리 %d개 남음!", "heads_color": "#ffb0b0", "heads_shake_px": 9},
   "yard2_fx": {"thorn_color": "#f3e3b8", "salt_color": "#ffffff", "salt_grains": 9, "salt_sec": 0.45, "count_text": "하나, 둘, 셋…", "count_color": "#fff1d0", "steal_text": "부적 -%d", "steal_color": "#ff6b5a", "hop_sec": 0.35, "hop_arc_px": 40, "dust_color": "#b9ae9a"},
   "yards": {
     "folk": {"name": "해질녘 마당", "bg": "yard_folk", "gate_frac": 0.709, "usable_frac": 0.94,
@@ -212,7 +215,7 @@
         {"amount": 26, "lifetime": 7.0, "size_px": 12, "color": "#eaffa0", "alpha": 0.95, "vel": [4, -5], "spread": 12, "blink": true, "spin": 0},
         {"amount": 18, "lifetime": 10.0, "size_px": 7, "color": "#cfe0ff", "alpha": 0.5, "vel": [-8, -3], "spread": 8, "blink": false, "spin": 0}
       ]},
-    "palace": {"name": "밤의 궁궐", "bg": "palace", "gate_frac": 0.71, "usable_frac": 0.94,
+    "palace": {"name": "밤의 궁궐", "bg": "palace", "gate_frac": 0.79, "usable_frac": 0.94,
       "battle": {"floor": "res://assets/bg/floor_palace.png", "floor_foot_frac": 0.288, "floor_band_px": 104, "floor_band_under_bar_px": 14, "floor_use_frac": 0.9,
         "wall": "res://assets/ui/wall_palace.png",
         "gate": "res://assets/bg/gate_palace.png", "gate_overhang_frac": 0.07, "gate_mist_frac": 0.68, "gate_door_frac": 0.39,

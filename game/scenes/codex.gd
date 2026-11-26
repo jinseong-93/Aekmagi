@@ -7,10 +7,10 @@ extends Control
 const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
 const SEAL := Color("#b8322a")
-const TILE := Vector2(126, 148)   # 마당 2로 칸이 늘어 6칸씩 두 줄(2026-11-09)
-const TILE_GAP := 12.0
-const ICON_PX := 88.0
-const PER_ROW := 6
+const TILE := Vector2(110, 128)   # 마당 3(2026-11-26)으로 수호물 11·잡귀 13 → 7칸씩 두 줄(전엔 126×148 6칸 — 잡귀 셋째 줄이 화면 밖)
+const TILE_GAP := 10.0
+const ICON_PX := 76.0
+const PER_ROW := 7
 
 var tiles := {}          # id → Button
 var selected := ""
@@ -74,14 +74,14 @@ func _make_tile(id: String, is_spirit: bool) -> Button:
 	b.size = TILE
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var icon := UiStyle.char_icon(id, ICON_PX)
-	icon.position = Vector2((TILE.x - ICON_PX) * 0.5, 14)
+	icon.position = Vector2((TILE.x - ICON_PX) * 0.5, 10)
 	if not met:
 		icon.modulate = Color(0, 0, 0, 0.55)   # 못 만난 것: 검은 그림자
 	b.add_child(icon)
 	var def: Dictionary = DataDB.spirits[id] if is_spirit else DataDB.guardians[id]
-	var nm := UiStyle.label(def["name"] if met else "???", 21, INK if met else Color(INK, 0.5), 0)
-	nm.size = Vector2(TILE.x, 34)
-	nm.position = Vector2(0, TILE.y - 42)
+	var nm := UiStyle.label(def["name"] if met else "???", 18, INK if met else Color(INK, 0.5), 0)
+	nm.size = Vector2(TILE.x, 30)
+	nm.position = Vector2(0, TILE.y - 36)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_child(nm)

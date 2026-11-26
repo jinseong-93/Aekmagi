@@ -42,7 +42,8 @@
     "button_skin",
     "bar_skin",
     "resume",
-    "guardian_display_scale"
+    "guardian_display_scale",
+    "yard3_fx"
   ],
   "additionalProperties": false,
   "properties": {
@@ -1422,6 +1423,79 @@
       "additionalProperties": {
         "type": "number",
         "exclusiveMinimum": 0
+      }
+    },
+    "yard3_fx": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hidden_alpha",
+        "reveal_text",
+        "reveal_color",
+        "breath_color",
+        "breath_every_sec",
+        "scare_text",
+        "scare_color",
+        "sick_tint",
+        "ward_text",
+        "ward_color",
+        "heads_text",
+        "heads_color",
+        "heads_shake_px"
+      ],
+      "properties": {
+        "hidden_alpha": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reveal_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reveal_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "breath_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "breath_every_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scare_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scare_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "sick_tint": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "ward_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ward_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "heads_text": {
+          "type": "string",
+          "pattern": "%d"
+        },
+        "heads_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "heads_shake_px": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     }
   }
