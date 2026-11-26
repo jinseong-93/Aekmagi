@@ -44,3 +44,28 @@ func resume_stage(stage_id: String, cards: Array) -> String:
 func clear() -> void:
 	current_stage_id = ""
 	selected_cards = PackedStringArray()
+
+
+## 그 마당에서 모은 별 / 받을 수 있는 별(도전 판은 별이 없음).
+func yard_stars(yard: String) -> Vector2i:
+	var n: int = DataDB.balance["stars"].size()
+	var got := 0
+	var total := 0
+	for id in DataDB.stage_order:
+		if str(DataDB.get_stage(id).get("yard", "folk")) != yard:
+			continue
+		total += n
+		for b in SaveManager.get_stars(id, n):
+			got += int(bool(b))
+	return Vector2i(got, total)
+
+
+## 도전 판이 열렸는지: 그 마당을 모두 지켰고(마지막 판), 그 마당에서 별을 stars_required개 이상 모았을 때(2026-11-26 사용자: "도전 판 열기").
+func challenge_open(stage_id: String) -> bool:
+	var st := DataDB.get_stage(stage_id)
+	var yard := str(st.get("yard", "folk"))
+	var last := ""
+	for id in DataDB.stage_order:
+		if str(DataDB.get_stage(id).get("yard", "folk")) == yard:
+			last = id
+	return last != "" and SaveManager.is_cleared(last) and yard_stars(yard).x >= int(st["challenge"]["stars_required"])

@@ -1167,7 +1167,9 @@
         "all_done_title",
         "all_done_sub",
         "lose_title",
-        "lose_sub"
+        "lose_sub",
+        "challenge_title",
+        "challenge_sub"
       ],
       "properties": {
         "win_title": {
@@ -1199,6 +1201,14 @@
           "minLength": 1
         },
         "lose_sub": {
+          "type": "string",
+          "minLength": 1
+        },
+        "challenge_title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "challenge_sub": {
           "type": "string",
           "minLength": 1
         }
@@ -1625,6 +1635,37 @@
         },
         "total_stars_text": {
           "type": "string"
+        }
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "required": [
+        "label",
+        "locked_text",
+        "open_text",
+        "cleared_text",
+        "banner_h",
+        "banner_y"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "locked_text": {
+          "type": "string"
+        },
+        "open_text": {
+          "type": "string"
+        },
+        "cleared_text": {
+          "type": "string"
+        },
+        "banner_h": {
+          "type": "number"
+        },
+        "banner_y": {
+          "type": "number"
         }
       }
     }

@@ -11,7 +11,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^stage_[0-9]{2}$"
+      "pattern": "^(stage|challenge)_[0-9]{2}$"
     },
     "name": {
       "type": "string",
@@ -83,6 +83,25 @@
         "shrine",
         "palace"
       ]
+    },
+    "challenge": {
+      "type": "object",
+      "required": [
+        "stars_required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stars_required": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "recommend": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

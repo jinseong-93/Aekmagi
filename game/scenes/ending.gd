@@ -258,16 +258,7 @@ static func yard_spirits(yard: String) -> Array:
 
 ## 이 마당에서 모은 별 / 받을 수 있는 별.
 static func stage_stars(yard: String) -> Vector2i:
-	var n: int = DataDB.balance["stars"].size()
-	var got := 0
-	var total := 0
-	for id in DataDB.stage_order:
-		if str(DataDB.get_stage(id).get("yard", "folk")) != yard:
-			continue
-		total += n
-		for b in SaveManager.get_stars(id, n):
-			got += int(bool(b))
-	return Vector2i(got, total)
+	return GameState.yard_stars(yard)
 
 
 # ---------------------------------------------------------------- 조각

@@ -242,18 +242,20 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 	var number := DataLoader.stage_number(stage_id)
 	var unlocked: Array = []
 	var stars: Array = []
+	var challenge := DataLoader.is_challenge(stage_id)   # 도전 판: 새 수호물·별 없음(별은 마당 판으로만 모음)
 	if won:
 		SaveManager.mark_cleared(stage_id)
-		unlocked = DataLoader.unlocks_after(number, DataDB.guardians)
-		stars = Stars.evaluate(sim, won)
-		SaveManager.record_stars(stage_id, stars)
+		if not challenge:
+			unlocked = DataLoader.unlocks_after(number, DataDB.guardians)
+			stars = Stars.evaluate(sim, won)
+			SaveManager.record_stars(stage_id, stars)
 	var hint: String = DefeatHint.pick(sim).get("text", "")   # 졌을 때만: 왜 졌는지 한 줄
 	# 이 판이 그 마당의 마지막인지·게임의 마지막인지(결과 창 글이 달라짐)
 	var next_id := DataDB.next_stage_id(stage_id)
 	var yard_id := str(DataDB.get_stage(stage_id).get("yard", "folk"))
-	var yard_done := next_id == "" or str(DataDB.get_stage(next_id).get("yard", "folk")) != yard_id
-	hud.show_result(won, {"has_next": next_id != "", "unlocked_ids": unlocked, "stars": stars, "hint": hint,
-		"yard_name": DataDB.layout["yards"][yard_id]["name"], "yard_done": yard_done, "all_done": next_id == "",
+	var yard_done := not challenge and (next_id == "" or str(DataDB.get_stage(next_id).get("yard", "folk")) != yard_id)
+	hud.show_result(won, {"has_next": next_id != "", "unlocked_ids": unlocked, "stars": stars, "hint": hint, "challenge": challenge,
+		"yard_name": DataDB.layout["yards"][yard_id]["name"], "yard_done": yard_done, "all_done": not challenge and next_id == "",
 		"star_total": SaveManager.total_stars(), "star_max": DataDB.stage_order.size() * DataDB.balance["stars"].size()})
 
 

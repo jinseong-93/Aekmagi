@@ -76,14 +76,23 @@ static func load_all() -> Dictionary:
 			var stage: Dictionary = _dict_or_empty(load_json(stage_dir.path_join(file), errors))
 			if stage.has("id"):
 				out["stages"][stage["id"]] = stage
-	var order: Array = out["stages"].keys()
+	# 도전 판(challenge_XX, 2026-11-26)은 차례(stage_order)에 넣지 않는다 — 다음 마당·별 합계·마지막 판 판정이 그대로
+	var order: Array = out["stages"].keys().filter(func(id): return not is_challenge(id))
 	order.sort_custom(func(a, b): return stage_number(a) < stage_number(b))
 	out["stage_order"] = order
+	var challenges: Array = out["stages"].keys().filter(func(id): return is_challenge(id))
+	challenges.sort_custom(func(a, b): return stage_number(a) < stage_number(b))
+	out["challenge_order"] = challenges
 	# 카드는 스테이지 파일에 적지 않으면 "해금된 수호물 전부"(guardians.unlock_stage <= 스테이지 번호)
 	for id in order:
 		var stage: Dictionary = out["stages"][id]
 		if not stage.has("cards"):
 			stage["cards"] = cards_for_stage(stage_number(id), out["guardians"])
+	# 도전 판 카드: 그 마당 마지막 판까지 열린 수호물 전부(출진 준비에서 고름)
+	for id in challenges:
+		var stage: Dictionary = out["stages"][id]
+		if not stage.has("cards"):
+			stage["cards"] = cards_for_stage(last_number_of_yard(str(stage.get("yard", "folk")), order, out["stages"]), out["guardians"])
 	for e in errors:
 		push_error("DataLoader: " + e)
 	return out
@@ -97,6 +106,10 @@ static func recommend_loadout(stage: Dictionary, guardians: Dictionary, spirits:
 	if cards.size() <= max_n:
 		return cards.duplicate()
 	var picked: Array = []
+	# 스테이지가 추천을 적어 두었으면 그것부터(도전 판 — 2026-11-26: 규칙 추천은 벽을 빼먹어 봇 0/8)
+	for id in stage.get("recommend", []):
+		if picked.size() < max_n and cards.has(id) and not picked.has(id):
+			picked.append(id)
 	var add := func(id: String) -> void:
 		if picked.size() < max_n and cards.has(id) and not picked.has(id):
 			picked.append(id)
@@ -130,9 +143,23 @@ static func _has_ability(def: Dictionary, type: String) -> bool:
 	return false
 
 
-## "stage_03" → 3
+## "stage_03" → 3 (도전 판 "challenge_02" → 2: 번호는 도전 판끼리의 차례일 뿐 — 해금·소개에 쓰지 않는다)
 static func stage_number(stage_id: String) -> int:
 	return int(stage_id.get_slice("_", 1))
+
+
+## 별로 여는 도전 판인지(2026-11-26).
+static func is_challenge(stage_id: String) -> bool:
+	return stage_id.begins_with("challenge_")
+
+
+## 그 마당의 마지막 판 번호.
+static func last_number_of_yard(yard: String, order: Array, stages: Dictionary) -> int:
+	var n := 0
+	for id in order:
+		if str(stages[id].get("yard", "folk")) == yard:
+			n = maxi(n, stage_number(id))
+	return n
 
 
 ## 이 스테이지에서 쓸 수 있는 카드: 해금 순서, 같으면 비용 순.

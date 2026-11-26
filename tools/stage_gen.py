@@ -64,6 +64,10 @@ STAGE_K: dict[str, float] = {
     "stage_28": 0.4,
     "stage_29": 0.4,
     "stage_30": 0.6,
+    # 도전 판(2026-11-26 사용자: 별 쓸모 "도전 판 열기"): 마당을 모두 지키고 그 마당 별 20개로 열림. 봇이 8시드 모두 깨는 가장 센 값
+    "challenge_01": 0.5,   # 8시드 8/8·액막이 0(0.6은 2/8)
+    "challenge_02": 0.6,   # 8/8·판마다 액막이 1번(0.4는 7/8 역전)
+    "challenge_03": 0.3,   # 8/8·액막이 0~1, 게임 510~530초(대적을 도깨비 없이 깎음). 0.38은 0/8
 }
 
 # 구성: 단계(phase) 목록. 각 단계는
@@ -404,6 +408,44 @@ PLANS: dict[str, dict] = {
         ],
         "big": [(110, "지하국 대적이 나타났다!"), (185, "마지막 백귀야행!")],
     },
+    # ---------------------------------------------------------------- 도전 판(2026-11-26): 그 마당 잡귀를 모두 섞고 우두머리가 끼는 긴 밤
+    "challenge_01": {
+        "name": "도전. 해질녘 백귀야행", "seed": 101001, "yard": "folk", "challenge": {"stars_required": 20},
+        "intro": [(20, E, 2), (30, H, 1), (150, G, 2), (250, G, 1)],
+        "phases": [
+            {"start": 40, "n": 20, "gap": 4, "mix": [E, H, W, E], "lanes": "random"},
+            {"start": 110, "n": 18, "gap": 0.5, "mix": [E, H, E], "lanes": [0, 4, 2], "group": 6},
+            {"start": 190, "n": 24, "gap": 2.2, "mix": [W, H, E, W], "lanes": "random"},
+            {"start": 260, "n": 36, "gap": 0.35, "mix": [E, H, W, E, H], "lanes": [0, 1, 2, 3, 4], "group": 3},
+        ],
+        "big": [(145, "그슨대가 나타났다!"), (245, "마지막 백귀야행!")],
+    },
+    "challenge_02": {
+        "name": "도전. 서낭당 큰굿", "seed": 102002, "yard": "shrine", "challenge": {"stars_required": 20},
+        # 혼불은 빼고(엄나무·체를 뛰어넘어 벽이 장승뿐 — 2026-11-26 봇 0/8), 서낭당 잡귀와 달걀귀신만
+        "intro": [(20, E, 2), (30, D, 1), (200, I, 2)],
+        "phases": [
+            {"start": 45, "n": 18, "gap": 4, "mix": [D, Y, B, E], "lanes": "random"},
+            {"start": 115, "n": 14, "gap": 0.5, "mix": [Y, E, Y], "lanes": [1, 3], "group": 4},
+            {"start": 170, "n": 20, "gap": 2.5, "mix": [B, D, Y, E], "lanes": "random"},
+            {"start": 240, "n": 30, "gap": 0.4, "mix": [D, Y, B, E, E], "lanes": [0, 2, 4, 1, 3], "group": 3},
+        ],
+        "big": [(195, "이무기가 깨어났다!"), (234, "마지막 백귀야행!")],
+    },
+    "challenge_03": {
+        "name": "도전. 궁궐의 가장 긴 밤", "seed": 103003, "yard": "palace", "challenge": {"stars_required": 20},
+        # 궁궐 잡귀 셋 + 대적, 무더기는 달걀귀신만(숨은 구미호 무더기는 방상시 한 줄로 못 막음 — 2026-11-26 봇 0/8).
+        # 추천 6장은 데이터로: 걸개·해태·장승(벽)·방상시·드므·처용탈 — 규칙 추천(도깨비 포함, 벽 없음)은 봇 0/8
+        "recommend": ["talisman_stand", "haetae", "jangseung", "bangsangsi", "deumeu", "cheoyong"],
+        "intro": [(20, E, 2), (32, K, 1), (180, J, 2)],
+        "phases": [
+            {"start": 45, "n": 18, "gap": 4, "mix": [K, F, P, E], "lanes": "random"},
+            {"start": 115, "n": 16, "gap": 0.5, "mix": [E, E, E], "lanes": [0, 4], "group": 4},
+            {"start": 165, "n": 18, "gap": 2.5, "mix": [F, P, K, E], "lanes": "random"},
+            {"start": 235, "n": 30, "gap": 0.4, "mix": [E, F, E, P, E, K], "lanes": [0, 1, 2, 3, 4], "group": 3},
+        ],
+        "big": [(175, "지하국 대적이 다시 나타났다!"), (229, "마지막 백귀야행!")],
+    },
 }
 
 
@@ -496,6 +538,8 @@ def build(stage_id: str, k: float, legacy: bool = False) -> dict:
         "big_waves": [{"time": t, "label": label} for t, label in bigs],
         "spawns": spawns,
         **({"yard": plan["yard"]} if "yard" in plan else {}),
+        **({"challenge": plan["challenge"]} if "challenge" in plan else {}),
+        **({"recommend": plan["recommend"]} if "recommend" in plan else {}),
     }
 
 
