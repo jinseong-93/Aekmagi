@@ -163,6 +163,27 @@ class ImportArtTest(unittest.TestCase):
         self.assertGreater(int(out[45, 30, 0]), 90, "아래 먹선은 밝아짐")
         self.assertEqual(tuple(out[45, 10]), (150, 160, 180), "돌 면은 그대로")
 
+    def test_char_flip_option(self):
+        # flip: 좌우 뒤집기(방향이 반대로 그려진 캐릭터)
+        img = Image.new("RGB", (200, 300), (255, 255, 255))
+        d = ImageDraw.Draw(img)
+        d.rectangle((40, 40, 160, 280), fill=(200, 60, 40), outline=(0, 0, 0), width=4)
+        d.rectangle((40, 40, 80, 80), fill=(20, 20, 200))   # 왼쪽 위 표시
+        with tempfile.TemporaryDirectory() as t:
+            src = Path(t) / "x.png"
+            img.save(src)
+            args = import_art.argparse.Namespace(tolerance=48.0, soft=40.0, holes=False, rembg=False, dry_run=False)
+            orig = import_art.char_options
+            import_art.char_options = lambda name, path=None: {"flip": True}
+            try:
+                r = import_art.import_char(src, Path(t) / "out", import_art.load_art_config(), args)
+            finally:
+                import_art.char_options = orig
+            out = np.asarray(Image.open(r.out_path))
+            w = out.shape[1]
+            self.assertGreater(int(out[30, w - 20, 2]), 150, "표시가 오른쪽 위로 옮김")
+            self.assertIn("좌우 뒤집기", r.method)
+
     def test_icon_cropped_square_opaque(self):
         """앱 아이콘: 옵션의 crop(워터마크 피하기)으로 잘라 1024 정사각형·불투명(아이폰은 투명 아이콘 불가). 2026-11-08"""
         (self.raw / "icon").mkdir(parents=True)

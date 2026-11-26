@@ -287,6 +287,10 @@ def import_char(src: Path, dst_dir: Path, cfg: dict, args) -> Report:
                                 opts.get("holes_keep_boxes"))
     cut = remove_small_islands(cut, report)
     cut = trim(cut, report)
+    if opts.get("flip"):
+        # 방향이 반대로 그려진 그림(수호물은 오른쪽, 잡귀는 왼쪽을 봐야 함) — 좌우 뒤집기. 2026-11-26 방상시
+        cut = cut.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        report.method += " + 좌우 뒤집기"
     target_h = int(cfg["char_height_px"])
     if cut.height < target_h:
         report.warnings.append(f"원본 그림 높이 {cut.height}px < 목표 {target_h}px — 늘려서 흐려짐. 더 큰 원본 권장")
