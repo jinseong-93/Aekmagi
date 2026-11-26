@@ -172,6 +172,101 @@
       "countered_by": [
         "cheongsachorong"
       ]
+    },
+    {
+      "id": "gumiho",
+      "name": "구미호",
+      "desc": "둔갑해 있어서 수호물이 못 알아보고 쏘지 않아요. 방상시가 드러내거나, 수호물을 물면 본모습이 돼요.",
+      "hp": 300,
+      "speed_cells_per_sec": 0.25,
+      "attack_dps": 30,
+      "first_stage": 22,
+      "abilities": [
+        {
+          "type": "disguise"
+        }
+      ],
+      "lore": "구미호는 천 년 묵은 여우가 꼬리 아홉을 얻어 사람으로 둔갑한다는 요괴예요. 사람의 간을 노린다는 무서운 이야기도 있지만, 사람이 되고 싶어 했다는 이야기도 전해져요.",
+      "countered_by": [
+        "bangsangsi"
+      ]
+    },
+    {
+      "id": "hwama",
+      "name": "화마",
+      "desc": "멀리서 불을 뿜어 두 칸 앞 수호물을 태워요. 해태 불꽃은 잘 안 들어요. 드므 앞에선 놀라 멈춰요.",
+      "hp": 450,
+      "speed_cells_per_sec": 0.18,
+      "attack_dps": 25,
+      "first_stage": 24,
+      "abilities": [
+        {
+          "type": "fire_breath",
+          "range_cells": 2.0,
+          "dps": 20
+        },
+        {
+          "type": "fire_resist",
+          "factor": 0.5
+        }
+      ],
+      "lore": "화마는 집과 궁궐에 불을 지른다는 불귀신이에요. 그래서 궁궐 곳곳에 물을 담은 드므를 두고, 지붕에는 물을 상징하는 장식을 올려 불을 막으려 했대요.",
+      "countered_by": [
+        "deumeu"
+      ]
+    },
+    {
+      "id": "yeoksin",
+      "name": "역신",
+      "desc": "문 수호물을 병들게 해 공격이 느려져요. 병은 옆 칸으로 번져요. 처용탈 둘레에선 안 걸리고 나아요.",
+      "hp": 450,
+      "speed_cells_per_sec": 0.18,
+      "attack_dps": 20,
+      "first_stage": 26,
+      "abilities": [
+        {
+          "type": "plague",
+          "sick_sec": 10.0,
+          "factor": 0.4
+        }
+      ],
+      "lore": "역신은 병(역병)을 옮긴다는 귀신이에요. 처용의 얼굴을 그린 문 앞에서는 들어가지 못했다는 이야기가 전해져, 사람들은 처용 그림을 문에 붙여 병을 막았어요.",
+      "countered_by": [
+        "cheoyong"
+      ]
+    },
+    {
+      "id": "daejeok",
+      "name": "지하국 대적",
+      "desc": "머리가 아홉 달린 땅 밑 나라의 괴물. 세 줄을 함께 밟고 와서 위아래 줄의 수호물도 물어요. 다칠수록 머리가 떨어지며 빨라져요.",
+      "hp": 3000,
+      "speed_cells_per_sec": 0.08,
+      "attack_dps": 50,
+      "first_stage": 30,
+      "boss": true,
+      "spawn_sfx": "boss_appear",
+      "abilities": [
+        {
+          "type": "three_lane",
+          "side_ratio": 0.5
+        },
+        {
+          "type": "shed_heads",
+          "at_hp_ratios": [
+            0.67,
+            0.34
+          ],
+          "heads_left": [
+            6,
+            3
+          ],
+          "speed_factor": 1.25
+        }
+      ],
+      "lore": "「지하국 대적 퇴치」 이야기에서, 땅 밑 나라의 머리 아홉 달린 괴물(대적)은 공주들을 잡아갔어요. 한 한량이 땅 밑까지 찾아가 꾀를 내어 괴물을 물리치고 공주들을 구했다고 해요.",
+      "countered_by": [
+        "dokkaebi"
+      ]
     }
   ]
 }

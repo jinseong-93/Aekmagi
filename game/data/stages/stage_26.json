@@ -1,0 +1,164 @@
+{
+  "id": "stage_26",
+  "name": "26. 처용의 얼굴",
+  "seed": 26026,
+  "big_waves": [
+    {
+      "time": 148.5,
+      "label": "잡귀 무리가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 40,
+      "spirit": "yeoksin",
+      "lane": 2
+    },
+    {
+      "time": 55.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 63.3,
+      "spirit": "yeoksin",
+      "lane": 0
+    },
+    {
+      "time": 71.7,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 80.0,
+      "spirit": "hwama",
+      "lane": 4
+    },
+    {
+      "time": 88.3,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 96.7,
+      "spirit": "yeoksin",
+      "lane": 4
+    },
+    {
+      "time": 105.0,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 125.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 125.1,
+      "spirit": "yeoksin",
+      "lane": 1
+    },
+    {
+      "time": 125.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 125.2,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 130.5,
+      "spirit": "yeoksin",
+      "lane": 3
+    },
+    {
+      "time": 130.5,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 130.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 154.6,
+      "spirit": "gumiho",
+      "lane": 0
+    },
+    {
+      "time": 154.7,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 154.7,
+      "spirit": "yeoksin",
+      "lane": 0
+    },
+    {
+      "time": 156.8,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 156.9,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 156.9,
+      "spirit": "yeoksin",
+      "lane": 2
+    },
+    {
+      "time": 159.1,
+      "spirit": "gumiho",
+      "lane": 4
+    },
+    {
+      "time": 159.1,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 159.1,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 161.4,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 161.5,
+      "spirit": "yeoksin",
+      "lane": 1
+    },
+    {
+      "time": 161.5,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 163.5,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 163.6,
+      "spirit": "yeoksin",
+      "lane": 3
+    }
+  ],
+  "yard": "palace"
+}

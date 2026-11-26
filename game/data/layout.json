@@ -17,6 +17,13 @@
   "placeholder_colors": {
     "talisman_stand": "#d9a441",
     "haetae": "#c8452f",
+    "bangsangsi": "#c9a23a",
+    "deumeu": "#b07a4a",
+    "cheoyong": "#b8402e",
+    "gumiho": "#c9c4e6",
+    "hwama": "#4a5a8a",
+    "yeoksin": "#8a84a0",
+    "daejeok": "#33365a",
     "egg_ghost": "#b9bfcc",
     "jangseung": "#8a5a3c",
     "honbul": "#5f8dff",
@@ -151,12 +158,16 @@
     "spirits_back": ["yagwanggwi", "dueoksini", "bulgasari", "imugi"],
     "back_row_scale": 0.82,
     "back_row_raise_px": 70,
+    "guardians_far": ["bangsangsi", "deumeu", "cheoyong"],
+    "spirits_far": ["daejeok", "yeoksin", "hwama", "gumiho"],
+    "far_row_scale": 0.66,
+    "far_row_raise_px": 128,
     "unit_px": 150,
     "logo_height_px": 230,
     "mist_color": "#6f52b0",
     "mist_alpha": 0.5
   },
-  "stage_select": {"lineup_unit_px": 112, "lineup_gap_px": 176, "lineup_feet_from_bottom_px": 70, "lineup_locked_tint": "#1a1210", "lineup_locked_alpha": 0.62, "lineup_caption": "함께하는\n수호물 %d / %d", "lineup_locked_text": "%d번째 마당"},
+  "stage_select": {"lineup_unit_px": 100, "lineup_gap_px": 136, "lineup_feet_from_bottom_px": 70, "lineup_locked_tint": "#1a1210", "lineup_locked_alpha": 0.62, "lineup_caption": "함께하는\n수호물 %d / %d", "lineup_locked_text": "%d번째 마당"},
   "loadout": {"longpress_sec": 0.45, "hint_touch": "카드를 길게 누르면 설명만 볼 수 있어요", "hint_mouse": "카드에 마우스를 올리면 설명을 볼 수 있어요"},
   "result_text": {
     "win_title": "마당을 지켜냈다!", "win_sub": "{yard}의 밤이 조용해졌다.",
@@ -227,13 +238,15 @@
   },
   "spirit_growth_visual_ratio": 0.5,
   "spirit_max_height_cells": 1.4,
+  "guardian_display_scale": {"deumeu": 0.85},
   "spirit_display_scale": {
     "geuseundae": 1.2,
     "shadow_small": 0.7,
     "honbul": 0.8,
     "water_ghost": 1.15,
     "bulgasari": 0.85,
-    "imugi": 1.25
+    "imugi": 1.25,
+    "daejeok": 1.15
   },
   "glow": {
     "honbul": {

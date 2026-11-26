@@ -41,7 +41,8 @@
     "card_skin",
     "button_skin",
     "bar_skin",
-    "resume"
+    "resume",
+    "guardian_display_scale"
   ],
   "additionalProperties": false,
   "properties": {
@@ -774,7 +775,11 @@
         "guardians_back",
         "spirits_back",
         "back_row_scale",
-        "back_row_raise_px"
+        "back_row_raise_px",
+        "guardians_far",
+        "spirits_far",
+        "far_row_scale",
+        "far_row_raise_px"
       ],
       "additionalProperties": false,
       "properties": {
@@ -837,6 +842,26 @@
         "back_row_raise_px": {
           "type": "number",
           "minimum": 0
+        },
+        "guardians_far": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "spirits_far": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "far_row_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "far_row_raise_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     },
@@ -1390,6 +1415,13 @@
           "type": "string",
           "minLength": 1
         }
+      }
+    },
+    "guardian_display_scale": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0
       }
     }
   }

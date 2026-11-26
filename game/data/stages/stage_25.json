@@ -1,0 +1,129 @@
+{
+  "id": "stage_25",
+  "name": "25. 불귀신 화마",
+  "seed": 25025,
+  "big_waves": [
+    {
+      "time": 173.4,
+      "label": "화마가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 22,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 38,
+      "spirit": "hwama",
+      "lane": 1
+    },
+    {
+      "time": 60.0,
+      "spirit": "hwama",
+      "lane": 1
+    },
+    {
+      "time": 70.9,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 81.8,
+      "spirit": "gumiho",
+      "lane": 4
+    },
+    {
+      "time": 92.7,
+      "spirit": "hwama",
+      "lane": 3
+    },
+    {
+      "time": 103.6,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 114.5,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 130.0,
+      "spirit": "hwama",
+      "lane": 1
+    },
+    {
+      "time": 142.7,
+      "spirit": "hwama",
+      "lane": 3
+    },
+    {
+      "time": 155.5,
+      "spirit": "hwama",
+      "lane": 0
+    },
+    {
+      "time": 179.5,
+      "spirit": "hwama",
+      "lane": 0
+    },
+    {
+      "time": 179.7,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 181.4,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 181.5,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 183.1,
+      "spirit": "hwama",
+      "lane": 4
+    },
+    {
+      "time": 183.2,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 184.9,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 184.9,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 186.8,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 187.0,
+      "spirit": "gumiho",
+      "lane": 3
+    },
+    {
+      "time": 188.6,
+      "spirit": "hwama",
+      "lane": 0
+    },
+    {
+      "time": 188.7,
+      "spirit": "egg_ghost",
+      "lane": 0
+    }
+  ],
+  "yard": "palace"
+}

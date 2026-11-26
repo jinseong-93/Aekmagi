@@ -294,6 +294,12 @@ static func stat_line(def: Dictionary, is_spirit: bool, speed: float) -> String:
 				parts.append("무는 잡귀에게 초당 %d" % roundi(float(a["dps"]) * speed))
 			"count_stop":
 				parts.append("처음 문 잡귀 %.1f초 멈춤" % (float(a["stun_sec"]) / speed))
+			"reveal":
+				parts.append("둔갑 꿰뚫기 %d칸" % roundi(float(a["range_cells"])))
+			"mirror":
+				parts.append("불귀신 %.1f초 멈춤 · 불에 안 탐" % (float(a["stun_sec"]) / speed))
+			"ward":
+				parts.append("둘레 3×3 병 막기 · 역신 밀어내기")
 	if parts.is_empty():
 		return "공격 없음 · 버티기"
 	return " · ".join(parts)

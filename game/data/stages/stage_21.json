@@ -1,0 +1,159 @@
+{
+  "id": "stage_21",
+  "name": "21. 궁궐 앞마당",
+  "seed": 21021,
+  "big_waves": [
+    {
+      "time": 138.2,
+      "label": "궁궐에 잡귀가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 34,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 50.0,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 59.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 68.0,
+      "spirit": "water_ghost",
+      "lane": 2
+    },
+    {
+      "time": 77.0,
+      "spirit": "dueoksini",
+      "lane": 2
+    },
+    {
+      "time": 86.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 95.0,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 104.0,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 120.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 120.1,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 120.1,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 120.2,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 120.2,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 120.3,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 120.3,
+      "spirit": "yagwanggwi",
+      "lane": 1
+    },
+    {
+      "time": 144.3,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 144.4,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 144.5,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 146.6,
+      "spirit": "yagwanggwi",
+      "lane": 2
+    },
+    {
+      "time": 146.8,
+      "spirit": "bulgasari",
+      "lane": 2
+    },
+    {
+      "time": 146.8,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 149.1,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 149.1,
+      "spirit": "yagwanggwi",
+      "lane": 4
+    },
+    {
+      "time": 149.2,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 151.5,
+      "spirit": "bulgasari",
+      "lane": 1
+    },
+    {
+      "time": 151.5,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 151.5,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 154.0,
+      "spirit": "water_ghost",
+      "lane": 3
+    }
+  ],
+  "yard": "palace"
+}

@@ -1,0 +1,154 @@
+{
+  "id": "stage_24",
+  "name": "24. 드므에 비친 달",
+  "seed": 24024,
+  "big_waves": [
+    {
+      "time": 148.7,
+      "label": "잡귀 무리가 몰려온다!"
+    }
+  ],
+  "spawns": [
+    {
+      "time": 20,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 40,
+      "spirit": "hwama",
+      "lane": 2
+    },
+    {
+      "time": 55.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 64.1,
+      "spirit": "hwama",
+      "lane": 1
+    },
+    {
+      "time": 73.2,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 82.3,
+      "spirit": "gumiho",
+      "lane": 3
+    },
+    {
+      "time": 91.4,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 100.5,
+      "spirit": "hwama",
+      "lane": 4
+    },
+    {
+      "time": 109.5,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 125.0,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 125.1,
+      "spirit": "hwama",
+      "lane": 1
+    },
+    {
+      "time": 125.2,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 130.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 130.6,
+      "spirit": "hwama",
+      "lane": 3
+    },
+    {
+      "time": 130.7,
+      "spirit": "hwama",
+      "lane": 3
+    },
+    {
+      "time": 154.7,
+      "spirit": "water_ghost",
+      "lane": 0
+    },
+    {
+      "time": 154.9,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 155.0,
+      "spirit": "hwama",
+      "lane": 0
+    },
+    {
+      "time": 157.2,
+      "spirit": "gumiho",
+      "lane": 2
+    },
+    {
+      "time": 157.3,
+      "spirit": "honbul",
+      "lane": 2
+    },
+    {
+      "time": 157.3,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 159.6,
+      "spirit": "hwama",
+      "lane": 4
+    },
+    {
+      "time": 159.7,
+      "spirit": "water_ghost",
+      "lane": 4
+    },
+    {
+      "time": 159.8,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 162.1,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 162.3,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 162.3,
+      "spirit": "hwama",
+      "lane": 1
+    },
+    {
+      "time": 164.6,
+      "spirit": "water_ghost",
+      "lane": 3
+    }
+  ],
+  "yard": "palace"
+}

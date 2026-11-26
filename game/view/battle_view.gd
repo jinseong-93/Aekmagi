@@ -598,6 +598,7 @@ func _on_guardian_placed(g: BattleSim.Guardian) -> void:
 	var v := UnitView.new()
 	v.setup(g.def_id, sim.guardian_defs[g.def_id]["name"], lay.placeholder_color(g.def_id), float(lay.L["unit_box_px"]), false, lay.L["anim"])
 	v.position = Vector2(lay.x_to_px(g.center_x()), lay.row_feet_y(g.row))
+	v.scale = Vector2.ONE * float(lay.L["guardian_display_scale"].get(g.def_id, 1.0))   # 옆으로 넓은 그림(드므)
 	if lay.L["glow"].has(g.def_id):
 		v.add_glow(lay.L["glow"][g.def_id])
 	_units.add_child(v)

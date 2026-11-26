@@ -33,6 +33,13 @@ signal spirit_stunned(s: Spirit, sec: float)              # 체 구멍 세는 �
 signal salt_thrown(g: Guardian, range_cells: float)       # 소금 뿌림
 signal talisman_stolen(s: Spirit, amount: int, col: int)  # 야광귀가 부적을 훔침
 signal spirit_hopped(s: Spirit, from_row: int)            # 이무기가 옆 줄로
+# 마당 3(2026-11-26) 능력 — 화면 연출용
+signal spirit_revealed(s: Spirit)                          # 구미호 둔갑이 풀림
+signal fire_breathed(s: Spirit, g: Guardian)               # 화마가 멀리서 불을 뿜음(틱마다 — 화면이 간격을 둠)
+signal mirror_scared(s: Spirit, g: Guardian, sec: float)   # 드므 물에 비친 제 얼굴에 놀람
+signal guardian_sick_changed(g: Guardian, sick: bool)      # 역신의 병에 걸림/나음
+signal ward_repelled(g: Guardian, s: Spirit)               # 처용탈 앞에서 역신이 물러남
+signal heads_shed(s: Spirit, heads_left: int)              # 대적 머리가 떨어짐
 signal battle_ended(won: bool, breached_row: int)
 
 enum Result { PLAYING, WON, LOST }
@@ -49,6 +56,8 @@ class Guardian:
 	var max_hp: float
 	var abilities: Array[Ability] = []
 	var alive := true
+	var sick_left := 0.0      # 역신의 병 남은 초(0 = 안 아픔). 아프면 공격이 느려짐(마당 3)
+	var sick_factor := 1.0    # 아픈 동안 공격 속도 배수
 
 	func center_x() -> float:
 		return col + 0.5
@@ -72,6 +81,7 @@ class Spirit:
 	var slow_factor := 1.0   # 1 = 정상, 0.5 = 절반 속도
 	var slow_left := 0.0     # 감속 남은 초
 	var stun_left := 0.0     # 꼼짝 못 하는 남은 초(체 구멍 세기)
+	var hidden := false      # 둔갑 중(구미호): 수호물이 못 알아봐서 쏘지 않고 투사체도 지나감(마당 3)
 	var abilities: Array[Ability] = []
 
 
@@ -305,7 +315,7 @@ func guardian_at(row: int, col: int) -> Guardian:
 func has_target_ahead(row: int, from_x: float, range_cells: float) -> bool:
 	var max_x: float = minf(from_x + range_cells, balance["lane"]["targetable_max_x_cells"])
 	for s in spirits:
-		if s.row == row and s.alive and s.x > from_x and s.x <= max_x:
+		if s.row == row and s.alive and not s.hidden and s.x > from_x and s.x <= max_x:
 			return true
 	return false
 
@@ -335,13 +345,16 @@ func add_puddle(row: int, col: int, duration_sec: float, factor: float) -> void:
 		puddle_changed.emit(row, col, true)
 
 
-## 수호물 공격 속도 배수(웅덩이 칸이면 느려짐). 1 = 정상.
+## 수호물 공격 속도 배수(웅덩이 칸·역신의 병이면 느려짐, 둘 다면 곱함). 1 = 정상.
 func attack_speed_factor(unit) -> float:
+	var f := 1.0
 	if unit is Guardian:
 		var p: Variant = puddles.get(Vector2i(unit.row, unit.col))
 		if p != null:
-			return p["factor"]
-	return 1.0
+			f *= p["factor"]
+		if unit.sick_left > 0.0:
+			f *= unit.sick_factor
+	return f
 
 
 ## (row, col) 중심 범위 안(가로 col-radius ~ col+1+radius, 세로 row±radius)에 잡귀가 있나.
@@ -435,6 +448,159 @@ func hop_lane(s: Spirit) -> void:
 	spirit_hopped.emit(s, from)
 
 
+# --- 마당 3(2026-11-26) ---
+
+## 구미호: 둔갑을 푼다(한 번 풀리면 끝까지 보임).
+func reveal_spirit(s: Spirit) -> void:
+	if s.hidden:
+		s.hidden = false
+		spirit_revealed.emit(s)
+
+
+## 이 수호물의 능력 중 type이 있나.
+func guardian_has(g: Guardian, type_name: String) -> bool:
+	for a in guardian_defs[g.def_id]["abilities"]:
+		if a["type"] == type_name:
+			return true
+	return false
+
+
+## 능력 params(첫 번째 것). 없으면 빈 Dictionary.
+func guardian_ability(g: Guardian, type_name: String) -> Dictionary:
+	for a in guardian_defs[g.def_id]["abilities"]:
+		if a["type"] == type_name:
+			return a
+	return {}
+
+
+## 화마: 잡귀 앞(왼쪽) range_cells 안, 같은 줄에서 가장 가까운 수호물(걷다 처음 만날 것).
+func nearest_guardian_ahead(s: Spirit, range_cells: float) -> Guardian:
+	var best: Guardian = null
+	for c in cols:
+		var g: Guardian = grid[s.row][c]
+		if g == null:
+			continue
+		var gap := s.x - g.center_x()
+		if gap >= 0.0 and gap <= range_cells and (best == null or g.col > best.col):
+			best = g
+	return best
+
+
+## 화마 불: 수호물에 피해(불에 안 타는 수호물은 0).
+func burn_guardian(s: Spirit, g: Guardian, damage: float) -> void:
+	fire_breathed.emit(s, g)
+	if guardian_defs[g.def_id].get("fireproof", false):
+		return
+	g.hp -= damage
+	guardian_hit.emit(g)
+	if g.hp <= 0.0 and g.alive:
+		_kill_guardian(g)
+
+
+## 드므: 잡귀를 sec 동안 꼼짝 못 하게(물에 비친 제 얼굴에 놀람).
+func mirror_scare(s: Spirit, g: Guardian, sec: float) -> void:
+	s.stun_left = maxf(s.stun_left, sec)
+	s.attacking = false
+	mirror_scared.emit(s, g, sec)
+
+
+## 이 칸이 처용탈 둘레(3×3)인가 — 병에 안 걸리고 걸린 병도 낫는다.
+func is_warded(row: int, col: int) -> bool:
+	for r in range(row - 1, row + 2):
+		for c in range(col - 1, col + 2):
+			var g := guardian_at(r, c)
+			if g != null and g.alive and guardian_has(g, "ward"):
+				return true
+	return false
+
+
+## 역신: 수호물을 병들게(처용탈 둘레면 안 걸림). 이미 아프면 시간만 다시 채움.
+func infect_guardian(g: Guardian, sec: float, factor: float) -> void:
+	if not g.alive or is_warded(g.row, g.col):
+		return
+	var was := g.sick_left > 0.0
+	g.sick_left = maxf(g.sick_left, sec)
+	g.sick_factor = minf(g.sick_factor, factor) if was else factor
+	if not was:
+		guardian_sick_changed.emit(g, true)
+
+
+var _spread_t := 0.0
+
+
+## 병: 시간이 지나면 낫고, 처용탈 둘레면 바로 낫고, spread_sec마다 아픈 수호물이 옆 칸(위·아래·왼쪽·오른쪽)으로 옮긴다.
+func _tick_sickness() -> void:
+	var cfg: Dictionary = balance.get("sickness", {})
+	if cfg.is_empty():
+		return
+	var spread := false
+	_spread_t += dt
+	if _spread_t >= float(cfg["spread_sec"]):
+		_spread_t = 0.0
+		spread = true
+	var sick: Array = []
+	for r in rows:
+		for c in cols:
+			var g: Guardian = grid[r][c]
+			if g == null or g.sick_left <= 0.0:
+				continue
+			g.sick_left = maxf(g.sick_left - dt, 0.0)
+			if is_warded(r, c):
+				g.sick_left = 0.0
+			if g.sick_left <= 0.0:
+				g.sick_factor = 1.0
+				guardian_sick_changed.emit(g, false)
+			else:
+				sick.append(g)
+	if spread:
+		for g in sick:
+			for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+				var n := guardian_at(g.row + d.x, g.col + d.y)
+				if n != null and n.sick_left <= 0.0:
+					infect_guardian(n, float(cfg["spread_sick_sec"]), g.sick_factor)
+
+
+## 처용탈: 역신을 뒤로 밀고 잠깐 멈춤(등장 자리보다 멀리는 안 밀림).
+func ward_repel(g: Guardian, s: Spirit, knockback: float, stun_sec: float) -> void:
+	s.x = minf(s.x + knockback, float(balance["lane"]["spawn_x_cells"]))
+	s.stun_left = maxf(s.stun_left, stun_sec)
+	s.attacking = false
+	ward_repelled.emit(g, s)
+
+
+## 대적: 위·아래 줄에서 자기 몸 앞(contact 안)에 있는 수호물(세 줄을 함께 밟고 옴).
+func side_guardians(s: Spirit) -> Array:
+	var out: Array = []
+	var contact: float = balance["lane"]["spirit_contact_cells"]
+	for r in [s.row - 1, s.row + 1]:
+		if r < 0 or r >= rows:
+			continue
+		for c in cols:
+			var g: Guardian = grid[r][c]
+			if g == null:
+				continue
+			var gap := s.x - g.center_x()
+			if gap >= -0.5 and gap <= contact:
+				out.append(g)
+	return out
+
+
+## 대적 옆 줄 물기.
+func bite_side(g: Guardian, damage: float) -> void:
+	if not g.alive:
+		return
+	g.hp -= damage
+	guardian_hit.emit(g)
+	if g.hp <= 0.0:
+		_kill_guardian(g)
+
+
+## 대적: 머리가 떨어지며 빨라짐.
+func shed_heads(s: Spirit, heads_left: int, speed_factor: float) -> void:
+	s.speed *= speed_factor
+	heads_shed.emit(s, heads_left)
+
+
 ## 감속 걸기. 중첩 없음: 더 강한(작은) 배수만 남기고, 남은 시간은 더 긴 쪽.
 func apply_slow(s: Spirit, factor: float, duration_sec: float) -> void:
 	s.slow_factor = minf(s.slow_factor, factor)
@@ -489,6 +655,8 @@ func _spawn_spirit(spirit_id: String, row: int, x: float = NAN) -> Spirit:
 		var ability := AbilityFactory.create(ability_def)
 		if ability != null:
 			s.abilities.append(ability)
+		if ability_def["type"] == "disguise":
+			s.hidden = true   # 구미호: 나올 때부터 둔갑
 	spirits.append(s)
 	spirit_spawned.emit(s)
 	return s
@@ -539,6 +707,7 @@ func _tick_cooldowns() -> void:
 
 
 func _tick_guardians() -> void:
+	_tick_sickness()
 	for r in rows:
 		for c in cols:
 			var g: Guardian = grid[r][c]
@@ -559,8 +728,8 @@ func _tick_projectiles() -> void:
 		# 이번 틱에 지나간 구간 [prev_x, x]에 몸이 걸친 같은 줄 잡귀 중 가장 왼쪽을 맞힌다.
 		var target: Spirit = null
 		for s in spirits:
-			if s.row != p.row or not s.alive:
-				continue
+			if s.row != p.row or not s.alive or s.hidden:
+				continue   # 둔갑한 잡귀는 투사체가 지나감
 			if s.x + radius >= p.prev_x and s.x - radius <= p.x:
 				if target == null or s.x < target.x:
 					target = s
@@ -625,18 +794,27 @@ func _tick_spirits() -> void:
 			continue
 		var blocker := _blocking_guardian(s, contact)
 		s.attacking = blocker != null
+		var holding := false
+		if blocker == null:
+			for ab in s.abilities:
+				if ab.holds_position(self, s, dt):   # 화마: 멀리서 불 뿜는 동안 제자리
+					holding = true
+			if not s.alive or result != Result.PLAYING:
+				continue
 		if blocker != null:
 			blocker.hp -= s.dps * s.slow_factor * dt
 			guardian_hit.emit(blocker)
 			for ga in blocker.abilities:
-				ga.on_bitten(self, blocker, s, dt)   # 엄나무 가시·체
+				ga.on_bitten(self, blocker, s, dt)   # 엄나무 가시·체·처용탈
 			if not s.alive:
 				continue   # 가시에 찔려 사라짐
+			for ab in s.abilities:
+				ab.on_bite(self, s, blocker, dt)   # 역신 병 옮기기·대적 세 줄 물기
 			if blocker.hp <= 0.0 and blocker.alive:
 				_kill_guardian(blocker)
 				for ab in s.abilities:
 					ab.on_ate_guardian(self, s)   # 불가사리 커지기
-		elif s.stun_left <= 0.0:
+		elif s.stun_left <= 0.0 and not holding:
 			s.x -= s.speed * s.slow_factor * dt
 		# 능력은 걷든 먹든 매 틱(커지기 등). 웅덩이는 칸이 바뀔 때만 남으므로 먹는 중엔 아무 일 없음.
 		for ability in s.abilities:

@@ -193,6 +193,24 @@
           "exclusiveMinimum": 0
         }
       }
+    },
+    "sickness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spread_sec",
+        "spread_sick_sec"
+      ],
+      "properties": {
+        "spread_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spread_sick_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
     }
   }
 }
