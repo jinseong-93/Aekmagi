@@ -21,6 +21,7 @@ Godot: **4.7.2-stable**. 아래 `GODOT`는 실행 파일 전체 경로로 바꾼
   — 봇이 스테이지를 플레이하며 정해진 게임 시각과 결과 화면을 PNG로 저장. 끝에 `lose`를 붙이면 아무것도 안 해서 패배 화면을 찍는다.
 - 밸런스 비교(테스트 아님): `GODOT --headless --path game -s res://tests/bots/tune_report.gd [-- stage_03]` — 스테이지마다 가장 최근에 열린 수호물을 쓸 때/안 쓸 때 승패·비상 부적·최근접 거리·남은 부적.
 - 스테이지 만들기·강도 자동 조정: `python3 tools/stage_gen.py --all` / `GODOT=… python3 tools/tune_stages.py stage_04 --ks 0.8 1.0 1.2` (봇 비교로 목표를 만족하는 가장 센 강도를 찾아 파일에 남김. 스테이지당 몇 분).
+- 플레이 기록 정리(플레이테스트): `python3 tools/play_log_report.py 기록.jsonl [...] [--by-player]` — 게임 설정 창 "플레이 기록 → 복사"로 받은 글을 파일로 저장해서. 판별 도전·첫 승까지·진 원인·액막이·빨리 감기 표(마크다운).
 - 효과음 다시 만들기: `python3 tools/make_sfx.py [이름…]` → game/assets/sfx/*.wav (만들 때 클리핑·끝 잡음·무음 수치 검사).
 - 그림 가져오기 도구(파이썬): `python3 -m unittest discover -s tools/tests -v` — tools/ 가 바뀌면 실행.
 - 첫 화면만: `xvfb-run -a GODOT --path game --write-movie <폴더>/menu.png --fixed-fps 30 --quit-after 20`

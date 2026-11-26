@@ -10,7 +10,8 @@
     "stars",
     "fast_forward_scale",
     "loadout_max",
-    "defeat_hints"
+    "defeat_hints",
+    "play_log"
   ],
   "additionalProperties": false,
   "properties": {
@@ -177,6 +178,19 @@
             "type": "integer",
             "minimum": 1
           }
+        }
+      }
+    },
+    "play_log": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first_window_sec"
+      ],
+      "properties": {
+        "first_window_sec": {
+          "type": "number",
+          "exclusiveMinimum": 0
         }
       }
     }
