@@ -1,0 +1,36 @@
+{
+  "_comment": "사람 흉내 봇(2026-11-27 사용자: \"응 사람 흉내 봇부터 진행해줘\")의 실력별 설정. 테스트 도구 설정이라 game/data가 아니라 여기에 둔다. 초는 게임 시간(실제 = ÷ balance.game_speed).",
+  "novice": {
+    "name": "처음 하는 사람",
+    "think_sec": [3.5, 6.5],
+    "drop_react_sec": [1.8, 5.0],
+    "drop_miss": 0.15,
+    "amakki_x": 0.5,
+    "wall_after_losses": 2,
+    "learns_new_card_after_losses": 1,
+    "uses_wall_strategy_from_start": false,
+    "max_tries": 8
+  },
+  "normal": {
+    "name": "보통",
+    "think_sec": [2.2, 4.0],
+    "drop_react_sec": [1.2, 3.2],
+    "drop_miss": 0.07,
+    "amakki_x": 0.9,
+    "wall_after_losses": 1,
+    "learns_new_card_after_losses": 0,
+    "uses_wall_strategy_from_start": false,
+    "max_tries": 8
+  },
+  "skilled": {
+    "name": "익숙한 사람",
+    "think_sec": [1.1, 2.2],
+    "drop_react_sec": [0.8, 2.0],
+    "drop_miss": 0.02,
+    "amakki_x": 1.2,
+    "wall_after_losses": 0,
+    "learns_new_card_after_losses": 0,
+    "uses_wall_strategy_from_start": true,
+    "max_tries": 8
+  }
+}
