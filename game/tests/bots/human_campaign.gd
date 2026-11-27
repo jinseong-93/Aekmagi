@@ -5,7 +5,8 @@ extends SceneTree
 ##   - 그 판에서 처음 열린 수호물의 쓰임: 그 판에서 learns_new_card_after_losses번 지면 안다
 ## 판마다 플레이 기록과 같은 형식(JSON 한 줄)으로 <저장폴더>/<실력>_<사람번호>.jsonl에 남긴다
 ## → `python3 tools/play_log_report.py <저장폴더>/*.jsonl`로 판별 표(첫 승까지 도전 수·진 원인·액막이)를 본다.
-## 실행(저장소 루트): GODOT --headless --path game -s res://tests/bots/human_campaign.gd -- <저장폴더> <novice|normal|skilled> [사람 수=3] [--challenges]
+## 실행(저장소 루트): GODOT --headless --path game -s res://tests/bots/human_campaign.gd -- <저장폴더> <novice|normal|skilled> [사람 수=3] [--challenges] [--stages=stage_09,stage_16]
+## --stages: 그 판만(고친 판 다시 재기). 3판 넘는 판은 "장승 먼저"를 이미 깨달은 사람으로 시작(거기까지 오며 졌을 테니).
 ## 테스트가 아니라 측정 도구. 게임 결과에 손대지 않는다(플레이어 조작만).
 
 const PROFILES_PATH := "res://tests/bots/human_profiles.json"
@@ -28,10 +29,13 @@ func _run() -> void:
 	var order: Array = defs["stage_order"].duplicate()
 	if with_challenges:
 		order += defs["challenge_order"]
+	for a in args:
+		if a.begins_with("--stages="):
+			order = Array(a.trim_prefix("--stages=").split(","))
 	for p in range(1, players + 1):
 		var f := FileAccess.open(out_dir.path_join("%s_%d.jsonl" % [key, p]), FileAccess.WRITE)
 		var losses_total := 0
-		var wall_learned := bool(prof.get("uses_wall_strategy_from_start", false))
+		var wall_learned := bool(prof.get("uses_wall_strategy_from_start", false)) or DataLoader.stage_number(order[0]) > 2
 		var line := "%s %d:" % [key, p]
 		for id in order:
 			var number := DataLoader.stage_number(id)
