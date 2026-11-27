@@ -62,6 +62,16 @@ func test_gumiho_hidden_until_revealed() -> void:
 	assert_false(k3.hidden, "방상시 줄에선 나오자마자 드러남")
 	SimFactory.run_seconds(sim3, 8.0)
 	assert_true(k3.attacking and k3.x > sim3.guardian_at(3, 3).center_x(), "드러나면 벽에 막혀 물음")
+	# 방상시는 위아래 row_span줄까지 꿰뚫음(2026-11-27) — 두 줄 떨어진 줄은 못 봄
+	var span := int(DataDB.guardians["bangsangsi"]["abilities"][0]["row_span"])
+	var sim4 := _sim(["bangsangsi"])
+	assert_true(_put(sim4, "bangsangsi", 2, 1))
+	SimFactory.put_spirit(sim4, "egg_ghost", 0, 9.5)
+	var near := SimFactory.put_spirit(sim4, "gumiho", 2 + span, 7.0)
+	var far := SimFactory.put_spirit(sim4, "gumiho", 2 - span - 1, 7.0)
+	SimFactory.run_seconds(sim4, 0.2)
+	assert_false(near.hidden, "옆 줄 구미호도 드러남")
+	assert_true(far.hidden, "더 먼 줄은 그대로 둔갑")
 
 
 func test_hwama_breathes_from_range_and_deumeu_scares() -> void:

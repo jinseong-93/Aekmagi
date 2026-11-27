@@ -4,7 +4,7 @@
   "seed": 26026,
   "big_waves": [
     {
-      "time": 139.9,
+      "time": 149.5,
       "label": "잡귀 무리가 몰려온다!"
     }
   ],
@@ -25,79 +25,119 @@
       "lane": 1
     },
     {
-      "time": 69.3,
+      "time": 65.0,
       "spirit": "yeoksin",
       "lane": 0
     },
     {
-      "time": 83.6,
+      "time": 75.0,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 97.9,
+      "time": 85.0,
       "spirit": "hwama",
       "lane": 4
     },
     {
-      "time": 121.9,
+      "time": 95.0,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 105.0,
+      "spirit": "yeoksin",
+      "lane": 4
+    },
+    {
+      "time": 125.1,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 121.9,
+      "time": 125.1,
       "spirit": "yeoksin",
       "lane": 1
     },
     {
-      "time": 121.9,
+      "time": 125.1,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 122.0,
+      "time": 125.2,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 146.0,
+      "time": 131.6,
+      "spirit": "yeoksin",
+      "lane": 3
+    },
+    {
+      "time": 131.6,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 155.6,
       "spirit": "gumiho",
       "lane": 0
     },
     {
-      "time": 146.1,
+      "time": 155.7,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 146.1,
+      "time": 155.7,
       "spirit": "yeoksin",
       "lane": 0
     },
     {
-      "time": 149.8,
+      "time": 158.3,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 149.9,
-      "spirit": "egg_ghost",
-      "lane": 2
-    },
-    {
-      "time": 149.9,
+      "time": 158.3,
       "spirit": "yeoksin",
       "lane": 2
     },
     {
-      "time": 153.7,
+      "time": 158.4,
+      "spirit": "egg_ghost",
+      "lane": 2
+    },
+    {
+      "time": 161.0,
       "spirit": "gumiho",
       "lane": 4
     },
     {
-      "time": 153.7,
+      "time": 161.0,
       "spirit": "honbul",
       "lane": 4
+    },
+    {
+      "time": 161.0,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
+      "time": 163.7,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 163.8,
+      "spirit": "yeoksin",
+      "lane": 1
+    },
+    {
+      "time": 163.9,
+      "spirit": "honbul",
+      "lane": 1
     }
   ],
   "yard": "palace"

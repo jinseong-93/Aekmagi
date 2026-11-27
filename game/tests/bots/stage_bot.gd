@@ -132,7 +132,7 @@ func _try_salt() -> bool:
 func _try_palace() -> bool:
 	for row in _rows_by_urgency():
 		# 둔갑한 구미호는 벽을 지나 담장까지 옴(2026-11-26) → 공격수가 없어도 그 줄에 먼저 방상시(뒤쪽 칸부터)
-		if revealer != "" and _count(row, revealer) == 0 and _has_spirit_with(row, "disguise", true):
+		if revealer != "" and not _revealed_row(row) and _has_spirit_with(row, "disguise", true):
 			if _place_first(revealer, row, SHOOTER_COLS) or _place_first(revealer, row, range(1, sim.cols)):
 				return true
 		for pair in [[mirrorer, "fire_breath"], [warder, "plague"]]:
@@ -145,6 +145,20 @@ func _try_palace() -> bool:
 				col += 1
 			if col < sim.cols and _nearest_spirit_x(row) > col + 1.0 and sim.place(card, row, col):
 				return true
+	return false
+
+
+## 이 줄을 꿰뚫어 보는 방상시가 있는지(자기 줄·위아래 row_span줄, 2026-11-27).
+func _revealed_row(row: int) -> bool:
+	if revealer == "":
+		return false
+	var span := 0
+	for a in sim.guardian_defs[revealer]["abilities"]:
+		if a["type"] == "reveal":
+			span = int(a.get("row_span", 0))
+	for r in range(maxi(row - span, 0), mini(row + span, sim.rows - 1) + 1):
+		if _count(r, revealer) > 0:
+			return true
 	return false
 
 
