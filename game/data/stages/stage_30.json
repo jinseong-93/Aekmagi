@@ -8,7 +8,7 @@
       "label": "지하국 대적이 나타났다!"
     },
     {
-      "time": 180.0,
+      "time": 181.3,
       "label": "마지막 백귀야행!"
     }
   ],
@@ -29,17 +29,17 @@
       "lane": 2
     },
     {
-      "time": 66.0,
+      "time": 63.3,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 82.0,
+      "time": 76.7,
       "spirit": "gumiho",
       "lane": 1
     },
     {
-      "time": 98.0,
+      "time": 90.0,
       "spirit": "egg_ghost",
       "lane": 2
     },
@@ -69,104 +69,129 @@
       "lane": 0
     },
     {
+      "time": 128.5,
+      "spirit": "egg_ghost",
+      "lane": 4
+    },
+    {
       "time": 130.0,
       "spirit": "hwama",
       "lane": 0
     },
     {
-      "time": 138.0,
+      "time": 136.7,
       "spirit": "gumiho",
       "lane": 4
     },
     {
-      "time": 146.0,
+      "time": 143.3,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 154.0,
+      "time": 150.0,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 162.0,
+      "time": 156.7,
       "spirit": "hwama",
       "lane": 4
     },
     {
-      "time": 186.0,
-      "spirit": "egg_ghost",
-      "lane": 0
-    },
-    {
-      "time": 186.1,
-      "spirit": "gumiho",
-      "lane": 0
-    },
-    {
-      "time": 186.1,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 188.5,
-      "spirit": "gumiho",
-      "lane": 1
-    },
-    {
-      "time": 188.6,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 188.6,
-      "spirit": "egg_ghost",
-      "lane": 1
-    },
-    {
-      "time": 190.8,
-      "spirit": "egg_ghost",
-      "lane": 3
-    },
-    {
-      "time": 190.9,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 191.0,
+      "time": 163.3,
       "spirit": "gumiho",
       "lane": 3
     },
     {
-      "time": 193.2,
+      "time": 187.3,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 187.4,
+      "spirit": "gumiho",
+      "lane": 0
+    },
+    {
+      "time": 187.4,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 189.4,
+      "spirit": "gumiho",
+      "lane": 1
+    },
+    {
+      "time": 189.5,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 189.5,
+      "spirit": "egg_ghost",
+      "lane": 1
+    },
+    {
+      "time": 191.3,
+      "spirit": "egg_ghost",
+      "lane": 3
+    },
+    {
+      "time": 191.4,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 191.5,
+      "spirit": "gumiho",
+      "lane": 3
+    },
+    {
+      "time": 193.3,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 193.2,
+      "time": 193.3,
       "spirit": "gumiho",
       "lane": 4
     },
     {
-      "time": 193.4,
+      "time": 193.5,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 195.7,
+      "time": 195.4,
       "spirit": "gumiho",
       "lane": 2
     },
     {
-      "time": 195.7,
+      "time": 195.4,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 195.7,
+      "time": 195.4,
       "spirit": "egg_ghost",
       "lane": 2
+    },
+    {
+      "time": 197.4,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 197.4,
+      "spirit": "egg_ghost",
+      "lane": 0
+    },
+    {
+      "time": 197.5,
+      "spirit": "gumiho",
+      "lane": 0
     }
   ],
   "yard": "palace"

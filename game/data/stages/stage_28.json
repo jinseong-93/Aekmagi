@@ -25,34 +25,44 @@
       "lane": 2
     },
     {
-      "time": 61.7,
+      "time": 58.8,
       "spirit": "hwama",
       "lane": 1
     },
     {
-      "time": 73.3,
+      "time": 67.5,
       "spirit": "yeoksin",
       "lane": 4
     },
     {
-      "time": 85.0,
+      "time": 76.2,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 96.7,
+      "time": 85.0,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 108.3,
+      "time": 93.8,
       "spirit": "gumiho",
       "lane": 4
     },
     {
-      "time": 120.0,
+      "time": 102.5,
       "spirit": "hwama",
       "lane": 3
+    },
+    {
+      "time": 111.2,
+      "spirit": "yeoksin",
+      "lane": 1
+    },
+    {
+      "time": 120.0,
+      "spirit": "honbul",
+      "lane": 1
     },
     {
       "time": 125.1,
@@ -67,6 +77,11 @@
     {
       "time": 125.2,
       "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 125.2,
+      "spirit": "egg_ghost",
       "lane": 0
     },
     {
@@ -90,34 +105,44 @@
       "lane": 0
     },
     {
-      "time": 151.8,
-      "spirit": "yeoksin",
-      "lane": 2
-    },
-    {
-      "time": 151.8,
+      "time": 151.1,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 154.5,
+      "time": 151.2,
+      "spirit": "yeoksin",
+      "lane": 2
+    },
+    {
+      "time": 153.2,
       "spirit": "honbul",
       "lane": 4
     },
     {
-      "time": 154.6,
+      "time": 153.3,
       "spirit": "gumiho",
       "lane": 4
     },
     {
-      "time": 157.2,
+      "time": 155.2,
       "spirit": "hwama",
       "lane": 1
     },
     {
-      "time": 157.2,
+      "time": 155.2,
       "spirit": "yeoksin",
       "lane": 1
+    },
+    {
+      "time": 157.2,
+      "spirit": "honbul",
+      "lane": 3
+    },
+    {
+      "time": 157.3,
+      "spirit": "egg_ghost",
+      "lane": 3
     }
   ],
   "yard": "palace"

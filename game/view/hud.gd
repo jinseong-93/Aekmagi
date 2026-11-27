@@ -296,7 +296,7 @@ static func stat_line(def: Dictionary, is_spirit: bool, speed: float) -> String:
 			"count_stop":
 				parts.append("처음 문 잡귀 %.1f초 멈춤" % (float(a["stun_sec"]) / speed))
 			"reveal":
-				parts.append("둔갑 꿰뚫기 %d칸" % roundi(float(a["range_cells"])))
+				parts.append("둔갑 꿰뚫기 %d줄" % (int(a["row_span"]) * 2 + 1))   # 자기 줄 + 위아래(칸은 줄 전체라 안 씀 — 한 줄에 들어가게)
 			"mirror":
 				parts.append("앞 %d칸 불귀신 %.1f초 멈춤(%.0f초마다) · 불에 안 탐" % [roundi(float(a["range_cells"])), float(a["stun_sec"]) / speed, float(a["repeat_sec"]) / speed])
 			"ward":
