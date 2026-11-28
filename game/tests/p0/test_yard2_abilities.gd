@@ -30,8 +30,15 @@ func test_thorns_hurt_biter() -> void:
 	var hp0 := s.hp
 	SimFactory.run_seconds(sim, 2.0)
 	assert_true(s.attacking)
-	var dps := float(_ability("eomnamu", "thorns", false)["dps"])
-	assert_almost_eq(hp0 - s.hp, dps * 2.0, dps * 0.6, "초당 가시 피해만큼 다침")
+	# 무는 힘 × reflect_ratio만큼 되돌려 받음(2026-11-27) — 세게 무는 두억시니가 약하게 무는 달걀귀신보다 크게 다침
+	var ratio := float(_ability("eomnamu", "thorns", false)["reflect_ratio"])
+	var dps := float(DataDB.spirits["dueoksini"]["attack_dps"]) * ratio
+	assert_almost_eq(hp0 - s.hp, dps * 2.0, dps * 0.6, "무는 힘에 비례해 다침")
+	var sim3 := _sim(["eomnamu"])
+	assert_true(sim3.place("eomnamu", 2, 3))
+	var e := SimFactory.put_spirit(sim3, "egg_ghost", 2, sim3.guardian_at(2, 3).center_x() + 0.8)
+	SimFactory.run_seconds(sim3, 2.0)
+	assert_lt(e.max_hp - e.hp, hp0 - s.hp, "약하게 무는 잡귀는 덜 다침")
 	# 장승은 가시 없음
 	var sim2 := _sim(["jangseung"])
 	assert_true(sim2.place("jangseung", 2, 3))
