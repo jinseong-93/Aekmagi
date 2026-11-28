@@ -277,5 +277,13 @@
   "yard": "shrine",
   "challenge": {
     "stars_required": 20
-  }
+  },
+  "recommend": [
+    "talisman_stand",
+    "haetae",
+    "jangseung",
+    "eomnamu",
+    "chae",
+    "salt_jar"
+  ]
 }

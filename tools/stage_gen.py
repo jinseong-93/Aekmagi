@@ -431,6 +431,8 @@ PLANS: dict[str, dict] = {
     },
     "challenge_02": {
         "name": "도전. 서낭당 큰굿", "seed": 102002, "yard": "shrine", "challenge": {"stars_required": 20},
+        # 2026-11-27 엄나무 체력 1500→1000 뒤: 규칙 추천(청사초롱 포함, 장승 없음)은 야광귀가 엄나무를 뛰어넘어 봇 0/8 → 추천을 데이터로
+        "recommend": ["talisman_stand", "haetae", "jangseung", "eomnamu", "chae", "salt_jar"],
         # 혼불은 빼고(엄나무·체를 뛰어넘어 벽이 장승뿐 — 2026-11-26 봇 0/8), 서낭당 잡귀와 달걀귀신만
         "intro": [(20, E, 2), (30, D, 1), (200, I, 2)],
         "phases": [
