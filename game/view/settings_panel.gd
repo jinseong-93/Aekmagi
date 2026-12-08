@@ -8,7 +8,6 @@ signal closed
 
 const ROWS := [["music", "배경음"], ["sfx", "효과음"], ["haptics", "진동"]]
 const PC_ROWS := [["fullscreen", "전체 화면"]]   # 창 모드를 바꿀 수 있는 기기(PC)에서만 보임
-const LANGUAGE_LABEL := "언어 · Language"
 const LANGUAGE_NAMES := {"ko": "한국어", "en": "English"}
 const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
@@ -56,11 +55,11 @@ func _ready() -> void:
 		toggles[key] = b
 		y += 110.0
 	if allow_language:
-		# 언어 줄: 어느 언어로 보고 있어도 찾을 수 있게 이름은 두 언어로, 버튼은 그 언어 제 이름으로
-		var lang_name := UiStyle.label(LANGUAGE_LABEL, 38, INK, 0)
+		# 언어 줄: 버튼은 그 언어 제 이름(한국어/English)이라 어느 언어로 보고 있어도 알아볼 수 있음
+		var lang_name := UiStyle.label(Lang.t("언어"), 38, INK, 0)
 		lang_name.position = Vector2(60, y + 18)
 		panel.add_child(lang_name)
-		language_button = Hud.make_button(LANGUAGE_NAMES[Lang.locale], UiStyle.GOLD)
+		language_button = Hud.make_button(LANGUAGE_NAMES[Lang.locale], Color("#d9c9ad"))
 		language_button.size = Vector2(220, 88)
 		language_button.position = Vector2(panel.size.x - language_button.size.x - 60, y)
 		language_button.pressed.connect(func():

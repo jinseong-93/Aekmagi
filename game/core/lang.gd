@@ -41,10 +41,13 @@ static func is_source() -> bool:
 	return locale == SOURCE
 
 
-## 코드에 쓴 글 하나를 지금 언어로.
-static func t(s: String) -> String:
+## 코드에 쓴 글 하나를 지금 언어로. ctx: 같은 원문을 자리마다 다르게 옮길 때(표 키 "ctx|원문", 없으면 원문 키).
+## 예) 마당 고르기 화면 제목은 Lang.t("마당 고르기", "title") — 버튼 "Choose Yard"와 달리 짧은 제목.
+static func t(s: String, ctx: String = "") -> String:
 	if locale == SOURCE:
 		return s
+	if ctx != "" and _strings.has(ctx + "|" + s):
+		return str(_strings[ctx + "|" + s])
 	return str(_strings.get(s, s))
 
 

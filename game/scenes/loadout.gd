@@ -127,6 +127,7 @@ func _make_tile(id: String) -> Button:
 	var nm := UiStyle.label(def["name"], 26, UiStyle.TEXT if framed else INK, 4 if framed else 0)
 	nm.size = Vector2(TILE.x, 36)
 	nm.position = Vector2(0, 142)
+	UiStyle.fit_label(nm, 20.0)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(nm)
 	var cost := UiStyle.label(Lang.t("부적 %d") % int(def["cost"]), 22, UiStyle.GOLD if framed else Color(INK, 0.7), 4 if framed else 0)

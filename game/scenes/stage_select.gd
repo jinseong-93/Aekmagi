@@ -33,7 +33,7 @@ var challenge_banner: Button   # 지금 마당의 도전 판 띠(없으면 null)
 func _ready() -> void:
 	var vp := get_viewport_rect().size
 	_build_background(vp)
-	var title := UiStyle.label(Lang.t("마당 고르기"), 64, Color("#fff1d0"), 12)
+	var title := UiStyle.label(Lang.t("마당 고르기", "title"), 64, Color("#fff1d0"), 12)
 	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	title.position = Vector2(80.0 + UiStyle.safe_left_px(vp), 50)   # 노치 피함
 	add_child(title)
@@ -318,11 +318,12 @@ func _make_slot(stage_id: String, number: int) -> Button:
 		if int(DataDB.guardians[id]["unlock_stage"]) == number and number > 1:
 			new_cards.append(id)
 	if not new_cards.is_empty():
-		var nc := UiStyle.label(Lang.t("새 수호물"), 20, SEAL, 0)
+		var nc := UiStyle.label(Lang.t("새 수호물", "slot"), 20, SEAL, 0)
 		nc.position = Vector2(20, 180)
 		c.add_child(nc)
+		var icon_x := maxf(112.0, nc.position.x + UiStyle.FONT.get_string_size(nc.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 8.0)   # 글 뒤에(영어는 글이 길어도 안 겹치게)
 		for i in new_cards.size():
-			c.add_child(_icon(new_cards[i], Vector2(112 + i * (ICON_PX * 0.8 + 6), 172), ICON_PX * 0.8))
+			c.add_child(_icon(new_cards[i], Vector2(icon_x + i * (ICON_PX * 0.8 + 6), 172), ICON_PX * 0.8))
 
 	if cleared:
 		c.add_child(_cleared_seal())
@@ -365,6 +366,7 @@ func _cleared_seal() -> Control:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.size = p.size
+	UiStyle.fit_label(l, 16.0)
 	p.add_child(l)
 	return p
 
@@ -405,10 +407,11 @@ func _build_challenge(y: String, x0: float, w: float) -> void:
 	var seal := Panel.new()
 	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	seal.add_theme_stylebox_override("panel", UiStyle.box(SEAL if open else Color(1, 1, 1, 0.12), Color.TRANSPARENT, 0, 10))
-	seal.size = Vector2(96, h - 28)
+	var sl := UiStyle.label(cc["label"], 30, PAPER if open else UiStyle.TEXT_DIM, 0)
+	var sl_w := UiStyle.font_for(30).get_string_size(sl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	seal.size = Vector2(maxf(96.0, sl_w + 28.0), h - 28)   # 영어("Challenge")는 도장을 넓힘
 	seal.position = Vector2(18, 14)
 	b.add_child(seal)
-	var sl := UiStyle.label(cc["label"], 30, PAPER if open else UiStyle.TEXT_DIM, 0)
 	sl.size = seal.size
 	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -416,8 +419,9 @@ func _build_challenge(y: String, x0: float, w: float) -> void:
 	var full_name: String = stage.get("name", id)
 	var short_name := full_name.get_slice(". ", 1) if full_name.contains(". ") else full_name
 	var name := UiStyle.label(short_name, 32, Color("#fff1d0") if open else UiStyle.TEXT_DIM, 0)
-	name.position = Vector2(136, (h - 46) * 0.5)
-	name.size = Vector2(440, 46)
+	name.position = Vector2(seal.position.x + seal.size.x + 22.0, (h - 46) * 0.5)
+	name.size = Vector2(440 + 136 - name.position.x, 46)
+	UiStyle.fit_label(name, 0.0, 22)
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_child(name)
 	# 나오는 잡귀(열렸을 때만)

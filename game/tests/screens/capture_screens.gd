@@ -27,7 +27,7 @@ func _initialize() -> void:
 		func(): _open("res://scenes/codex.tscn"), func(): _scene.select("gumiho"), _shot.bind("06_codex_gumiho"),
 		func(): _scene.select("bangsangsi"), _shot.bind("07_codex_bangsangsi"),
 		func(): _stage("stage_25"); _open("res://scenes/loadout.tscn"), _shot.bind("08_loadout"),
-		func(): _root("SaveManager").data["seen_intros"] = []; _stage("stage_23"); _open("res://scenes/battle.tscn"), _shot.bind("09_intro"),
+		func(): _root("SaveManager").data["seen_intros"] = []; _stage("stage_22"); _open("res://scenes/battle.tscn"), _shot.bind("09_intro"),
 		func(): _close_intro(); _scene.hud.show_card_info("deumeu"), _shot.bind("10_info_tip"),
 		func(): _scene.hud.hide_info(); _scene.sim.result = BattleSim.Result.LOST; _scene.sim.battle_ended.emit(false, 2), _wait_frames.bind(60), _shot.bind("11_lose"),
 		func(): _stage("stage_10"); _open("res://scenes/battle.tscn"), func(): _close_intro(); _scene.sim.result = BattleSim.Result.WON; _scene.sim.battle_ended.emit(true, -1), _wait_frames.bind(60), _shot.bind("12_win"),

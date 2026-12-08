@@ -647,6 +647,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 	stamp.rotation = -0.2
 	var sl := UiStyle.label(Lang.t("지킴") if won else Lang.t("뚫림"), 44, sc, 0)
 	sl.size = stamp.size
+	UiStyle.fit_label(sl, 24.0)
 	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stamp.add_child(sl)
@@ -760,7 +761,26 @@ static func make_button(text: String, color: Color) -> Button:
 	b.add_theme_color_override("font_hover_color", Color("#2b1d17"))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	style_button(b, color)
+	# 글이 버튼(금빛이면 구름 끝 안쪽)보다 길면 글자를 줄임 — 크기를 정한 뒤·화면에 붙을 때 맞춤
+	b.resized.connect(fit_button_text.bind(b))
+	b.ready.connect(fit_button_text.bind(b))
 	return b
+
+
+## 버튼 글이 바탕 안(금빛은 양 끝 구름 안쪽)에 들어가게 글자 크기를 줄임. 누가 글자 크기를 바꿨으면 그 크기에서 다시 잼.
+static func fit_button_text(b: Button) -> void:
+	if not is_instance_valid(b) or b.text == "" or b.size.x <= 0.0:
+		return
+	var cur := b.get_theme_font_size("font_size")
+	if not b.has_meta("fit_last_px") or int(b.get_meta("fit_last_px")) != cur:
+		b.set_meta("fit_base_px", cur)
+	var sb := b.get_theme_stylebox("normal")
+	var side := 18.0
+	if sb is StyleBoxTexture:
+		side = maxf(side, sb.texture_margin_left)
+	var px := UiStyle.fit_px(b.text, b.get_theme_font("font"), int(b.get_meta("fit_base_px")), b.size.x - side * 2.0, 18)
+	b.add_theme_font_size_override("font_size", px)
+	b.set_meta("fit_last_px", px)
 
 
 ## 버튼 바탕만 입힘(금빛이면 구름 판 그림, 아니면 단색 상자). 탭처럼 고른 상태에 따라 바탕을 바꿀 때도 씀.
@@ -776,7 +796,9 @@ static func style_button(b: Button, color: Color) -> void:
 			var k := float(st[state + "_brightness"])
 			s2.modulate_color = Color(k, k, k)
 			b.add_theme_stylebox_override(state, s2)
+		fit_button_text(b)   # 탭처럼 바탕이 바뀌면(구름 끝) 다시 맞춤
 		return
 	b.add_theme_stylebox_override("normal", UiStyle.box(color, color.darkened(0.4), 4, 18))
 	b.add_theme_stylebox_override("hover", UiStyle.box(color.lightened(0.1), color.darkened(0.4), 4, 18))
 	b.add_theme_stylebox_override("pressed", UiStyle.box(color.darkened(0.15), color.darkened(0.5), 4, 18))
+	fit_button_text(b)

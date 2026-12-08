@@ -10,6 +10,7 @@ const SEAL := Color("#b8322a")
 const TILE := Vector2(110, 128)   # 마당 3(2026-11-26)으로 수호물 11·잡귀 13 → 7칸씩 두 줄(전엔 126×148 6칸 — 잡귀 셋째 줄이 화면 밖)
 const TILE_GAP := 10.0
 const ICON_PX := 76.0
+const NAME_MIN_PX := 15   # 칸 이름을 이보다 작게 줄여야 하면 두 줄로
 const PER_ROW := 7
 
 var tiles := {}          # id → Button
@@ -82,6 +83,15 @@ func _make_tile(id: String, is_spirit: bool) -> Button:
 	var nm := UiStyle.label(def["name"] if met else "???", 18, INK if met else Color(INK, 0.5), 0)
 	nm.size = Vector2(TILE.x, 30)
 	nm.position = Vector2(0, TILE.y - 36)
+	UiStyle.fit_label(nm, 8.0, NAME_MIN_PX)
+	if nm.get_theme_font_size("font_size") <= NAME_MIN_PX and nm.text.contains(" "):
+		# 영어 두 낱말 이름(Talisman Pole 등)은 너무 작아지지 않게 두 줄로(2026-12-08 영어 지원)
+		nm.text = nm.text.replace(" ", "\n")
+		nm.add_theme_font_size_override("font_size", 18)
+		nm.add_theme_constant_override("line_spacing", -6)
+		nm.size = Vector2(TILE.x, 44)
+		nm.position = Vector2(0, TILE.y - 46)
+		UiStyle.fit_label(nm, 8.0, 14)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_child(nm)
@@ -128,7 +138,7 @@ func _show_detail(id: String) -> void:
 		big.modulate = Color(0, 0, 0, 0.55)
 	_detail_box.add_child(big)
 	var tx := pad + 230.0
-	var tag := UiStyle.label(Lang.t("잡귀") if is_spirit else Lang.t("수호물"), 26, SEAL if is_spirit else Color("#8a5a10"), 0)
+	var tag := UiStyle.label(Lang.t("잡귀", "tag") if is_spirit else Lang.t("수호물", "tag"), 26, SEAL if is_spirit else Color("#8a5a10"), 0)
 	tag.position = Vector2(tx, pad + 10)
 	_detail_box.add_child(tag)
 	var nm := UiStyle.label(def["name"] if met else "???", 52, INK, 0)

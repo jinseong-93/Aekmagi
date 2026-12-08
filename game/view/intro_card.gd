@@ -65,6 +65,8 @@ func setup(list: Array, defs: Dictionary, vp: Vector2, speed: float) -> void:
 		var st := UiStyle.label(stats, 22, Color(INK, 0.7), 0)
 		st.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 		st.position = Vector2(tx, y + 92)
+		st.size = Vector2(tw, 30)
+		UiStyle.fit_label(st)   # 영어 수치 줄이 창을 넘지 않게
 		panel.add_child(st)
 		var desc_text := UiStyle.wrap_words(def["desc"], UiStyle.FONT_REGULAR, 26, tw)
 		var desc := UiStyle.label(desc_text, 26, INK, 0)

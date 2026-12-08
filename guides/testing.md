@@ -15,6 +15,8 @@ Godot: **4.7.2-stable**. 아래 `GODOT`는 실행 파일 전체 경로로 바꾼
 - 봇: `GODOT --headless --path game -s addons/gut/gut_cmdln.gd -gdir=res://tests/bots -gexit`
   — 봇 로직은 `tests/bots/stage_bot.gd`(place·collect_drop만 사용), 결과는 `tests/bots/results.csv`에 누적.
 - 흐름 점검: `GODOT --headless --path game -s res://tests/flow/flow_walk.gd` (종료 코드 0 = 문제 없음, 약 1분)
+- 영어로 한 번 더(글·UI를 고쳤으면): 앞에 `AEKMAGI_LANG=en`을 붙여 P0+P1·흐름 점검을 돌린다 — 테스트는 한국어 글 대신 `Lang.t("…")`로 비교하므로 두 언어 모두 통과해야 한다. 새 테스트에서 화면 글을 비교할 때도 `Lang.t`를 쓴다.
+- 주요 화면 17장(두 언어): `AEKMAGI_LANG=en xvfb-run -a GODOT --path game --resolution 1920x1080 -s res://tests/screens/capture_screens.gd -- <저장폴더>` (`AEKMAGI_LANG`을 빼면 한국어, 진짜 저장은 안 건드림)
   — 첫 화면부터 실제 장면을 넘기며 20판까지 이어 가고(이기고 → 다음 마당), 지고 다시 하기·멈춤 메뉴·출진 준비·저장 다시 읽기·도감까지. 봇·GUT가 안 타는 "화면 사이" 버그를 잡는다. scenes/·autoload/를 고치면 돌린다.
   — 화면도 보려면: `xvfb-run -a GODOT --path game --resolution 1920x1080 -s res://tests/flow/flow_walk.gd -- <저장폴더>`
 - 화면 확인(스크린샷): `xvfb-run -a GODOT --path game --resolution 1920x1080 -s res://tests/screens/capture_battle.gd -- <저장폴더> [stage_XX]`

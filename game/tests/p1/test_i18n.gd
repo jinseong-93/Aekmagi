@@ -47,11 +47,13 @@ func _walk(v: Variant, path: String, out: Dictionary) -> void:
 func _code_texts() -> Dictionary:
 	var out := {}
 	var re := RegEx.new()
-	re.compile("Lang\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"\\)")
+	re.compile("Lang\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:, \"([a-z_]+)\")?\\)")
 	for file in _gd_files("res://"):
 		var src := FileAccess.get_file_as_string(file)
 		for m in re.search_all(src):
 			var s: String = m.get_string(1).c_unescape()
+			if m.get_string(2) != "":
+				s = m.get_string(2) + "|" + s   # 자리마다 다른 번역(Lang.t의 ctx)
 			if Lang.has_hangul(s):
 				out[s] = file
 	for row in SettingsPanel.ROWS + SettingsPanel.PC_ROWS:
@@ -101,7 +103,8 @@ func test_translations_keep_placeholders_and_have_no_korean() -> void:
 	for src in strings:
 		var en: String = strings[src]
 		assert_false(Lang.has_hangul(en), "한글이 남음: %s" % en.left(30))
-		assert_eq(_placeholders(en), _placeholders(src), "자리표가 원문과 같음: %s" % src.left(30))
+		var original: String = src.get_slice("|", 1) if src.contains("|") else src
+		assert_eq(_placeholders(en), _placeholders(original), "자리표가 원문과 같음: %s" % src.left(30))
 	for path in catalog.get("by_path", {}):
 		assert_false(Lang.has_hangul(catalog["by_path"][path]), path)
 
