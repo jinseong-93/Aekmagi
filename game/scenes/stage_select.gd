@@ -64,6 +64,8 @@ func _ready() -> void:
 		if not yard_ids.has(y):
 			yard_ids.append(y)
 	var start_yard: String = yard_id_of(next_stage) if next_stage != "" else str(yard_ids[-1])
+	if not Store.is_full() and not Store.is_free_yard(start_yard):
+		start_yard = yard_ids.filter(func(y): return Store.is_free_yard(y)).back()   # 체험판: 잠긴 마당 대신 마지막 무료 마당
 	if UiStyle.skin_box("card_skin"):
 		slot_size = SLOT + FRAME_PAD * 2.0
 	_build_tabs(vp, back.position.x)
@@ -124,7 +126,11 @@ func yard_id_of(stage_id: String) -> String:
 	return str(DataDB.get_stage(stage_id).get("yard", "folk"))
 
 
+var _tabs_right_x := 0.0
+
+
 func _build_tabs(vp: Vector2, right_x: float) -> void:
+	_tabs_right_x = right_x
 	var w := 300.0
 	var x := right_x - 40.0 - yard_ids.size() * (w + 16.0)
 	for y in yard_ids:
@@ -134,15 +140,21 @@ func _build_tabs(vp: Vector2, right_x: float) -> void:
 		b.position = Vector2(x, 62)
 		b.add_theme_font_size_override("font_size", 28)
 		var open := SaveManager.is_unlocked(_first_stage_of(y), DataDB.stage_order)
-		b.disabled = not open
+		var for_sale := not Store.is_full() and not Store.is_free_yard(y)   # 체험판에서 잠긴 마당(2026-12-08)
+		b.disabled = not open and not for_sale
 		# 잠긴 탭: Godot 기본 회색 상자 대신 잠긴 마당 칸과 같은 어두운 상자 + 흐린 글자
 		b.add_theme_stylebox_override("disabled", UiStyle.box(TAB_LOCKED, Color(1, 1, 1, 0.1), 3, 18))
 		b.add_theme_color_override("font_disabled_color", UiStyle.TEXT_DIM)
 		b.pressed.connect(func():
 			Audio.play_sfx("ui_tap")
-			show_yard(y))
+			if not Store.is_full() and not Store.is_free_yard(y):
+				open_purchase()   # 체험판: 잠긴 마당 탭은 "전체 열기" 창
+			else:
+				show_yard(y))
 		add_child(b)
 		tabs[y] = b
+		if for_sale:
+			_add_badge(b)
 		x += w + 16.0
 
 
@@ -224,7 +236,7 @@ func _build_background(vp: Vector2) -> void:
 
 func _make_slot(stage_id: String, number: int) -> Button:
 	var stage := DataDB.get_stage(stage_id)
-	var open := SaveManager.is_unlocked(stage_id, DataDB.stage_order)
+	var open := SaveManager.is_unlocked(stage_id, DataDB.stage_order) and Store.can_play(stage_id)
 	var cleared := SaveManager.is_cleared(stage_id)
 	var is_next := stage_id == next_stage
 	var b := Button.new()
@@ -370,7 +382,7 @@ func _build_challenge(y: String, x0: float, w: float) -> void:
 		return
 	var cc: Dictionary = DataDB.layout["challenge"]
 	var stage := DataDB.get_stage(id)
-	var open := GameState.challenge_open(id)
+	var open := GameState.challenge_open(id) and Store.can_play(id)
 	var cleared := SaveManager.is_cleared(id)
 	var h := float(cc["banner_h"])
 	var b := Button.new()
@@ -431,3 +443,38 @@ func _build_challenge(y: String, x0: float, w: float) -> void:
 		var t := b.create_tween().set_loops()
 		t.tween_property(b, "self_modulate", Color(1.15, 1.08, 0.95), 0.9).set_trans(Tween.TRANS_SINE)
 		t.tween_property(b, "self_modulate", Color.WHITE, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+## 체험판에서 잠긴 마당 탭 위 작은 붉은 도장("전체판").
+func _add_badge(tab: Button) -> void:
+	var badge := Panel.new()
+	badge.name = "SaleBadge"
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_theme_stylebox_override("panel", UiStyle.box(SEAL, Color.TRANSPARENT, 0, 8))
+	var l := UiStyle.label(DataDB.layout["store"]["tab_badge"], 18, PAPER, 0)
+	l.add_theme_font_override("font", UiStyle.FONT_REGULAR)
+	badge.size = Vector2(l.get_minimum_size().x + 16.0, 28)
+	badge.position = Vector2(tab.size.x - badge.size.x - 6.0, -14.0)
+	l.size = badge.size
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.add_child(l)
+	tab.add_child(badge)
+
+
+var purchase_panel: PurchasePanel   # 열려 있을 때만(테스트용)
+
+
+## "전체 열기" 창. 사면 탭을 다시 만들어 잠금 표시를 걷는다.
+func open_purchase() -> void:
+	if purchase_panel != null:
+		return
+	purchase_panel = PurchasePanel.new()
+	add_child(purchase_panel)
+	purchase_panel.purchased.connect(func():
+		for k in tabs:
+			tabs[k].queue_free()
+		tabs.clear()
+		_build_tabs(get_viewport_rect().size, _tabs_right_x)
+		show_yard(current_yard))
+	purchase_panel.closed.connect(func(): purchase_panel = null)

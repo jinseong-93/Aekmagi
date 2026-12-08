@@ -76,6 +76,10 @@ func _ready() -> void:
 		_log_result("retry")   # 판 도중 다시 하기(끝난 판은 이미 기록됨)
 		SceneFader.reload())
 	hud.next_pressed.connect(_go_next)
+	hud.unlock_pressed.connect(func():
+		var p := PurchasePanel.new()
+		ui.add_child(p)
+		p.purchased.connect(_go_next))   # 사면 바로 다음 마당으로
 	hud.skip_requested.connect(_end_slowmo)
 	hud.select_pressed.connect(func(): _leave_to("res://scenes/stage_select.tscn"))
 	hud.ending_pressed.connect(func():
@@ -254,7 +258,7 @@ func _on_battle_ended(won: bool, _row: int) -> void:
 	var next_id := DataDB.next_stage_id(stage_id)
 	var yard_id := str(DataDB.get_stage(stage_id).get("yard", "folk"))
 	var yard_done := not challenge and (next_id == "" or str(DataDB.get_stage(next_id).get("yard", "folk")) != yard_id)
-	hud.show_result(won, {"has_next": next_id != "", "unlocked_ids": unlocked, "stars": stars, "hint": hint, "challenge": challenge,
+	hud.show_result(won, {"has_next": next_id != "", "next_locked": next_id != "" and not Store.can_play(next_id), "unlocked_ids": unlocked, "stars": stars, "hint": hint, "challenge": challenge,
 		"yard_name": DataDB.layout["yards"][yard_id]["name"], "yard_done": yard_done, "all_done": not challenge and next_id == "",
 		"star_total": SaveManager.total_stars(), "star_max": DataDB.stage_order.size() * DataDB.balance["stars"].size()})
 

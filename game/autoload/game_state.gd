@@ -14,12 +14,15 @@ func start_stage(stage_id: String, cards: PackedStringArray) -> void:
 
 const BATTLE_SCENE := "res://scenes/battle.tscn"
 const LOADOUT_SCENE := "res://scenes/loadout.tscn"
+const STAGE_SELECT_SCENE := "res://scenes/stage_select.tscn"
 
 
 ## 이 스테이지에 들어갈 준비를 하고, 갈 장면 경로를 돌려준다. 스테이지에 들어가는 길(마당 고르기·결과 창의 "다음 마당")은
 ## 모두 여기를 거친다. 카드가 loadout_max보다 많으면 출진 준비(카드는 거기서 고름), 아니면 그 스테이지 카드 전부로 바로 전투.
 ## (2026-11-11: "다음 마당"이 스테이지 id만 바꾸고 앞 판 카드를 그대로 들고 가서, 1판을 지키고 넘어간 2판에 장승이 없었음)
 func begin_stage(stage_id: String) -> String:
+	if not Store.can_play(stage_id):
+		return STAGE_SELECT_SCENE   # 체험판에서 잠긴 판(2026-12-08) — 마당 고르기로(거기서 "전체 열기")
 	var cards: Array = DataDB.get_stage(stage_id)["cards"]
 	if cards.size() > int(DataDB.balance["loadout_max"]):
 		start_stage(stage_id, PackedStringArray())
@@ -31,6 +34,8 @@ func begin_stage(stage_id: String) -> String:
 ## 꺼지기 전에 하던 판으로 바로 돌아감(첫 화면의 "다시 하기"). 그때 들고 간 카드가 그 판 카드 안에 있으면 그대로,
 ## 아니면(데이터가 바뀌었으면) 평소처럼 들어가는 길로.
 func resume_stage(stage_id: String, cards: Array) -> String:
+	if not Store.can_play(stage_id):
+		return STAGE_SELECT_SCENE
 	var stage_cards: Array = DataDB.get_stage(stage_id)["cards"]
 	var ok := not cards.is_empty() and cards.size() <= int(DataDB.balance["loadout_max"])
 	for c in cards:

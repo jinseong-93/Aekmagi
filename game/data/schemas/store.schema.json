@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["product_id", "free_yards", "free_challenges", "price_fallback"],
+  "additionalProperties": false,
+  "properties": {
+    "_comment": {"type": "string"},
+    "product_id": {"type": "string", "minLength": 1},
+    "free_yards": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "free_challenges": {"type": "array", "items": {"type": "string"}},
+    "price_fallback": {"type": "string", "minLength": 1}
+  }
+}

@@ -1675,6 +1675,102 @@
           "type": "number"
         }
       }
+    },
+    "store": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "lines",
+        "show_guardians",
+        "buy",
+        "restore",
+        "close",
+        "busy",
+        "done",
+        "fail",
+        "result_button",
+        "tab_badge",
+        "settings_label",
+        "settings_owned"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "buy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "restore": {
+          "type": "string",
+          "minLength": 1
+        },
+        "close": {
+          "type": "string",
+          "minLength": 1
+        },
+        "busy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "done": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result_button": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tab_badge": {
+          "type": "string",
+          "minLength": 1
+        },
+        "settings_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "settings_owned": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "show_guardians": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fail": {
+          "type": "object",
+          "required": [
+            "cancelled",
+            "unavailable",
+            "nothing_to_restore"
+          ],
+          "properties": {
+            "cancelled": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unavailable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nothing_to_restore": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
     }
   }
 }
