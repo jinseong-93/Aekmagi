@@ -23,3 +23,8 @@
 ## 아이콘·이름
 - 앱 이름: 지금 "Aekmagi"(project.godot), Windows 제품명 "액막이". 바꾸려면 project.godot `config/name`
 - 아이콘: game/icon.png(2026-11-08 A안 해태 얼굴, 원본 art_raw/icon/icon.png → `python3 tools/import_art.py icon`). project.godot의 config/icon으로 지정 — Windows exe·iOS 앱 모두 이 그림을 씀. 내보낸 뒤 실제 exe·홈 화면 아이콘이 바뀌었는지 눈으로 확인
+
+## 체험판 / 전체판 (2026-12-08)
+- 모바일(iOS·Android) 빌드는 체험판: 해질녘 마당(1~10판)·해질녘 도전만 무료, 나머지는 앱 안 구매 "전체 열기"(`data/store.json` product_id). PC 빌드는 전체판.
+- 내보내기 설정의 사용자 지정 기능(custom features)으로 바꿀 수 있음: 모바일에 `full`을 넣으면 전체판(지인 테스트용), PC에 `trial`을 넣으면 체험판(구매 흐름 확인용).
+- 디버그 빌드·PC에선 가짜 결제(바로 성공). 모바일 릴리스 빌드는 iOS 결제를 붙이기 전까지 "지금은 결제를 할 수 없어요".
