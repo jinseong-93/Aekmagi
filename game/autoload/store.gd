@@ -50,7 +50,7 @@ func can_play(stage_id: String) -> bool:
 
 func price_text() -> String:
 	var p := provider.price_text(str(cfg.get("product_id", ""))) if provider else ""
-	return p if p != "" else str(cfg.get("price_fallback", ""))
+	return p if p != "" else Lang.t(str(cfg.get("price_fallback", "")))
 
 
 func purchase() -> void:

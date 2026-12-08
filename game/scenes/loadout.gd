@@ -41,13 +41,13 @@ func _ready() -> void:
 	chosen = DataLoader.recommend_loadout(stage, DataDB.guardians, DataDB.spirits, max_n)
 	_build_background(vp)
 	var left := 80.0 + UiStyle.safe_left_px(vp)
-	var title := UiStyle.label("출진 준비 — " + str(stage.get("name", stage_id)), 54, Color("#fff1d0"), 12)
+	var title := UiStyle.label(Lang.t("출진 준비 — %s") % str(stage.get("name", stage_id)), 54, Color("#fff1d0"), 12)
 	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	title.position = Vector2(left, 48)
 	add_child(title)
 
 	# 나오는 잡귀
-	var cap := UiStyle.label("나오는 잡귀", 30, Color("#fff1d0"), 8)
+	var cap := UiStyle.label(Lang.t("나오는 잡귀"), 30, Color("#fff1d0"), 8)
 	cap.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	cap.position = Vector2(left, 150)
 	add_child(cap)
@@ -98,13 +98,13 @@ func _ready() -> void:
 	hint_label.position = Vector2(left, vp.y - 78)
 	add_child(hint_label)
 
-	var back := Hud.make_button("마당 고르기", Color("#e8dccb"))
+	var back := Hud.make_button(Lang.t("마당 고르기"), Color("#e8dccb"))
 	back.position = Vector2(vp.x - back.size.x * 2 - 120, vp.y - back.size.y - 50)
 	back.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
 		SceneFader.go_to("res://scenes/stage_select.tscn"))
 	add_child(back)
-	go_button = Hud.make_button("출진", UiStyle.GOLD)
+	go_button = Hud.make_button(Lang.t("출진"), UiStyle.GOLD)
 	go_button.position = Vector2(vp.x - go_button.size.x - 80, vp.y - go_button.size.y - 50)
 	go_button.pressed.connect(start)
 	add_child(go_button)
@@ -129,7 +129,7 @@ func _make_tile(id: String) -> Button:
 	nm.position = Vector2(0, 142)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(nm)
-	var cost := UiStyle.label("부적 %d" % int(def["cost"]), 22, UiStyle.GOLD if framed else Color(INK, 0.7), 4 if framed else 0)
+	var cost := UiStyle.label(Lang.t("부적 %d") % int(def["cost"]), 22, UiStyle.GOLD if framed else Color(INK, 0.7), 4 if framed else 0)
 	cost.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	cost.size = Vector2(TILE.x, 30)
 	cost.position = Vector2(0, 182)
@@ -226,7 +226,7 @@ func show_info(id: String) -> void:
 	info_panel.add_child(desc)
 	if not hits.is_empty():
 		var rx := info_panel.size.x - right_w
-		var cap := UiStyle.label("이 판에서 잘 듣는 잡귀", 22, UiStyle.GOLD, 0)
+		var cap := UiStyle.label(Lang.t("이 판에서 잘 듣는 잡귀"), 22, UiStyle.GOLD, 0)
 		cap.position = Vector2(rx, 16)
 		info_panel.add_child(cap)
 		for i in hits.size():
@@ -269,7 +269,7 @@ func _refresh() -> void:
 		for st in ["normal", "hover", "pressed"]:
 			var c := paper.lightened(0.06) if st == "hover" else (paper.darkened(0.08) if st == "pressed" else paper)
 			b.add_theme_stylebox_override(st, UiStyle.box(c, border, 7 if on else 3, 18))
-	count_label.text = "들고 갈 수호물 %d / %d" % [chosen.size(), max_n]
+	count_label.text = Lang.t("들고 갈 수호물 %d / %d") % [chosen.size(), max_n]
 	go_button.disabled = chosen.is_empty()
 
 

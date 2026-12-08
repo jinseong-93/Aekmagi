@@ -132,20 +132,20 @@ func test_info_shows_damage() -> void:
 	var shoot: Dictionary = DataDB.guardians["haetae"]["abilities"][0]
 	battle.hud.show_card_info("haetae")
 	assert_not_null(battle.hud._stat_line, "카드 정보에 공격 줄")
-	assert_string_contains(battle.hud._stat_line.text, "피해 %d" % int(shoot["damage"]))
-	assert_string_contains(battle.hud._stat_line.text, "%.1f초마다" % (float(shoot["interval_sec"]) / speed), "시간은 실제 초")
+	var shoot_line := Lang.t("피해 %d · %.1f초마다") % [int(shoot["damage"]), float(shoot["interval_sec"]) / speed]
+	assert_string_contains(battle.hud._stat_line.text, shoot_line, "피해와 시간(실제 초)")
 	assert_true(battle.sim.place("haetae", 1, 2))
 	await wait_process_frames(1)
 	await _tap(battle.lay.cell_rect(1, 2).get_center())
-	assert_string_contains(battle.hud._stat_line.text, "피해 %d" % int(shoot["damage"]), "놓인 수호물도")
+	assert_string_contains(battle.hud._stat_line.text, shoot_line, "놓인 수호물도")
 	var s: BattleSim.Spirit = battle.sim._spawn_spirit("egg_ghost", 3, 6.5)
 	await wait_process_frames(2)
 	await _tap(battle.view.unit_rect(s.uid).get_center())
-	assert_string_contains(battle.hud._stat_line.text, "무는 힘", "잡귀는 무는 힘")
+	assert_string_contains(battle.hud._stat_line.text, Lang.t("무는 힘 초당 %d").get_slice("%", 0), "잡귀는 무는 힘")
 	for id in DataDB.guardians:
 		assert_ne(Hud.stat_line(DataDB.guardians[id], false, speed), "", "%s 공격 줄 있음" % id)
 		# 능력이 있는 수호물이 "공격 없음"으로 나오면 안 됨(2026-11-11 소금 단지·엄나무·체가 그렇게 나왔음)
-		assert_eq(Hud.stat_line(DataDB.guardians[id], false, speed) == "공격 없음 · 버티기", DataDB.guardians[id]["abilities"].is_empty(), "%s: 능력이 없을 때만 '버티기'" % id)
+		assert_eq(Hud.stat_line(DataDB.guardians[id], false, speed) == Lang.t("공격 없음 · 버티기"), DataDB.guardians[id]["abilities"].is_empty(), "%s: 능력이 없을 때만 '버티기'" % id)
 		battle.hud.show_card_info(id)
 		assert_false(battle.hud._stat_line.text.contains("\n"), "%s 공격 줄이 한 줄에 들어감(줄 끝에 ·가 매달리지 않게)" % id)
 

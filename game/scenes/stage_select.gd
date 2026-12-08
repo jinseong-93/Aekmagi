@@ -33,7 +33,7 @@ var challenge_banner: Button   # 지금 마당의 도전 판 띠(없으면 null)
 func _ready() -> void:
 	var vp := get_viewport_rect().size
 	_build_background(vp)
-	var title := UiStyle.label("마당 고르기", 64, Color("#fff1d0"), 12)
+	var title := UiStyle.label(Lang.t("마당 고르기"), 64, Color("#fff1d0"), 12)
 	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	title.position = Vector2(80.0 + UiStyle.safe_left_px(vp), 50)   # 노치 피함
 	add_child(title)
@@ -46,7 +46,7 @@ func _ready() -> void:
 	star_total.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	star_total.position = Vector2(big.position.x + 62.0, 58)
 	add_child(star_total)
-	var back := Hud.make_button("처음으로", Color("#e8dccb"))
+	var back := Hud.make_button(Lang.t("처음으로"), Color("#e8dccb"))
 	back.size = Vector2(240, 84)
 	back.position = Vector2(vp.x - back.size.x - 80, 56)
 	back.pressed.connect(func():
@@ -290,7 +290,7 @@ func _make_slot(stage_id: String, number: int) -> Button:
 	c.add_child(name)
 
 	if not open:
-		var lock := UiStyle.label("앞 마당을 지키면 열려요", 24, UiStyle.TEXT_DIM, 0)
+		var lock := UiStyle.label(Lang.t("앞 마당을 지키면 열려요"), 24, UiStyle.TEXT_DIM, 0)
 		lock.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 		lock.position = Vector2(20, 104)
 		lock.size = Vector2(SLOT.x - 40, 40)
@@ -299,7 +299,7 @@ func _make_slot(stage_id: String, number: int) -> Button:
 		return b
 
 	# 나오는 잡귀: 그림으로(처음 나오는 순서대로)
-	var cap := UiStyle.label("나오는 잡귀", 20, Color(INK, 0.65), 0)
+	var cap := UiStyle.label(Lang.t("나오는 잡귀"), 20, Color(INK, 0.65), 0)
 	cap.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	cap.position = Vector2(20, 80)
 	c.add_child(cap)
@@ -318,7 +318,7 @@ func _make_slot(stage_id: String, number: int) -> Button:
 		if int(DataDB.guardians[id]["unlock_stage"]) == number and number > 1:
 			new_cards.append(id)
 	if not new_cards.is_empty():
-		var nc := UiStyle.label("새 수호물", 20, SEAL, 0)
+		var nc := UiStyle.label(Lang.t("새 수호물"), 20, SEAL, 0)
 		nc.position = Vector2(20, 180)
 		c.add_child(nc)
 		for i in new_cards.size():
@@ -361,7 +361,7 @@ func _cleared_seal() -> Control:
 	p.position = Vector2(SLOT.x - p.size.x - 18, SLOT.y - p.size.y - 18)
 	p.pivot_offset = p.size * 0.5
 	p.rotation = -0.18
-	var l := UiStyle.label("지킴", 28, SEAL, 0)
+	var l := UiStyle.label(Lang.t("지킴"), 28, SEAL, 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.size = p.size

@@ -47,7 +47,7 @@ func test_new_save_meets_only_starting_guardians() -> void:
 	c.select("jangseung")
 	await wait_process_frames(1)
 	var texts := " ".join(_labels(c.detail))
-	assert_string_contains(texts, "%d번째 마당" % int(DataDB.guardians["jangseung"]["unlock_stage"]), "만날 마당 알려 줌")
+	assert_string_contains(texts, Lang.t("%d번째 마당") % int(DataDB.guardians["jangseung"]["unlock_stage"]), "만날 마당 알려 줌")
 	assert_false(texts.contains(DataDB.guardians["jangseung"]["lore"]), "못 만난 것의 이야기는 숨김")
 
 

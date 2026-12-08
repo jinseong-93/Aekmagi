@@ -122,7 +122,7 @@ func _build_bar_items(bar_h: float) -> void:
 	# 거두기 (카드와 조금 떨어뜨림)
 	x += 16.0
 	_remove_button = CardView.new()
-	_remove_button.setup_tool(UiStyle.REMOVE_TOOL, "거두기", card_size)
+	_remove_button.setup_tool(UiStyle.REMOVE_TOOL, Lang.t("거두기"), card_size)
 	_remove_button.position.x = x
 	_remove_button.set_base_y(top)
 	_remove_button.pressed.connect(func(id):
@@ -270,45 +270,45 @@ func hide_info() -> void:
 
 ## 카드 기본 수치 한 줄(전투 정보 창·출진 준비 설명 창이 같이 씀). 시간은 실제 초(게임 속도로 나눔).
 static func card_line(def: Dictionary, speed: float) -> String:
-	return "부적 %d · 다시 놓기 %.1f초 · 체력 %d" % [int(def["cost"]), float(def["cooldown_sec"]) / speed, int(def["hp"])]
+	return Lang.t("부적 %d · 다시 놓기 %.1f초 · 체력 %d") % [int(def["cost"]), float(def["cooldown_sec"]) / speed, int(def["hp"])]
 
 
 ## 공격 수치 한 줄(2026-11-08 사용자: "각 건물을 눌럿을때 데미지도 표시해줬으면 좋겠어").
 ## 데이터의 능력 조각에서 만든다 — 새 수호물도 데이터만 넣으면 나옴. 시간은 실제 초(게임 속도로 나눔).
 static func stat_line(def: Dictionary, is_spirit: bool, speed: float) -> String:
 	if is_spirit:
-		return "무는 힘 초당 %d" % roundi(float(def["attack_dps"]) * speed)
+		return Lang.t("무는 힘 초당 %d") % roundi(float(def["attack_dps"]) * speed)
 	var parts: PackedStringArray = []
 	for a in def.get("abilities", []):
 		match a["type"]:
 			"shoot":
-				parts.append("피해 %d · %.1f초마다" % [int(a["damage"]), float(a["interval_sec"]) / speed])
+				parts.append(Lang.t("피해 %d · %.1f초마다") % [int(a["damage"]), float(a["interval_sec"]) / speed])
 			"slow":
-				parts.append("맞으면 %.0f초간 %d%% 속도" % [float(a["duration_sec"]) / speed, roundi(float(a["factor"]) * 100.0)])
+				parts.append(Lang.t("맞으면 %.0f초간 %d%% 속도") % [float(a["duration_sec"]) / speed, roundi(float(a["factor"]) * 100.0)])
 			"smash":
 				var w := int(a["radius_cells"]) * 2 + 1
-				parts.append("피해 %d · 주변 %d×%d 한 번" % [int(a["damage"]), w, w])
+				parts.append(Lang.t("피해 %d · 주변 %d×%d 한 번") % [int(a["damage"]), w, w])
 			"produce":
-				parts.append("부적 %d · %.1f초마다" % [int(a["amount"]), float(a["interval_sec"]) / speed])
+				parts.append(Lang.t("부적 %d · %.1f초마다") % [int(a["amount"]), float(a["interval_sec"]) / speed])
 			"salt":
-				parts.append("소금 피해 %d · %.1f초마다 · 가까이만" % [int(a["damage"]), float(a["interval_sec"]) / speed])
+				parts.append(Lang.t("소금 피해 %d · %.1f초마다 · 가까이만") % [int(a["damage"]), float(a["interval_sec"]) / speed])
 			"thorns":
-				parts.append("무는 힘의 %d%% 되돌려줌" % roundi(float(a["reflect_ratio"]) * 100.0))
+				parts.append(Lang.t("무는 힘의 %d%% 되돌려줌") % roundi(float(a["reflect_ratio"]) * 100.0))
 			"count_stop":
-				parts.append("처음 문 잡귀 %.1f초 멈춤" % (float(a["stun_sec"]) / speed))
+				parts.append(Lang.t("처음 문 잡귀 %.1f초 멈춤") % (float(a["stun_sec"]) / speed))
 			"reveal":
-				parts.append("둔갑 꿰뚫기 %d줄" % (int(a["row_span"]) * 2 + 1))   # 자기 줄 + 위아래(칸은 줄 전체라 안 씀 — 한 줄에 들어가게)
+				parts.append(Lang.t("둔갑 꿰뚫기 %d줄") % (int(a["row_span"]) * 2 + 1))   # 자기 줄 + 위아래(칸은 줄 전체라 안 씀 — 한 줄에 들어가게)
 			"mirror":
-				parts.append("앞 %d칸 불귀신 %.1f초 멈춤(%.0f초마다) · 불에 안 탐" % [roundi(float(a["range_cells"])), float(a["stun_sec"]) / speed, float(a["repeat_sec"]) / speed])
+				parts.append(Lang.t("앞 %d칸 불귀신 %.1f초 멈춤(%.0f초마다) · 불에 안 탐") % [roundi(float(a["range_cells"])), float(a["stun_sec"]) / speed, float(a["repeat_sec"]) / speed])
 			"ward":
-				parts.append("둘레 3×3 병 막기 · 역신 밀어내기")
+				parts.append(Lang.t("둘레 3×3 병 막기 · 역신 밀어내기"))
 	if parts.is_empty():
-		return "공격 없음 · 버티기"
+		return Lang.t("공격 없음 · 버티기")
 	return " · ".join(parts)
 
 
 func _hp_line(unit) -> String:
-	return "체력 %d / %d" % [ceili(maxf(unit.hp, 0.0)), ceili(unit.max_hp)]
+	return Lang.t("체력 %d / %d") % [ceili(maxf(unit.hp, 0.0)), ceili(unit.max_hp)]
 
 
 func _build_info(title: String, line: String, desc_src: String, pos: Vector2, stats: String = "") -> void:
@@ -316,7 +316,7 @@ func _build_info(title: String, line: String, desc_src: String, pos: Vector2, st
 	_tip = Panel.new()
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tip.add_theme_stylebox_override("panel", UiStyle.box(Color(0.12, 0.08, 0.06, 0.95), UiStyle.GOLD, 3, 14))
-	_tip.size = Vector2(520, 150)
+	_tip.size = Vector2(580, 150)   # 영어 능력 줄(드므)이 한 줄에 들어가는 폭(2026-12-08)
 	_tip.position = Vector2(clampf(pos.x, 16.0, lay.viewport_size.x - _tip.size.x - 16.0), pos.y)
 	var name := UiStyle.label(title, 32, UiStyle.GOLD, 0)
 	name.position = Vector2(18, 10)
@@ -400,13 +400,13 @@ func _process(_delta: float) -> void:
 	_update_amakki_hint()
 	var total := sim.spirits_total_known()
 	var gone := sim.spirits_defeated
-	_progress_label.text = "물리친 잡귀 %d / %d" % [gone, total]
+	_progress_label.text = Lang.t("물리친 잡귀 %d / %d") % [gone, total]
 	_progress_fill.size.x = _progress_w * float(gone) / maxf(total, 1)
 	_update_info()
 
 
 func _amakki_text() -> String:
-	return "액막이 %d" % sim.amakki_left
+	return Lang.t("액막이 %d") % sim.amakki_left
 
 
 func _on_talisman_changed(amount: int) -> void:
@@ -555,7 +555,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 	sub.position = Vector2(0, 132)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(sub)
-	var stats := UiStyle.label("물리친 잡귀 %d  ·  남은 액막이 %d / %d" % [sim.spirits_defeated, sim.amakki_left, int(sim.balance["amakki"]["charges"])], 26, Color(ink, 0.65), 0)
+	var stats := UiStyle.label(Lang.t("물리친 잡귀 %d  ·  남은 액막이 %d / %d") % [sim.spirits_defeated, sim.amakki_left, int(sim.balance["amakki"]["charges"])], 26, Color(ink, 0.65), 0)
 	stats.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 	stats.size = Vector2(panel.size.x, 40)
 	stats.position = Vector2(0, 180)
@@ -587,7 +587,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 			cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			panel.add_child(cl)
 	if won and not unlocked.is_empty():
-		var cap := UiStyle.label("새 수호물", 26, seal, 0)
+		var cap := UiStyle.label(Lang.t("새 수호물"), 26, seal, 0)
 		cap.size = Vector2(panel.size.x, 36)
 		cap.position = Vector2(0, 232 + star_h)
 		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -610,7 +610,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 		primary = make_button(lay.L["store"]["result_button"], UiStyle.GOLD)
 		primary.pressed.connect(func(): unlock_pressed.emit())
 	elif won and info.get("has_next", false):
-		primary = make_button("다음 마당", UiStyle.GOLD)
+		primary = make_button(Lang.t("다음 마당"), UiStyle.GOLD)
 		primary.pressed.connect(func(): next_pressed.emit())
 	elif won and kind == "all_done":
 		# 게임의 마지막 판: 끝맺음(마당 셋 돌아보기 + 만든 사람)이 주요 버튼
@@ -619,10 +619,10 @@ func show_result(won: bool, info: Dictionary) -> void:
 	elif won:
 		primary = null
 	else:
-		primary = make_button("다시 하기", UiStyle.GOLD)
+		primary = make_button(Lang.t("다시 하기"), UiStyle.GOLD)
 		primary.pressed.connect(func(): retry_pressed.emit())
 	# 다음 판이 없으면(마지막 판) 하나 남은 버튼이 금빛 주요 버튼
-	var secondary := make_button("마당 고르기", UiStyle.GOLD if won and primary == null else Color("#d9c9ad"))
+	var secondary := make_button(Lang.t("마당 고르기"), UiStyle.GOLD if won and primary == null else Color("#d9c9ad"))
 	secondary.pressed.connect(func(): select_pressed.emit())
 	if won and primary == null:
 		secondary.size.x = GOLD_WIDE_W   # 금빛 판은 양 끝 구름 무늬 때문에 다섯 글자가 좁음(2026-11-12 화면 확인)
@@ -645,7 +645,7 @@ func show_result(won: bool, info: Dictionary) -> void:
 	stamp.position = Vector2(panel.size.x - stamp.size.x + 26, -28)
 	stamp.pivot_offset = stamp.size * 0.5
 	stamp.rotation = -0.2
-	var sl := UiStyle.label("지킴" if won else "뚫림", 44, sc, 0)
+	var sl := UiStyle.label(Lang.t("지킴") if won else Lang.t("뚫림"), 44, sc, 0)
 	sl.size = stamp.size
 	sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -692,12 +692,12 @@ func show_pause_menu() -> void:
 	add_child(dim)
 	pause_menu = dim
 	var items := [
-		["계속하기", UiStyle.GOLD, resume_pressed],
-		["다시 하기", PAUSE_SECONDARY, retry_pressed],
-		["마당 고르기", PAUSE_SECONDARY, select_pressed],
-		["처음 화면", PAUSE_SECONDARY, main_pressed],
-		["도움말", PAUSE_SECONDARY, help_pressed],
-		["설정", PAUSE_SECONDARY, settings_pressed],
+		[Lang.t("계속하기"), UiStyle.GOLD, resume_pressed],
+		[Lang.t("다시 하기"), PAUSE_SECONDARY, retry_pressed],
+		[Lang.t("마당 고르기"), PAUSE_SECONDARY, select_pressed],
+		[Lang.t("처음 화면"), PAUSE_SECONDARY, main_pressed],
+		[Lang.t("도움말"), PAUSE_SECONDARY, help_pressed],
+		[Lang.t("설정"), PAUSE_SECONDARY, settings_pressed],
 	]
 	var bw := 380.0
 	var bh := 88.0
@@ -711,7 +711,7 @@ func show_pause_menu() -> void:
 	dim.add_child(panel)
 	pause_panel = panel
 	# 한지 위에서는 먹색 글자(테두리 없음), 어두운 상자 위에서는 금빛
-	var title := UiStyle.label("잠깐 멈춤", 52, PAUSE_INK if paper else UiStyle.GOLD, 0 if paper else 6)
+	var title := UiStyle.label(Lang.t("잠깐 멈춤"), 52, PAUSE_INK if paper else UiStyle.GOLD, 0 if paper else 6)
 	title.size = Vector2(panel.size.x, 80)
 	title.position = Vector2(0, 36)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
