@@ -25,6 +25,7 @@ Audio="*res://autoload/audio.gd"
 SceneFader="*res://autoload/scene_fader.gd"
 WindowMode="*res://autoload/window_mode.gd"
 PlayLog="*res://autoload/play_log.gd"
+Store="*res://autoload/store.gd"
 
 [display]
 

@@ -1,0 +1,7 @@
+{
+  "_comment": "체험판/전체판(2026-12-08 사용자: \"이 방식으로 확정하고 1번부터 진행해줘\" — 무료 다운로드 + 한 번 구매로 전체 열기, 3,300원, 광고 없음). 실제 가격은 스토어가 정하고 price_fallback은 스토어에서 값을 못 받을 때만 보임. product_id는 앱스토어에 등록할 비소모성 상품 ID와 같아야 함.",
+  "product_id": "aekmagi.full_unlock",
+  "free_yards": ["folk"],
+  "free_challenges": ["challenge_01"],
+  "price_fallback": "3,300원"
+}

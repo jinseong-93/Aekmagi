@@ -8,6 +8,7 @@ signal card_pressed(card_id: String)
 signal retry_pressed
 signal next_pressed
 signal select_pressed
+signal unlock_pressed     # 체험판 마지막 무료 판을 이긴 결과 창의 "전체 열기"(2026-12-08)
 signal ending_pressed     # 모든 마당을 지킨 결과 창의 "끝맺음"(2026-11-26)
 signal menu_pressed      # 카드바 오른쪽 ≡ 버튼: 잠깐 멈춤 메뉴 열기
 signal resume_pressed
@@ -605,7 +606,10 @@ func show_result(won: bool, info: Dictionary) -> void:
 			panel.add_child(nm)
 
 	var primary: Button
-	if won and info.get("has_next", false):
+	if won and info.get("has_next", false) and info.get("next_locked", false):
+		primary = make_button(lay.L["store"]["result_button"], UiStyle.GOLD)
+		primary.pressed.connect(func(): unlock_pressed.emit())
+	elif won and info.get("has_next", false):
 		primary = make_button("다음 마당", UiStyle.GOLD)
 		primary.pressed.connect(func(): next_pressed.emit())
 	elif won and kind == "all_done":

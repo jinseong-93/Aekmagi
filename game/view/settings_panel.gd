@@ -13,6 +13,7 @@ const INK := Color("#3a2418")
 
 var toggles := {}   # key → Button
 var export_button: Button
+var restore_button: Button   # 체험판 빌드에서만(2026-12-08 — 앱스토어는 한 번 사는 상품에 복원을 요구)
 
 
 func _ready() -> void:
@@ -25,7 +26,8 @@ func _ready() -> void:
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(PAPER))
 	var rows: Array = ROWS + (PC_ROWS if WindowMode.supported() else [])
-	panel.size = Vector2(620, 150 + (rows.size() + 1) * 110 + 130)   # +1: 플레이 기록 줄
+	var store_row := Store.is_trial_build()
+	panel.size = Vector2(620, 150 + (rows.size() + 1 + int(store_row)) * 110 + 130)   # +1: 플레이 기록 줄, 체험판이면 구매 줄
 	panel.position = (vp - panel.size) * 0.5
 	add_child(panel)
 	var title := UiStyle.label("설정", 52, INK, 0)
@@ -61,6 +63,26 @@ func _ready() -> void:
 		var n := PlayLog.export_to_clipboard()
 		export_button.text = "%d판 복사" % n)
 	panel.add_child(export_button)
+	if store_row:
+		y += 110.0
+		var sc: Dictionary = DataDB.layout["store"]
+		var store_name := UiStyle.label(sc["settings_label"], 38, INK, 0)
+		store_name.position = Vector2(60, y + 18)
+		panel.add_child(store_name)
+		restore_button = Hud.make_button(sc["restore"], Color("#d9c9ad"))
+		restore_button.size = Vector2(220, 88)
+		restore_button.position = Vector2(panel.size.x - restore_button.size.x - 60, y)
+		restore_button.pressed.connect(func():
+			Audio.play_sfx("ui_tap")
+			restore_button.disabled = true
+			Store.restore())
+		panel.add_child(restore_button)
+		Store.changed.connect(_refresh_store)
+		Store.failed.connect(func(reason: String):
+			if is_instance_valid(restore_button):
+				restore_button.disabled = false   # 복원할 구매가 없거나 결제를 못 함 — 다시 누를 수 있게
+				restore_button.tooltip_text = str(sc["fail"].get(reason, "")))
+		_refresh_store()
 	var close := Hud.make_button("닫기", Color("#d9c9ad"))
 	close.position = Vector2((panel.size.x - close.size.x) * 0.5, panel.size.y - close.size.y - 34)
 	close.pressed.connect(func():
@@ -81,3 +103,11 @@ func _refresh() -> void:
 		b.add_theme_stylebox_override("normal", UiStyle.box(c, c.darkened(0.4), 4, 18))
 		b.add_theme_stylebox_override("hover", UiStyle.box(c.lightened(0.1), c.darkened(0.4), 4, 18))
 		b.add_theme_stylebox_override("pressed", UiStyle.box(c.darkened(0.15), c.darkened(0.5), 4, 18))
+
+
+func _refresh_store() -> void:
+	if restore_button == null or not is_instance_valid(restore_button):
+		return
+	if Store.is_full():
+		restore_button.text = DataDB.layout["store"]["settings_owned"]
+		restore_button.disabled = true
