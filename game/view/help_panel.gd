@@ -58,7 +58,7 @@ func _ready() -> void:
 		rows.append([name, text])
 		var h := UiStyle.FONT_REGULAR.get_multiline_string_size(wrapped, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT_PX).y
 		y += maxf(h, 40.0) + ROW_GAP
-	close_button = Hud.make_button("닫기", Color("#d9c9ad"))
+	close_button = Hud.make_button(Lang.t("닫기"), Color("#d9c9ad"))
 	close_button.position = Vector2((PANEL_W - close_button.size.x) * 0.5, y + 10.0)
 	close_button.pressed.connect(func():
 		Audio.play_sfx("ui_tap")

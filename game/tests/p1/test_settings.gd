@@ -67,9 +67,9 @@ func test_panel_toggles() -> void:
 	add_child_autofree(p)
 	await wait_process_frames(1)
 	var b: Button = p.toggles["sfx"]
-	assert_eq(b.text, "켜짐")
+	assert_eq(b.text, Lang.t("켜짐"))
 	b.pressed.emit()
-	assert_eq(b.text, "꺼짐", "누르면 꺼짐")
+	assert_eq(b.text, Lang.t("꺼짐"), "누르면 꺼짐")
 	assert_false(SaveManager.get_setting("sfx"))
 	b.pressed.emit()
 	assert_true(SaveManager.get_setting("sfx"), "다시 누르면 켜짐")
@@ -84,7 +84,7 @@ func test_pause_menu_opens_settings_while_paused() -> void:
 	battle.open_menu()
 	var btn: Button = null
 	for x in battle.hud.pause_menu.find_children("*", "Button", true, false):
-		if x.text == "설정":
+		if x.text == Lang.t("설정"):
 			btn = x
 	assert_not_null(btn, "잠깐 멈춤 메뉴에 설정")
 	btn.pressed.emit()
@@ -113,11 +113,11 @@ func test_fullscreen_default_off_and_row_toggles() -> void:
 	add_child_autofree(p)
 	await wait_process_frames(1)
 	var b: Button = p.toggles["fullscreen"]
-	assert_eq(b.text, "꺼짐")
+	assert_eq(b.text, Lang.t("꺼짐"))
 	b.pressed.emit()
 	assert_true(SaveManager.get_setting("fullscreen"), "누르면 저장됨")
 	assert_true(WindowMode.applied_fullscreen, "창에 적용됨")
-	assert_eq(b.text, "켜짐")
+	assert_eq(b.text, Lang.t("켜짐"))
 	SaveManager.load_save()
 	assert_true(SaveManager.get_setting("fullscreen"), "다시 읽어도 유지")
 	# 줄이 하나 늘어도 닫기 버튼까지 창 안
@@ -137,7 +137,7 @@ func test_hotkeys_toggle_and_panel_follows() -> void:
 	assert_true(WindowMode.is_toggle_key(f11))
 	WindowMode._unhandled_key_input(f11)
 	assert_true(SaveManager.get_setting("fullscreen"), "F11 → 전체 화면")
-	assert_eq(p.toggles["fullscreen"].text, "켜짐", "열려 있는 설정 창의 글도 바뀜")
+	assert_eq(p.toggles["fullscreen"].text, Lang.t("켜짐"), "열려 있는 설정 창의 글도 바뀜")
 	var alt_enter := InputEventKey.new()
 	alt_enter.keycode = KEY_ENTER
 	alt_enter.alt_pressed = true
@@ -190,7 +190,7 @@ func test_help_panel_shows_all_rows_inside_panel() -> void:
 	for i in range(1, p.rows.size()):
 		var prev: Label = p.rows[i - 1][1]
 		assert_gte(p.rows[i][1].position.y, prev.position.y + prev.get_minimum_size().y, "줄끼리 안 겹침")
-	for want in ["액막이", "거두기", "빨리 감기"]:
+	for want in [Lang.t("액막이"), Lang.t("거두기"), Lang.t("빨리 감기")]:
 		assert_has(labels, want)
 	assert_has(labels, cfg["stars_label"])
 	var star_line: String = p.rows[-1][1].text
@@ -213,7 +213,7 @@ func test_help_opens_from_pause_menu_and_main_menu() -> void:
 	battle.open_menu()
 	var help_btn: Button = null
 	for x in battle.hud.pause_menu.find_children("*", "Button", true, false):
-		if x.text == "도움말":
+		if x.text == Lang.t("도움말"):
 			help_btn = x
 	assert_not_null(help_btn, "멈춤 메뉴에 도움말")
 	help_btn.pressed.emit()

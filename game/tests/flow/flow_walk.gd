@@ -61,7 +61,7 @@ func button(under: Node, text: String) -> Button:
 	if under == null:
 		return null
 	for b in under.find_children("*", "Button", true, false):
-		if b.text == text:
+		if b.text == text or b.text == Lang.t(text):   # 영어로 돌려도(AEKMAGI_LANG=en) 같은 버튼을 찾음
 			return b
 	return null
 

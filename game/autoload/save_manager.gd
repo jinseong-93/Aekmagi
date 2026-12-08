@@ -13,6 +13,29 @@ signal settings_changed
 
 func _ready() -> void:
 	load_save()
+	apply_language()
+
+
+## 저장된 언어(없으면 기기 언어)로 글을 바꾼다 — 데이터는 다시 읽는다(2026-12-08 영어 지원).
+func apply_language() -> void:
+	var code := get_language()
+	if code == Lang.locale:
+		return
+	Lang.set_locale(code)
+	DataDB.reload()
+
+
+## 고른 언어("ko"/"en"). 고른 적 없으면 기기 언어.
+func get_language() -> String:
+	var code := str(data.get("language", ""))
+	return code if Lang.LANGS.has(code) else Lang.default_locale()
+
+
+func set_language(code: String) -> void:
+	data["language"] = code
+	save()
+	apply_language()
+	settings_changed.emit()
 
 
 func default_data() -> Dictionary:

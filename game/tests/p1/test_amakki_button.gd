@@ -21,7 +21,7 @@ func test_button_shows_icon_and_count() -> void:
 	var b: CardView = battle.hud.amakki_button
 	assert_not_null(b)
 	assert_eq(b.find_children("*", "TalismanIconView", true, false).size(), 1, "부적 그림")
-	assert_eq(b._name.text, "액막이 %d" % battle.sim.amakki_left)
+	assert_eq(b._name.text, Lang.t("액막이 %d") % battle.sim.amakki_left)
 	assert_lte(b._name.get_minimum_size().x, b.size.x, "글자가 버튼 안")
 
 
@@ -43,7 +43,7 @@ func test_select_then_tap_lane_sweeps() -> void:
 	assert_eq(battle.selected_card, "", "쓰고 나면 선택 풀림")
 	assert_eq(battle.view.amakki_note.text, DataDB.layout["amakki"]["text"])
 	await wait_process_frames(1)
-	assert_eq(battle.hud.amakki_button._name.text, "액막이 %d" % (left - 1), "남은 횟수 표시")
+	assert_eq(battle.hud.amakki_button._name.text, Lang.t("액막이 %d") % (left - 1), "남은 횟수 표시")
 
 
 func test_used_up_cannot_select() -> void:

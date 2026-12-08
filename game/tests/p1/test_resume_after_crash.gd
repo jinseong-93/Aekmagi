@@ -96,7 +96,7 @@ func test_menu_asks_and_resumes_same_cards() -> void:
 	await wait_frames(2)
 	assert_not_null(m.resume_panel, "하던 판이 있으면 물음")
 	var lbl: Label = m.resume_panel.text_label
-	assert_true(lbl.text.contains("12판"), "그 판 번호가 들어감")
+	assert_true(lbl.text.contains("12판" if Lang.is_source() else "stage 12"), "그 판 번호가 들어감")
 	assert_true(lbl.text.contains(str(DataDB.get_stage("stage_12")["name"]).split(". ")[1]), "그 판 이름이 들어감")
 	var panel: Panel = m.resume_panel.panel
 	for c in [lbl, m.resume_panel.yes_button, m.resume_panel.no_button]:

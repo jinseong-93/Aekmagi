@@ -8,11 +8,14 @@ signal closed
 
 const ROWS := [["music", "배경음"], ["sfx", "효과음"], ["haptics", "진동"]]
 const PC_ROWS := [["fullscreen", "전체 화면"]]   # 창 모드를 바꿀 수 있는 기기(PC)에서만 보임
+const LANGUAGE_NAMES := {"ko": "한국어", "en": "English"}
 const PAPER := Color("#f1e2bf")
 const INK := Color("#3a2418")
 
 var toggles := {}   # key → Button
 var export_button: Button
+var language_button: Button   # 첫 화면에서 연 설정 창에만(판 도중엔 글을 바꾸지 않음 — 2026-12-08 영어 지원)
+var allow_language := false   # 여는 쪽이 add_child 전에 켠다
 var restore_button: Button   # 체험판 빌드에서만(2026-12-08 — 앱스토어는 한 번 사는 상품에 복원을 요구)
 
 
@@ -27,10 +30,10 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", UiStyle.paper_panel(PAPER))
 	var rows: Array = ROWS + (PC_ROWS if WindowMode.supported() else [])
 	var store_row := Store.is_trial_build()
-	panel.size = Vector2(620, 150 + (rows.size() + 1 + int(store_row)) * 110 + 130)   # +1: 플레이 기록 줄, 체험판이면 구매 줄
+	panel.size = Vector2(620, 150 + (rows.size() + 1 + int(store_row) + int(allow_language)) * 110 + 130)   # +1: 플레이 기록 줄, 체험판이면 구매 줄, 첫 화면이면 언어 줄
 	panel.position = (vp - panel.size) * 0.5
 	add_child(panel)
-	var title := UiStyle.label("설정", 52, INK, 0)
+	var title := UiStyle.label(Lang.t("설정"), 52, INK, 0)
 	title.size = Vector2(panel.size.x, 80)
 	title.position = Vector2(0, 30)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -38,7 +41,7 @@ func _ready() -> void:
 	var y := 140.0
 	for row in rows:
 		var key: String = row[0]
-		var name := UiStyle.label(row[1], 38, INK, 0)
+		var name := UiStyle.label(Lang.t(row[1]), 38, INK, 0)
 		name.position = Vector2(60, y + 18)
 		panel.add_child(name)
 		var b := Hud.make_button("", UiStyle.GOLD)
@@ -51,17 +54,32 @@ func _ready() -> void:
 		panel.add_child(b)
 		toggles[key] = b
 		y += 110.0
+	if allow_language:
+		# 언어 줄: 버튼은 그 언어 제 이름(한국어/English)이라 어느 언어로 보고 있어도 알아볼 수 있음
+		var lang_name := UiStyle.label(Lang.t("언어"), 38, INK, 0)
+		lang_name.position = Vector2(60, y + 18)
+		panel.add_child(lang_name)
+		language_button = Hud.make_button(LANGUAGE_NAMES[Lang.locale], Color("#d9c9ad"))
+		language_button.size = Vector2(220, 88)
+		language_button.position = Vector2(panel.size.x - language_button.size.x - 60, y)
+		language_button.pressed.connect(func():
+			Audio.play_sfx("ui_tap")
+			var i := Lang.LANGS.find(Lang.locale)
+			SaveManager.set_language(Lang.LANGS[(i + 1) % Lang.LANGS.size()])
+			SceneFader.reload())   # 첫 화면을 새 언어로 다시 그림(이 창도 함께 닫힘)
+		panel.add_child(language_button)
+		y += 110.0
 	# 플레이 기록 내보내기(2026-11-26): 클립보드로 복사 + PC면 기록 폴더 열기. 플레이테스트에서 받는 용도
-	var log_name := UiStyle.label("플레이 기록", 38, INK, 0)
+	var log_name := UiStyle.label(Lang.t("플레이 기록"), 38, INK, 0)
 	log_name.position = Vector2(60, y + 18)
 	panel.add_child(log_name)
-	export_button = Hud.make_button("복사", Color("#d9c9ad"))
+	export_button = Hud.make_button(Lang.t("복사"), Color("#d9c9ad"))
 	export_button.size = Vector2(220, 88)
 	export_button.position = Vector2(panel.size.x - export_button.size.x - 60, y)
 	export_button.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
 		var n := PlayLog.export_to_clipboard()
-		export_button.text = "%d판 복사" % n)
+		export_button.text = Lang.t("%d판 복사") % n)
 	panel.add_child(export_button)
 	if store_row:
 		y += 110.0
@@ -83,7 +101,7 @@ func _ready() -> void:
 				restore_button.disabled = false   # 복원할 구매가 없거나 결제를 못 함 — 다시 누를 수 있게
 				restore_button.tooltip_text = str(sc["fail"].get(reason, "")))
 		_refresh_store()
-	var close := Hud.make_button("닫기", Color("#d9c9ad"))
+	var close := Hud.make_button(Lang.t("닫기"), Color("#d9c9ad"))
 	close.position = Vector2((panel.size.x - close.size.x) * 0.5, panel.size.y - close.size.y - 34)
 	close.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
@@ -98,7 +116,7 @@ func _refresh() -> void:
 	for key in toggles:
 		var on := SaveManager.get_setting(key)
 		var b: Button = toggles[key]
-		b.text = "켜짐" if on else "꺼짐"
+		b.text = Lang.t("켜짐") if on else Lang.t("꺼짐")
 		var c := UiStyle.GOLD if on else Color("#9a8f84")
 		b.add_theme_stylebox_override("normal", UiStyle.box(c, c.darkened(0.4), 4, 18))
 		b.add_theme_stylebox_override("hover", UiStyle.box(c.lightened(0.1), c.darkened(0.4), 4, 18))

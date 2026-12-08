@@ -50,7 +50,7 @@ func setup(list: Array, defs: Dictionary, vp: Vector2, speed: float) -> void:
 	for e in entries:
 		var is_spirit: bool = e["kind"] == "spirit"
 		var def: Dictionary = defs["spirits" if is_spirit else "guardians"][e["id"]]
-		var tag := UiStyle.label("새 잡귀" if is_spirit else "새 수호물", 26, SEAL if is_spirit else Color("#8a5a10"), 0)
+		var tag := UiStyle.label(Lang.t("새 잡귀") if is_spirit else Lang.t("새 수호물"), 26, SEAL if is_spirit else Color("#8a5a10"), 0)
 		tag.position = Vector2(pad + ICON + 28, y)
 		panel.add_child(tag)
 		var icon := UiStyle.char_icon(e["id"], ICON)
@@ -61,10 +61,12 @@ func setup(list: Array, defs: Dictionary, vp: Vector2, speed: float) -> void:
 		panel.add_child(nm)
 		var tx := pad + ICON + 28
 		var tw := W - tx - pad
-		var stats := Hud.stat_line(def, is_spirit, speed) + " · 체력 %d" % int(def["hp"])
+		var stats := Hud.stat_line(def, is_spirit, speed) + Lang.t(" · 체력 %d") % int(def["hp"])
 		var st := UiStyle.label(stats, 22, Color(INK, 0.7), 0)
 		st.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 		st.position = Vector2(tx, y + 92)
+		st.size = Vector2(tw, 30)
+		UiStyle.fit_label(st)   # 영어 수치 줄이 창을 넘지 않게
 		panel.add_child(st)
 		var desc_text := UiStyle.wrap_words(def["desc"], UiStyle.FONT_REGULAR, 26, tw)
 		var desc := UiStyle.label(desc_text, 26, INK, 0)
@@ -73,7 +75,7 @@ func setup(list: Array, defs: Dictionary, vp: Vector2, speed: float) -> void:
 		panel.add_child(desc)
 		var dh := UiStyle.FONT_REGULAR.get_multiline_string_size(desc_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).y
 		y += maxf(ICON + 20.0, 126.0 + dh) + 28.0
-	var ok := Hud.make_button("알겠어요", UiStyle.GOLD)
+	var ok := Hud.make_button(Lang.t("알겠어요"), UiStyle.GOLD)
 	ok.position = Vector2((W - ok.size.x) * 0.5, y + 4)
 	ok.pressed.connect(close)
 	panel.add_child(ok)

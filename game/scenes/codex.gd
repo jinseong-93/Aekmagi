@@ -10,6 +10,7 @@ const SEAL := Color("#b8322a")
 const TILE := Vector2(110, 128)   # 마당 3(2026-11-26)으로 수호물 11·잡귀 13 → 7칸씩 두 줄(전엔 126×148 6칸 — 잡귀 셋째 줄이 화면 밖)
 const TILE_GAP := 10.0
 const ICON_PX := 76.0
+const NAME_MIN_PX := 15   # 칸 이름을 이보다 작게 줄여야 하면 두 줄로
 const PER_ROW := 7
 
 var tiles := {}          # id → Button
@@ -22,11 +23,11 @@ func _ready() -> void:
 	var vp := get_viewport_rect().size
 	_build_background(vp)
 	var left := 80.0 + UiStyle.safe_left_px(vp)
-	var title := UiStyle.label("요괴 도감", 64, Color("#fff1d0"), 12)
+	var title := UiStyle.label(Lang.t("요괴 도감"), 64, Color("#fff1d0"), 12)
 	title.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 	title.position = Vector2(left, 50)
 	add_child(title)
-	var back := Hud.make_button("처음으로", Color("#e8dccb"))
+	var back := Hud.make_button(Lang.t("처음으로"), Color("#e8dccb"))
 	back.size = Vector2(240, 84)
 	back.position = Vector2(vp.x - back.size.x - 80, 56)
 	back.pressed.connect(func():
@@ -36,7 +37,7 @@ func _ready() -> void:
 
 	var y := 190.0
 	var first := ""
-	for section in [["수호물", "guardian", DataDB.guardians], ["잡귀", "spirit", DataDB.spirits]]:
+	for section in [[Lang.t("수호물"), "guardian", DataDB.guardians], [Lang.t("잡귀"), "spirit", DataDB.spirits]]:
 		var cap := UiStyle.label(section[0], 34, Color("#fff1d0"), 8)
 		cap.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 		cap.position = Vector2(left, y)
@@ -82,6 +83,15 @@ func _make_tile(id: String, is_spirit: bool) -> Button:
 	var nm := UiStyle.label(def["name"] if met else "???", 18, INK if met else Color(INK, 0.5), 0)
 	nm.size = Vector2(TILE.x, 30)
 	nm.position = Vector2(0, TILE.y - 36)
+	UiStyle.fit_label(nm, 8.0, NAME_MIN_PX)
+	if nm.get_theme_font_size("font_size") <= NAME_MIN_PX and nm.text.contains(" "):
+		# 영어 두 낱말 이름(Talisman Pole 등)은 너무 작아지지 않게 두 줄로(2026-12-08 영어 지원)
+		nm.text = nm.text.replace(" ", "\n")
+		nm.add_theme_font_size_override("font_size", 18)
+		nm.add_theme_constant_override("line_spacing", -6)
+		nm.size = Vector2(TILE.x, 44)
+		nm.position = Vector2(0, TILE.y - 46)
+		UiStyle.fit_label(nm, 8.0, 14)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.add_child(nm)
@@ -128,7 +138,7 @@ func _show_detail(id: String) -> void:
 		big.modulate = Color(0, 0, 0, 0.55)
 	_detail_box.add_child(big)
 	var tx := pad + 230.0
-	var tag := UiStyle.label("잡귀" if is_spirit else "수호물", 26, SEAL if is_spirit else Color("#8a5a10"), 0)
+	var tag := UiStyle.label(Lang.t("잡귀", "tag") if is_spirit else Lang.t("수호물", "tag"), 26, SEAL if is_spirit else Color("#8a5a10"), 0)
 	tag.position = Vector2(tx, pad + 10)
 	_detail_box.add_child(tag)
 	var nm := UiStyle.label(def["name"] if met else "???", 52, INK, 0)
@@ -137,14 +147,14 @@ func _show_detail(id: String) -> void:
 	var y := pad + 230.0
 	if not met:
 		var where := int(def["first_stage"]) if is_spirit else int(def["unlock_stage"])
-		var hint := UiStyle.label("아직 만나지 못했어요. %d번째 마당에서 만나요." % where, 28, Color(INK, 0.7), 0)
+		var hint := UiStyle.label(Lang.t("아직 만나지 못했어요. %d번째 마당에서 만나요.") % where, 28, Color(INK, 0.7), 0)
 		hint.add_theme_font_override("font", UiStyle.FONT_REGULAR)
 		hint.position = Vector2(pad, y)
 		_detail_box.add_child(hint)
 		return
 	var speed := float(DataDB.balance["game_speed"])
 	# 두 줄: 비용·체력 / 공격 수치(한 줄에 몰면 청사초롱처럼 길 때 "· 체력"이 다음 줄 맨 앞에 매달림 — 2026-11-09 화면 확인)
-	var base := ("부적 %d · " % int(def["cost"]) if not is_spirit else "") + "체력 %d" % int(def["hp"])
+	var base := (Lang.t("부적 %d · ") % int(def["cost"]) if not is_spirit else "") + Lang.t("체력 %d") % int(def["hp"])
 	var sy := pad + 116.0
 	for line_text in [base, Hud.stat_line(def, is_spirit, speed)]:
 		var st := UiStyle.label(line_text, 24, Color(INK, 0.75), 0)
@@ -160,7 +170,7 @@ func _show_detail(id: String) -> void:
 	line.size = Vector2(w, 2)
 	_detail_box.add_child(line)
 	y += 22.0
-	var lh := UiStyle.label("옛이야기", 28, SEAL, 0)
+	var lh := UiStyle.label(Lang.t("옛이야기"), 28, SEAL, 0)
 	lh.position = Vector2(pad, y)
 	_detail_box.add_child(lh)
 	y += 48.0

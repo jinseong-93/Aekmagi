@@ -65,7 +65,7 @@ func test_menu_button_pauses_and_resume_continues() -> void:
 	assert_false(battle.can_process(), "멈춘 동안 판이 안 돌아감(시간 안 흐름)")
 	assert_true(battle.hud.pause_menu.can_process(), "메뉴는 멈춘 동안에도 눌림")
 	var t: float = sim.time_sec
-	var resume := _menu_button("계속하기")
+	var resume := _menu_button(Lang.t("계속하기"))
 	assert_not_null(resume)
 	resume.pressed.emit()
 	assert_false(get_tree().paused, "계속하기 → 다시 진행")
@@ -76,7 +76,7 @@ func test_menu_button_pauses_and_resume_continues() -> void:
 
 func test_menu_has_retry_select_main_and_all_are_wired() -> void:
 	battle.open_menu()
-	for text in ["계속하기", "다시 하기", "마당 고르기", "처음 화면"]:
+	for text in [Lang.t("계속하기"), Lang.t("다시 하기"), Lang.t("마당 고르기"), Lang.t("처음 화면")]:
 		assert_not_null(_menu_button(text), text + " 버튼")
 	for sig in [battle.hud.retry_pressed, battle.hud.select_pressed, battle.hud.main_pressed, battle.hud.resume_pressed]:
 		assert_gt(sig.get_connections().size(), 0, "%s 연결됨" % sig.get_name())

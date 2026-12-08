@@ -57,7 +57,7 @@ func test_shows_pauses_and_closes_once() -> void:
 	assert_eq(b.sim.time_sec, t0, "읽는 동안 판이 안 흐름")
 	var ok: Button = null
 	for c in b.intro.find_children("*", "Button", true, false):
-		if c.text == "알겠어요":
+		if c.text == Lang.t("알겠어요"):
 			ok = c
 	assert_not_null(ok)
 	ok.pressed.emit()

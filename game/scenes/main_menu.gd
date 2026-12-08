@@ -84,7 +84,7 @@ func _ready() -> void:
 		logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		title = logo
 	else:
-		var l := UiStyle.label("액막이", 150, Color("#fff1d0"), 18)
+		var l := UiStyle.label(Lang.t("액막이"), 150, Color("#fff1d0"), 18)
 		l.add_theme_color_override("font_outline_color", Color("#3a1a10"))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.size = Vector2(vp.x, 200)
@@ -100,7 +100,7 @@ func _ready() -> void:
 	tag.position = Vector2(0, title.position.y + title.size.y)
 	add_child(tag)
 
-	start_button = Hud.make_button("마당 지키러 가기", UiStyle.GOLD)
+	start_button = Hud.make_button(Lang.t("마당 지키러 가기"), UiStyle.GOLD)
 	start_button.size = Vector2(520, 116)
 	start_button.add_theme_font_size_override("font_size", 44)
 	start_button.position = Vector2((vp.x - start_button.size.x) * 0.5, vp.y * 0.53)   # 제목과 캐릭터 사이(캐릭터 머리 위)
@@ -110,15 +110,17 @@ func _ready() -> void:
 		_start())
 	add_child(start_button)
 	# 설정(오른쪽 위)
-	settings_button = Hud.make_button("설정", Color("#e8dccb"))
+	settings_button = Hud.make_button(Lang.t("설정"), Color("#e8dccb"))
 	settings_button.size = Vector2(200, 80)
 	settings_button.position = Vector2(vp.x - settings_button.size.x - 40, 36)
 	settings_button.pressed.connect(func():
 		Audio.play_sfx("ui_tap")
-		add_child(SettingsPanel.new()))
+		var sp := SettingsPanel.new()
+		sp.allow_language = true
+		add_child(sp))
 	add_child(settings_button)
 	# 도감(설정 왼쪽) — 로드맵 2d
-	codex_button = Hud.make_button("도감", Color("#e8dccb"))
+	codex_button = Hud.make_button(Lang.t("도감"), Color("#e8dccb"))
 	codex_button.size = settings_button.size
 	codex_button.position = settings_button.position - Vector2(codex_button.size.x + 20, 0)
 	codex_button.pressed.connect(func():
@@ -126,7 +128,7 @@ func _ready() -> void:
 		SceneFader.go_to("res://scenes/codex.tscn"))
 	add_child(codex_button)
 	# 도움말(도감 왼쪽) — 조작법을 판 밖에서도 볼 수 있게
-	help_button = Hud.make_button("도움말", Color("#e8dccb"))
+	help_button = Hud.make_button(Lang.t("도움말"), Color("#e8dccb"))
 	help_button.size = settings_button.size
 	help_button.position = codex_button.position - Vector2(help_button.size.x + 20, 0)
 	help_button.pressed.connect(func():

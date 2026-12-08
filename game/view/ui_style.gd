@@ -22,6 +22,21 @@ static func _title() -> Font:
 	return f
 
 
+## 글(여러 줄이면 가장 긴 줄)이 width 안에 들어가는 가장 큰 글자 크기: base_px부터 2씩 줄여 min_px까지.
+## 영어처럼 한국어보다 긴 글이 칸·도장·버튼을 넘지 않게(2026-12-08 영어 지원). 한국어는 대개 base_px 그대로.
+static func fit_px(text: String, font: Font, base_px: int, width: float, min_px: int = 16) -> int:
+	var px := base_px
+	while px > min_px and font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 2
+	return px
+
+
+## 라벨 글자를 제 폭(label.size.x - pad)에 맞게 줄임.
+static func fit_label(l: Label, pad: float = 0.0, min_px: int = 16) -> void:
+	var px := l.get_theme_font_size("font_size")
+	l.add_theme_font_size_override("font_size", fit_px(l.text, l.get_theme_font("font"), px, l.size.x - pad, min_px))
+
+
 ## 이 크기 이상은 제목 글꼴(layout.json title_font_min_px).
 static func font_for(size: int) -> Font:
 	return FONT_TITLE if size >= int(DataDB.layout.get("title_font_min_px", 999)) else FONT

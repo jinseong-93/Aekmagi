@@ -63,17 +63,17 @@ static func validate_file(data_path: String) -> PackedStringArray:
 static func load_all() -> Dictionary:
 	var errors := PackedStringArray()
 	var out := {
-		"balance": _dict_or_empty(load_json(DATA_DIR.path_join("balance.json"), errors)),
-		"layout": _dict_or_empty(load_json(DATA_DIR.path_join("layout.json"), errors)),
-		"guardians": _index_by_id(_dict_or_empty(load_json(DATA_DIR.path_join("guardians.json"), errors)).get("guardians", [])),
-		"spirits": _index_by_id(_dict_or_empty(load_json(DATA_DIR.path_join("spirits.json"), errors)).get("spirits", [])),
-		"tutorial": _dict_or_empty(load_json(DATA_DIR.path_join("tutorial.json"), errors)),
+		"balance": _load_text_data("balance", errors),
+		"layout": _load_text_data("layout", errors),
+		"guardians": _index_by_id(_load_text_data("guardians", errors).get("guardians", [])),
+		"spirits": _index_by_id(_load_text_data("spirits", errors).get("spirits", [])),
+		"tutorial": _load_text_data("tutorial", errors),
 		"stages": {},
 	}
 	var stage_dir := DATA_DIR.path_join("stages")
 	for file in DirAccess.get_files_at(stage_dir):
 		if file.get_extension() == "json":
-			var stage: Dictionary = _dict_or_empty(load_json(stage_dir.path_join(file), errors))
+			var stage: Dictionary = _dict_or_empty(Lang.translate_data(load_json(stage_dir.path_join(file), errors), "stage"))
 			if stage.has("id"):
 				out["stages"][stage["id"]] = stage
 	# 도전 판(challenge_XX, 2026-11-26)은 차례(stage_order)에 넣지 않는다 — 다음 마당·별 합계·마지막 판 판정이 그대로
@@ -186,6 +186,11 @@ static func unlocks_after(number: int, guardians: Dictionary) -> Array:
 		if int(guardians[id]["unlock_stage"]) == number + 1:
 			ids.append(id)
 	return ids
+
+
+## data/<name>.json을 읽어 지금 언어로 바꾼 것(Lang — 한국어면 그대로).
+static func _load_text_data(name: String, errors: PackedStringArray) -> Dictionary:
+	return _dict_or_empty(Lang.translate_data(load_json(DATA_DIR.path_join(name + ".json"), errors), name))
 
 
 static func _dict_or_empty(v: Variant) -> Dictionary:

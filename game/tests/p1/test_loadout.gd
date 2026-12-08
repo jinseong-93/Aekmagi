@@ -158,7 +158,7 @@ func test_info_panel_follows_tapped_card() -> void:
 		var hits: Array = s.counters_in_stage(id)
 		for sid in hits:
 			assert_has(texts, DataDB.spirits[sid]["name"], "%s가 잘 듣는 %s" % [id, sid])
-		assert_eq(texts.has("이 판에서 잘 듣는 잡귀"), not hits.is_empty())
+		assert_eq(texts.has(Lang.t("이 판에서 잘 듣는 잡귀")), not hits.is_empty())
 	var pr: Rect2 = s.info_panel.get_global_rect()
 	for id in s.tiles:
 		assert_false(pr.intersects(s.tiles[id].get_global_rect()), "창이 카드와 안 겹침")

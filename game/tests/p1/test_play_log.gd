@@ -126,5 +126,5 @@ func test_export_copies_all_lines() -> void:
 	add_child_autofree(panel)
 	await wait_process_frames(1)
 	panel.export_button.pressed.emit()
-	assert_eq(panel.export_button.text, "2판 복사")
+	assert_eq(panel.export_button.text, Lang.t("%d판 복사") % 2)
 	assert_lte(panel.export_button.get_minimum_size().x, panel.export_button.size.x + 0.5, "글이 버튼 안")

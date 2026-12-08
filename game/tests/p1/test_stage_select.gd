@@ -34,7 +34,7 @@ func test_open_locked_cleared_next() -> void:
 	assert_eq(screen.next_stage, "stage_03", "다음에 할 마당 = 3")
 	var has_seal := func(b: Button) -> bool:
 		for l in b.find_children("*", "Label", true, false):
-			if l.text == "지킴":
+			if l.text == Lang.t("지킴"):
 				return true
 		return false
 	assert_true(has_seal.call(screen.slots["stage_01"]), "지킨 마당엔 도장")

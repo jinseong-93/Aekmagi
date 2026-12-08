@@ -55,12 +55,12 @@ func test_win_with_unlock() -> void:
 	await wait_seconds(1.2)
 	var p: Panel = battle.hud.result_panel
 	var texts := _texts(p)
-	assert_has(texts, "지킴", "이기면 지킴 도장")
-	assert_has(texts, "다음 마당")
+	assert_has(texts, Lang.t("지킴"), "이기면 지킴 도장")
+	assert_has(texts, Lang.t("다음 마당"))
 	assert_has(texts, DataDB.guardians["jangseung"]["name"], "새 수호물 이름")
 	assert_gt(p.find_children("*", "TextureRect", true, false).size(), 0, "새 수호물 그림")
 	var em: int = int(DataDB.balance["amakki"]["charges"])
-	assert_has(texts, "물리친 잡귀 17  ·  남은 액막이 %d / %d" % [em, em])
+	assert_has(texts, Lang.t("물리친 잡귀 17  ·  남은 액막이 %d / %d") % [em, em])
 	_assert_inside(p, battle.lay.viewport_size)
 
 
@@ -70,11 +70,11 @@ func test_lose() -> void:
 	await wait_seconds(1.4)
 	var p: Panel = battle.hud.result_panel
 	var texts := _texts(p)
-	assert_has(texts, "뚫림", "지면 뚫림 도장")
-	assert_has(texts, "다시 하기")
-	assert_does_not_have(texts, "지킴")
+	assert_has(texts, Lang.t("뚫림"), "지면 뚫림 도장")
+	assert_has(texts, Lang.t("다시 하기"))
+	assert_does_not_have(texts, Lang.t("지킴"))
 	var em: int = int(DataDB.balance["amakki"]["charges"])
-	assert_has(texts, "물리친 잡귀 0  ·  남은 액막이 %d / %d" % [em - 1, em])
+	assert_has(texts, Lang.t("물리친 잡귀 0  ·  남은 액막이 %d / %d") % [em - 1, em])
 	_assert_inside(p, battle.lay.viewport_size)
 
 
@@ -82,7 +82,7 @@ func test_lose() -> void:
 func test_lose_shows_hint_inside_panel() -> void:
 	var longest := ""
 	for r in DataDB.balance["defeat_hints"]:
-		var t: String = str(r["text"]).replace("{spirit}", "불가사리").replace("{guardian}", "엄나무 가지")
+		var t: String = str(r["text"]).replace("{spirit}", Lang.t("불가사리")).replace("{guardian}", Lang.t("엄나무 가지"))
 		if t.length() > longest.length():
 			longest = t
 	battle.hud.show_result(false, {"has_next": false, "unlocked_ids": [], "hint": longest})
@@ -111,10 +111,10 @@ func test_lose_shows_hint_inside_panel() -> void:
 
 
 func test_win_has_no_hint() -> void:
-	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "hint": "나오면 안 되는 글"})
+	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "hint": Lang.t("나오면 안 되는 글")})
 	await wait_seconds(1.0)
 	assert_null(battle.hud.result_hint)
-	assert_does_not_have(_texts(battle.hud.result_panel), "나오면 안 되는 글")
+	assert_does_not_have(_texts(battle.hud.result_panel), Lang.t("나오면 안 되는 글"))
 
 
 ## QA: result_marks_yard_and_game_end — 이긴 판이 그 마당의 마지막이면 "마당을 모두", 게임의 마지막이면 "모든 마당을"로
@@ -135,37 +135,37 @@ func _find_button(p: Panel, text: String) -> Button:
 
 
 func test_normal_win_names_this_yard() -> void:
-	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "yard_name": "산속 서낭당"})
+	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "yard_name": Lang.t("산속 서낭당")})
 	await wait_seconds(1.0)
 	var rt: Dictionary = DataDB.layout["result_text"]
 	assert_eq(battle.hud.result_kind, "win")
 	assert_has(_labels(battle.hud.result_panel), rt["win_title"])
-	assert_has(_labels(battle.hud.result_panel), str(rt["win_sub"]).replace("{yard}", "산속 서낭당"), "그 마당 이름으로")
+	assert_has(_labels(battle.hud.result_panel), str(rt["win_sub"]).replace("{yard}", Lang.t("산속 서낭당")), "그 마당 이름으로")
 
 
 func test_yard_done_and_all_done_texts() -> void:
 	var rt: Dictionary = DataDB.layout["result_text"]
-	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "yard_name": "해질녘 마당", "yard_done": true})
+	battle.hud.show_result(true, {"has_next": true, "unlocked_ids": [], "yard_name": Lang.t("해질녘 마당"), "yard_done": true})
 	await wait_seconds(1.0)
 	assert_eq(battle.hud.result_kind, "yard_done")
 	assert_has(_labels(battle.hud.result_panel), rt["yard_done_title"])
-	assert_not_null(_find_button(battle.hud.result_panel, "다음 마당"), "마당의 마지막 판이어도 다음 마당이 있으면 넘어갈 수 있음")
+	assert_not_null(_find_button(battle.hud.result_panel, Lang.t("다음 마당")), "마당의 마지막 판이어도 다음 마당이 있으면 넘어갈 수 있음")
 	_assert_inside(battle.hud.result_panel, battle.lay.viewport_size)
 	var b2: Node2D = load("res://scenes/battle.tscn").instantiate()
 	add_child_autofree(b2)
 	await wait_process_frames(2)
-	b2.hud.show_result(true, {"has_next": false, "unlocked_ids": [], "yard_name": "산속 서낭당", "yard_done": true, "all_done": true, "star_total": 60, "star_max": 60})
+	b2.hud.show_result(true, {"has_next": false, "unlocked_ids": [], "yard_name": Lang.t("산속 서낭당"), "yard_done": true, "all_done": true, "star_total": 60, "star_max": 60})
 	await wait_seconds(1.0)
 	assert_eq(b2.hud.result_kind, "all_done")
 	var texts := _labels(b2.hud.result_panel)
 	assert_has(texts, rt["all_done_title"])
 	assert_has(texts, str(rt["all_done_sub"]).replace("{stars}", "60").replace("{max}", "60"), "모은 별이 들어감")
-	assert_null(_find_button(b2.hud.result_panel, "다음 마당"))
+	assert_null(_find_button(b2.hud.result_panel, Lang.t("다음 마당")))
 	# 마지막 판(2026-11-26): 금빛 "끝맺음" + 마당 고르기
 	var only := _find_button(b2.hud.result_panel, DataDB.layout["ending"]["result_button"])
 	assert_not_null(only, "끝맺음 버튼")
 	assert_true(only.get_theme_stylebox("normal") is StyleBoxTexture, "끝맺음이 금빛 주요 버튼")
-	assert_not_null(_find_button(b2.hud.result_panel, "마당 고르기"), "마당 고르기도 있음")
+	assert_not_null(_find_button(b2.hud.result_panel, Lang.t("마당 고르기")), "마당 고르기도 있음")
 	# 글자가 양 끝 구름 무늬(그림 폭의 margin_x_frac)에 닿지 않음
 	var skin: StyleBoxTexture = only.get_theme_stylebox("normal")
 	var text_w := UiStyle.FONT_TITLE.get_string_size(only.text, HORIZONTAL_ALIGNMENT_LEFT, -1, only.get_theme_font_size("font_size")).x
