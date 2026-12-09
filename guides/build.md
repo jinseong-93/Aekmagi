@@ -27,4 +27,32 @@
 ## 체험판 / 전체판 (2026-12-08)
 - 모바일(iOS·Android) 빌드는 체험판: 해질녘 마당(1~10판)·해질녘 도전만 무료, 나머지는 앱 안 구매 "전체 열기"(`data/store.json` product_id). PC 빌드는 전체판.
 - 내보내기 설정의 사용자 지정 기능(custom features)으로 바꿀 수 있음: 모바일에 `full`을 넣으면 전체판(지인 테스트용), PC에 `trial`을 넣으면 체험판(구매 흐름 확인용).
-- 디버그 빌드·PC에선 가짜 결제(바로 성공). 모바일 릴리스 빌드는 iOS 결제를 붙이기 전까지 "지금은 결제를 할 수 없어요".
+- PC에선 가짜 결제(바로 성공). iOS 빌드에 StoreKit 플러그인(아래)이 들어 있으면 진짜 결제(디버그 빌드는 샌드박스). 플러그인 없이 내보낸 iOS 릴리스는 "지금은 결제를 할 수 없어요".
+
+## iOS 결제(StoreKit 2) 붙이기 (2026-12-09)
+게임 코드는 준비됨(autoload/store.gd StoreKitProvider). 플러그인 바이너리는 Mac에서 한 번 빌드해 넣어야 한다.
+플러그인: github.com/godot-sdk-integrations/godot-storekit2 (MIT). 미리 빌드된 파일은 Godot 4.6.2까지라 4.7.2용은 직접 빌드.
+
+### 1) 플러그인 빌드 (Mac 터미널, 처음 한 번·Godot 버전을 바꿀 때마다)
+```
+pip3 install scons
+git clone --recursive https://github.com/godot-sdk-integrations/godot-storekit2
+cd godot-storekit2/godot && git fetch --tags && git switch -d 4.7.2-stable && cd ..
+./scripts/generate_headers.sh      # 엔진 헤더 만들기(몇 분, 마지막에 멈춘 듯해도 timeout으로 끝남)
+./scripts/make_release.sh          # → bin/godot-storekit2/ (gdip + debug/release xcframework)
+```
+2. `bin/godot-storekit2` 폴더를 통째로 `game/ios/plugins/`에 복사 → `game/ios/plugins/godot-storekit2/godot-storekit2.gdip`가 있어야 함(폴더 안 `.gdignore` 그대로). 이 폴더는 git에 올려도 됨.
+3. Godot 프로젝트 → 내보내기 → iOS → 플러그인 칸에 "godot-storekit2"가 보이고 켜져 있는지(설정 파일에 이미 켜 둠).
+
+### 2) App Store Connect
+1. 계약·세금·은행(유료 앱 계약)이 "활성"이어야 앱 안 구매가 됨.
+2. 앱 → 앱 내 구입 → **비소모성** 추가: 제품 ID `aekmagi.full_unlock`(data/store.json product_id와 같게), 가격 3,300원, 표시 이름·설명(한·영), 심사용 스크린샷(구매 창).
+3. 사용자 및 액세스 → 샌드박스 → 테스터 추가(실제 애플 계정과 다른 이메일).
+
+### 3) 아이폰에서 확인 (사람)
+- 체험판 빌드(기능 태그 full 없이)로 TestFlight 또는 Xcode 실행 → 마당 2 탭 → 구매 창에 스토어 가격(₩3,300)이 보이는지
+- "전체 열기" → 애플 결제 창(샌드박스) → 사면 바로 다음 마당이 열리는지
+- 앱 지웠다 다시 깔기 → 켜면 저절로 전체판인지(로그인 창 없이)
+- 설정 창 "구매 복원" → 애플 로그인 → 전체판, 산 적 없는 계정은 "복원할 구매가 없어요"
+- 결제 창에서 취소 → "구매를 마치지 않았어요"
+- 화면에 가격이 "3,300원"(대체 글)으로 나오면 상품 정보를 못 받은 것: 제품 ID·계약·번들 ID 확인
