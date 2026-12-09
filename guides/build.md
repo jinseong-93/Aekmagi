@@ -56,3 +56,16 @@ cd godot-storekit2/godot && git fetch --tags && git switch -d 4.7.2-stable && cd
 - 설정 창 "구매 복원" → 애플 로그인 → 전체판, 산 적 없는 계정은 "복원할 구매가 없어요"
 - 결제 창에서 취소 → "구매를 마치지 않았어요"
 - 화면에 가격이 "3,300원"(대체 글)으로 나오면 상품 정보를 못 받은 것: 제품 ID·계약·번들 ID 확인
+
+## 스토어 자료 (2026-12-09)
+- 글(이름·부제·설명·키워드·앱 안 구입·연령 등급·개인정보·심사 메모, 한·영): `store/listing.md` — App Store Connect에 그대로 붙여 넣기
+- 개인정보 처리방침·지원 페이지: `docs/privacy/index.html`, `docs/index.html` → GitHub Pages(main, /docs)로 공개. `<연락 이메일>`을 채울 것
+- iOS 내보내기 설정에 넣어 둔 것: 암호화 면제(`ITSAppUsesNonExemptEncryption = NO`), 지원 언어(ko·en). 한국어 기기 홈 화면 이름은 "액막이"(project.godot `config/name_localized`), 그 밖엔 "Aekmagi"
+
+### 스토어 스크린샷 만들기
+봇이 실제로 두는 판을 정해진 시각까지 돌려 찍는다(같은 시드 → 같은 장면). 저장소 루트에서, 크기·언어마다 한 번(한 번에 1~2분):
+```
+AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2868x1320x24" GODOT --path game --resolution 2868x1320 -s res://tests/screens/store_shots.gd -- <폴더>/iphone_ko
+AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2752x2064x24" GODOT --path game --resolution 2752x2064 -s res://tests/screens/store_shots.gd -- <폴더>/ipad_ko
+```
+(영어는 `AEKMAGI_LANG=en`, 폴더 `_en`.) iPhone 6.9″ = 2868×1320, iPad 13″ = 2752×2064(가로). 7장: 판 셋 · 마당 고르기 · 도감 · 출진 준비 + 심사용 구매 창. PNG가 커서 저장소엔 안 넣고, 올릴 땐 JPEG로 바꿔도 됨.
