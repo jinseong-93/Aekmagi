@@ -23,3 +23,19 @@ func test_every_preset_includes_json_and_excludes_tests() -> void:
 		assert_true(String(cfg.get_value(sec, "export_path", "")).begins_with("build/"), "%s: 결과물은 build/(git에서 빠짐)" % names[-1])
 	assert_has(names, "iOS")
 	assert_has(names, "Windows")
+
+
+## QA: store_listing_ready — iOS는 암호화 면제·한국어/영어를 Info.plist에 밝히고, 홈 화면 이름은 한국어 기기에서 "액막이",
+## 스토어 글·개인정보 처리방침 파일이 있고 앱 안 구입 제품 ID가 data/store.json과 같다. (2026-12-09)
+func test_ios_store_metadata() -> void:
+	var cfg := _presets()
+	var plist: String = cfg.get_value("preset.0.options", "application/additional_plist_content", "")
+	assert_eq(cfg.get_value("preset.0", "platform"), "iOS")
+	assert_true(plist.contains("<key>ITSAppUsesNonExemptEncryption</key><false/>"), "암호화 면제(업로드마다 안 묻게)")
+	assert_true(plist.contains("<string>ko</string>") and plist.contains("<string>en</string>"), "스토어에 한국어·영어로 보이게")
+	var names: Dictionary = ProjectSettings.get_setting("application/config/name_localized", {})
+	assert_eq(names.get("ko", ""), "액막이", "한국어 기기 홈 화면 이름")
+	var root := ProjectSettings.globalize_path("res://").path_join("..")
+	var listing := FileAccess.get_file_as_string(root.path_join("store/listing.md"))
+	assert_true(listing.contains("`%s`" % DataLoader.load_json("res://data/store.json")["product_id"]), "스토어 글의 제품 ID = store.json")
+	assert_true(FileAccess.file_exists(root.path_join("docs/privacy/index.html")), "개인정보 처리방침 페이지")

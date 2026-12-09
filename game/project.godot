@@ -11,6 +11,9 @@ config_version=5
 [application]
 
 config/name="Aekmagi"
+config/name_localized={
+"ko": "액막이"
+}
 config/description="한국 요괴 레인 디펜스 (가칭: 액막이)"
 run/main_scene="res://scenes/main_menu.tscn"
 config/icon="res://icon.png"
