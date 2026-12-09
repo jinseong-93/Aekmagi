@@ -69,6 +69,8 @@
   "구매를 마치지 않았어요": "The purchase wasn't completed",
   "지금은 결제를 할 수 없어요": "Purchases aren't available right now",
   "복원할 구매가 없어요": "No purchase to restore",
+  "승인을 기다리는 중이에요": "Waiting for approval",
+  "결제에 실패했어요. 잠시 뒤 다시 해 주세요": "Purchase failed. Please try again later",
   "전체판": "Full",
   "구매": "Purchase",
   "끝맺음": "Finale",

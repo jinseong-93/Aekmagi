@@ -180,7 +180,7 @@
     "close": "닫기",
     "busy": "처리하는 중…",
     "done": "고마워요! 모든 마당이 열렸어요",
-    "fail": {"cancelled": "구매를 마치지 않았어요", "unavailable": "지금은 결제를 할 수 없어요", "nothing_to_restore": "복원할 구매가 없어요"},
+    "fail": {"cancelled": "구매를 마치지 않았어요", "unavailable": "지금은 결제를 할 수 없어요", "nothing_to_restore": "복원할 구매가 없어요", "pending": "승인을 기다리는 중이에요", "failed": "결제에 실패했어요. 잠시 뒤 다시 해 주세요"},
     "result_button": "전체 열기",
     "tab_badge": "전체판",
     "settings_label": "구매",
@@ -208,7 +208,7 @@
       {"role": "엔진", "name": "Godot Engine (godotengine.org/license)"}
     ],
     "notices_title": "사용한 소프트웨어",
-    "notices": ["Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved."],
+    "notices": ["Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.", "Godot StoreKit 2 (github.com/godot-sdk-integrations/godot-storekit2) — MIT License\nCopyright (c) 2025 Vertex Ludi LTDA\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."],
     "end_text": "끝",
     "back_button": "마당 고르기", "back_button_menu": "처음으로",
     "menu_button": "만든 사람"
