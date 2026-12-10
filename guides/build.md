@@ -61,7 +61,7 @@ cd godot-storekit2/godot && git fetch --tags && git switch -d 4.7.2-stable && cd
 ## 스토어 자료 (2026-12-09)
 - 글(이름·부제·설명·키워드·앱 안 구입·연령 등급·개인정보·심사 메모, 한·영): `store/listing.md` — App Store Connect에 그대로 붙여 넣기
 - 개인정보 처리방침·지원 페이지: `docs/privacy/index.html`, `docs/index.html` → GitHub Pages(main, /docs)로 공개. `<연락 이메일>`을 채울 것
-- iOS 내보내기 설정에 넣어 둔 것: 암호화 면제(`ITSAppUsesNonExemptEncryption = NO`), 지원 언어(ko·en). 한국어 기기 홈 화면 이름은 "액막이"(project.godot `config/name_localized`), 그 밖엔 "Aekmagi"
+- iOS Info.plist: 암호화 면제(`ITSAppUsesNonExemptEncryption = NO`)는 Godot가 기본으로 넣음(설정에 또 넣으면 키가 두 번 — 넣지 말 것), 지원 언어(ko·en)는 설정의 추가 plist에. 한국어 기기 홈 화면 이름은 "액막이"(project.godot `config/name_localized` + 빈 번역 `assets/i18n/app_name_ko.tres` — 프로젝트 번역 목록에 있는 언어만 ko.lproj가 생김), 그 밖엔 "Aekmagi"
 
 ### 스토어 스크린샷 만들기
 봇이 실제로 두는 판을 정해진 시각까지 돌려 찍는다(같은 시드 → 같은 장면). 저장소 루트에서, 크기·언어마다 한 번(한 번에 1~2분):
@@ -70,3 +70,18 @@ AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2868x1320x24" GODOT --path game --reso
 AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2752x2064x24" GODOT --path game --resolution 2752x2064 -s res://tests/screens/store_shots.gd -- <폴더>/ipad_ko
 ```
 (영어는 `AEKMAGI_LANG=en`, 폴더 `_en`.) iPhone 6.9″ = 2868×1320, iPad 13″ = 2752×2064(가로). 7장: 판 셋 · 마당 고르기 · 도감 · 출진 준비 + 심사용 구매 창. PNG가 커서 저장소엔 안 넣고, 올릴 땐 JPEG로 바꿔도 됨.
+
+## TestFlight 전체판 (2026-12-10 — 사업자 없이 먼저 게임 자체를 시험)
+사용자: "그럼 TestFlight 전체판으로 먼저 진행하자" (사업자등록 전이라 결제는 못 씀 → 잠금 없는 전체판으로 테스트)
+- 내보내기 설정 **"iOS TestFlight 전체판"**: 기능 태그 `full`(30판 모두 열림, 구매 창·잠금 없음), 결제 플러그인 꺼짐(플러그인 빌드 필요 없음), "Export Project Only"(Xcode 프로젝트만 만듦 — .ipa는 Xcode에서)
+- 2026-12-10 클라우드(Linux)에서 실제로 Xcode 프로젝트를 내보내 확인: 번들 ID·iOS 15·데이터 52개·테스트 빠짐·`full` 태그·ko/en 홈 화면 이름·암호화 면제 키 1개
+
+### Mac에서 순서
+1. Xcode 설치(App Store) → 한 번 실행해 추가 구성요소 설치
+2. Godot 4.7.2(macOS) 설치 → 저장소 받기 → `game/project.godot` 열기 → 편집기 ▸ 내보내기 템플릿 관리 ▸ 다운로드
+3. 프로젝트 ▸ 내보내기 ▸ **iOS TestFlight 전체판** ▸ App Store Team ID(10자리) 입력 ▸ 프로젝트 내보내기 → `game/build/ios_full/Aekmagi.xcodeproj`
+4. Xcode로 `Aekmagi.xcodeproj` 열기 → 왼쪽 Aekmagi 프로젝트 ▸ Signing & Capabilities ▸ Automatically manage signing 켜기, Team 고르기
+5. (권장) 아이폰을 케이블로 연결, 아이폰 설정 ▸ 개인정보 보호 및 보안 ▸ 개발자 모드 켜기 → Xcode ▶로 실행해 켜지는지 확인
+6. 위쪽 기기 칸 **Any iOS Device (arm64)** → Product ▸ Archive → Organizer ▸ Distribute App ▸ App Store Connect ▸ Upload
+7. 10~30분 뒤 App Store Connect ▸ 앱 ▸ TestFlight ▸ 내부 테스트 그룹에 본인 추가 → 아이폰 TestFlight 앱으로 설치
+8. 다시 올릴 땐 설정의 Version(빌드 번호)을 1씩 올림(2, 3, …)

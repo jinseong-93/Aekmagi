@@ -52,3 +52,7 @@ theme/custom_font="res://assets/ui/fonts/NotoSansKR-Subset.ttf"
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://assets/i18n/app_name_ko.tres", "res://assets/i18n/app_name_en.tres")
