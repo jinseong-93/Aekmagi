@@ -31,10 +31,24 @@ func test_ios_store_metadata() -> void:
 	var cfg := _presets()
 	var plist: String = cfg.get_value("preset.0.options", "application/additional_plist_content", "")
 	assert_eq(cfg.get_value("preset.0", "platform"), "iOS")
-	assert_true(plist.contains("<key>ITSAppUsesNonExemptEncryption</key><false/>"), "암호화 면제(업로드마다 안 묻게)")
+	assert_false(plist.contains("ITSAppUsesNonExemptEncryption"), "암호화 면제는 Godot가 이미 넣음 — 또 넣으면 Info.plist에 키가 두 번(2026-12-10 실제 내보내기로 확인)")
 	assert_true(plist.contains("<string>ko</string>") and plist.contains("<string>en</string>"), "스토어에 한국어·영어로 보이게")
 	var names: Dictionary = ProjectSettings.get_setting("application/config/name_localized", {})
 	assert_eq(names.get("ko", ""), "액막이", "한국어 기기 홈 화면 이름")
+	# iOS 내보내기는 프로젝트 번역 목록에 있는 언어만 <언어>.lproj로 이름을 씀 → 빈 ko 번역을 목록에 둔다
+	var locales := []
+	for path in ProjectSettings.get_setting("internationalization/locale/translations", PackedStringArray()):
+		locales.append((load(path) as Translation).locale)
+	assert_has(locales, "ko", "ko.lproj가 생기게")
+	for sec in cfg.get_sections():
+		if sec.ends_with(".options") and cfg.has_section_key(sec, "application/bundle_identifier"):
+			assert_eq(cfg.get_value(sec, "application/bundle_identifier"), "com.jinseong.aekmagi", "%s 번들 ID" % sec)
+			assert_eq(cfg.get_value(sec, "application/min_ios_version"), "15.0", "%s: StoreKit 2는 iOS 15부터" % sec)
+	var full_found := false
+	for sec in cfg.get_sections():
+		if sec.count(".") == 1 and cfg.get_value(sec, "platform") == "iOS" and String(cfg.get_value(sec, "custom_features", "")).split(",").has("full"):
+			full_found = true
+	assert_true(full_found, "TestFlight 전체판 설정(기능 태그 full)")
 	var root := ProjectSettings.globalize_path("res://").path_join("..")
 	var listing := FileAccess.get_file_as_string(root.path_join("store/listing.md"))
 	assert_true(listing.contains("`%s`" % DataLoader.load_json("res://data/store.json")["product_id"]), "스토어 글의 제품 ID = store.json")

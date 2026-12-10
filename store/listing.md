@@ -186,7 +186,7 @@ Aekmagi's first release. Dusk Yard is free to play.
 - **데이터 수집**: "데이터를 수집하지 않음" (Data Not Collected)
   - 근거: 서버·분석·광고·외부 SDK 없음. 저장(진행·설정·플레이 기록)은 기기 안에만(`user://`). 플레이 기록은 사용자가 설정 창에서 직접 복사할 때만 밖으로 나감. 결제는 애플(StoreKit)이 처리하고 게임은 산 상품 ID만 확인.
   - 바뀌면 다시 답할 것: 분석 도구·크래시 리포트·광고·온라인 기능을 넣을 때.
-- **수출 규정(암호화)**: 애플 운영체제의 암호화만 씀 → 면제. iOS 내보내기 설정에 `ITSAppUsesNonExemptEncryption = NO`를 넣어 두어 업로드마다 묻지 않음.
+- **수출 규정(암호화)**: 애플 운영체제의 암호화만 씀 → 면제. Godot iOS 내보내기가 `ITSAppUsesNonExemptEncryption = NO`를 넣어 업로드마다 묻지 않음.
 
 ---
 

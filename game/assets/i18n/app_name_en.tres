@@ -1,0 +1,6 @@
+[gd_resource type="Translation" format=3]
+
+; 비어 있는 번역: iOS 홈 화면 이름(영어 기기는 config/name "Aekmagi"). 게임 글 번역은 core/lang.gd.
+
+[resource]
+locale = "en"

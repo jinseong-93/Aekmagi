@@ -144,5 +144,5 @@
 - trial_unlocks_with_purchase: 체험판(모바일 빌드)에선 무료 마당·무료 도전 판만 할 수 있고 잠긴 판은 들어가는 길(begin_stage·resume_stage)에서 막히며, 잠긴 마당 탭·마지막 무료 판 결과 창의 "전체 열기"가 구매 창을 열고, 사거나 복원하면 저장되어 모든 판이 열리고, 설정 창엔 구매 복원 줄이 있다. PC 빌드는 처음부터 전체판.
 - english_complete: 영어 번역표가 데이터·코드(Lang.t)의 한국어 글을 모두 가지고(쓰지 않는 번역 없음), 번역엔 한글이 없고 자리표가 원문과 같으며 글꼴에 글자가 있고, 언어를 바꾸면 데이터·코드 글이 함께 바뀌고 저장되며, 언어 줄은 첫 화면 설정 창에만 있다. 영어 화면 넘침은 AEKMAGI_LANG=en으로 P1·흐름 점검을 한 번 더 돌려 본다(글·UI를 고치면).
 - storekit_purchase_restore: iOS 빌드에 StoreKit 2 플러그인이 있으면 그것으로 결제하고, 켤 때 현지 가격과 이미 산 상품을 로그인 창 없이 되살리며, 사기(성공·취소·승인 대기·오류)·복원(버튼을 누를 때만 sync)·승인 뒤 열림·환불이 산 기록에 맞게 반영되고, iOS 내보내기 설정에 플러그인이 켜져 있다. 실제 결제는 아이폰에서 사람이.
-- store_listing_ready: iOS 내보내기에 암호화 면제·지원 언어(ko·en)가 있고, 한국어 기기 홈 화면 이름은 "액막이", 스토어 글(store/listing.md)의 제품 ID가 data/store.json과 같고, 개인정보 처리방침 페이지(docs/privacy)가 있다.
+- store_listing_ready: iOS 내보내기에 지원 언어(ko·en)가 있고 암호화 면제 키를 겹쳐 넣지 않으며(Godot가 넣음), 한국어 기기 홈 화면 이름은 "액막이"(ko 번역이 목록에 있어 ko.lproj가 생김), iOS 설정은 모두 같은 번들 ID·iOS 15 이상이고 TestFlight 전체판(full) 설정이 있으며, 스토어 글(store/listing.md)의 제품 ID가 data/store.json과 같고, 개인정보 처리방침 페이지(docs/privacy)가 있다.
 - (추가되는 대로 여기에)
