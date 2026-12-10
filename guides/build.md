@@ -15,7 +15,8 @@
 1. Mac에서 저장소를 받고 Godot 4.7.2로 `game/project.godot` 열기 → 내보내기 템플릿 설치(위와 같음)
 2. 프로젝트 → 내보내기 → "iOS":
    - **App Store Team ID**: 개발자 계정의 팀 ID(10자리)
-   - **Bundle Identifier**: 지금은 임시값 `com.example.aekmagi` → 본인 것으로(예: `com.<이름>.aekmagi`). App Store Connect에 같은 값으로 앱 등록
+   - **Bundle Identifier**: `com.jinseong.aekmagi`(2026-12-10 Apple Developer에 등록, App Store Connect 앱 "액막이: 요괴 마당 지키기"와 같음 — 이미 설정에 들어 있음)
+   - **Short Version** `1.0.0` / **Version**(빌드 번호) `1` — TestFlight에 올릴 때마다 빌드 번호를 1씩 올린다
    - 화면 방향: 가로(왼쪽·오른쪽)만 켜져 있음
 3. **프로젝트 내보내기** → Xcode 프로젝트가 생김 → Xcode에서 열어 서명(Signing) 확인 → Product ▸ Archive → TestFlight로 업로드
 4. 처음 실행 때 확인: 튜토리얼이 나오고 1스테이지가 시작되면 데이터는 정상(데이터가 빠지면 화면이 비거나 카드가 없음)
