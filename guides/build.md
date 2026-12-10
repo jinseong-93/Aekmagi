@@ -14,7 +14,7 @@
 필요: Mac, Xcode, Apple 개발자 계정(연 $99).
 1. Mac에서 저장소를 받고 Godot 4.7.2로 `game/project.godot` 열기 → 내보내기 템플릿 설치(위와 같음)
 2. 프로젝트 → 내보내기 → "iOS":
-   - **App Store Team ID**: 개발자 계정의 팀 ID(10자리)
+   - **App Store Team ID**: `WZPKC75Y6Q`(2026-12-10, 이미 설정에 들어 있음)
    - **Bundle Identifier**: `com.jinseong.aekmagi`(2026-12-10 Apple Developer에 등록, App Store Connect 앱 "액막이: 요괴 마당 지키기"와 같음 — 이미 설정에 들어 있음)
    - **Short Version** `1.0.0` / **Version**(빌드 번호) `1` — TestFlight에 올릴 때마다 빌드 번호를 1씩 올린다
    - 화면 방향: 가로(왼쪽·오른쪽)만 켜져 있음
@@ -79,7 +79,7 @@ AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2752x2064x24" GODOT --path game --reso
 ### Mac에서 순서
 1. Xcode 설치(App Store) → 한 번 실행해 추가 구성요소 설치
 2. Godot 4.7.2(macOS) 설치 → 저장소 받기 → `game/project.godot` 열기 → 편집기 ▸ 내보내기 템플릿 관리 ▸ 다운로드
-3. 프로젝트 ▸ 내보내기 ▸ **iOS TestFlight 전체판** ▸ App Store Team ID(10자리) 입력 ▸ 프로젝트 내보내기 → `game/build/ios_full/Aekmagi.xcodeproj`
+3. 프로젝트 ▸ 내보내기 ▸ **iOS TestFlight 전체판** ▸ 프로젝트 내보내기(팀 ID WZPKC75Y6Q·번들 ID는 이미 들어 있음) → `game/build/ios_full/Aekmagi.xcodeproj`
 4. Xcode로 `Aekmagi.xcodeproj` 열기 → 왼쪽 Aekmagi 프로젝트 ▸ Signing & Capabilities ▸ Automatically manage signing 켜기, Team 고르기
 5. (권장) 아이폰을 케이블로 연결, 아이폰 설정 ▸ 개인정보 보호 및 보안 ▸ 개발자 모드 켜기 → Xcode ▶로 실행해 켜지는지 확인
 6. 위쪽 기기 칸 **Any iOS Device (arm64)** → Product ▸ Archive → Organizer ▸ Distribute App ▸ App Store Connect ▸ Upload

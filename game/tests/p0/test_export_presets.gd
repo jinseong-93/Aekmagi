@@ -43,6 +43,7 @@ func test_ios_store_metadata() -> void:
 	for sec in cfg.get_sections():
 		if sec.ends_with(".options") and cfg.has_section_key(sec, "application/bundle_identifier"):
 			assert_eq(cfg.get_value(sec, "application/bundle_identifier"), "com.jinseong.aekmagi", "%s 번들 ID" % sec)
+			assert_eq(cfg.get_value(sec, "application/app_store_team_id"), "WZPKC75Y6Q", "%s 팀 ID" % sec)
 			assert_eq(cfg.get_value(sec, "application/min_ios_version"), "15.0", "%s: StoreKit 2는 iOS 15부터" % sec)
 	var full_found := false
 	for sec in cfg.get_sections():
