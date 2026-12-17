@@ -61,7 +61,7 @@ cd godot-storekit2/godot && git fetch --tags && git switch -d 4.7.2-stable && cd
 ## 스토어 자료 (2026-12-09)
 - 글(이름·부제·설명·키워드·앱 안 구입·연령 등급·개인정보·심사 메모, 한·영): `store/listing.md` — App Store Connect에 그대로 붙여 넣기
 - 개인정보 처리방침·지원 페이지: `docs/privacy/index.html`, `docs/index.html` → GitHub Pages(main, /docs)로 공개. `<연락 이메일>`을 채울 것
-- iOS Info.plist: 암호화 면제(`ITSAppUsesNonExemptEncryption = NO`)는 Godot가 기본으로 넣음(설정에 또 넣으면 키가 두 번 — 넣지 말 것), 지원 언어(ko·en)는 설정의 추가 plist에. 한국어 기기 홈 화면 이름은 "액막이"(project.godot `config/name_localized` + 빈 번역 `assets/i18n/app_name_ko.tres` — 프로젝트 번역 목록에 있는 언어만 ko.lproj가 생김), 그 밖엔 "Aekmagi"
+- iOS Info.plist: 암호화 면제(`ITSAppUsesNonExemptEncryption = NO`)는 Godot가 기본으로 넣음(설정에 또 넣으면 키가 두 번 — 넣지 말 것), 지원 언어(ko·en)는 설정의 추가 plist에. 한국어 기기 홈 화면 이름은 "액막이"(project.godot `config/name_localized` + 빈 번역 `assets/i18n/app_name_ko.po`(.tres는 켤 때마다 로더 오류 — .po로) — 프로젝트 번역 목록에 있는 언어만 ko.lproj가 생김), 그 밖엔 "Aekmagi"
 
 ### 스토어 스크린샷 만들기
 봇이 실제로 두는 판을 정해진 시각까지 돌려 찍는다(같은 시드 → 같은 장면). 저장소 루트에서, 크기·언어마다 한 번(한 번에 1~2분):
@@ -76,7 +76,21 @@ AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2752x2064x24" GODOT --path game --reso
 - 내보내기 설정 **"iOS TestFlight 전체판"**: 기능 태그 `full`(30판 모두 열림, 구매 창·잠금 없음), 결제 플러그인 꺼짐(플러그인 빌드 필요 없음), "Export Project Only"(Xcode 프로젝트만 만듦 — .ipa는 Xcode에서)
 - 2026-12-10 클라우드(Linux)에서 실제로 Xcode 프로젝트를 내보내 확인: 번들 ID·iOS 15·데이터 52개·테스트 빠짐·`full` 태그·ko/en 홈 화면 이름·암호화 면제 키 1개
 
-### Mac에서 순서
+### 명령 한 줄로 올리기 (2026-12-17 — 사용자: "명령어로 올릴수있게 스크립트 짜줘")
+처음 한 번: Xcode(16 이상) 설치·실행 → Xcode ▸ Settings ▸ Accounts에 애플 계정 로그인 → Godot 4.7.2(macOS)를 /Applications에. 그다음은 저장소 루트에서:
+```bash
+tools/ios_testflight.sh
+```
+- 하는 일: iOS 내보내기 템플릿 없으면 받기(약 1.2GB, 한 번) → Godot로 "iOS TestFlight 전체판" Xcode 프로젝트 → `xcodebuild archive`(자동 서명, 팀 WZPKC75Y6Q) → App Store Connect 업로드
+- 빌드 번호는 지금 시각(예 `261217.1530`)이라 올릴 때마다 저절로 커짐. 직접 정하려면 `--build 7`
+- `--no-upload`: 올리지 않고 `.ipa`만(`game/build/ios_full/ipa/`), `--preset "iOS"`: 다른 설정(결제판은 플러그인 빌드 뒤에)
+- Godot가 다른 곳에 있으면 `GODOT=/경로/Godot tools/ios_testflight.sh`
+- Xcode 로그인 대신 App Store Connect API 키(.p8): `ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… tools/ios_testflight.sh`
+- 실패하면 로그 파일 위치를 알려 줌: `game/build/ios_full/godot_export.log`, `xcode_archive.log`, `xcode_export.log`
+- Release 서명을 "Apple Development"로 둠(설정 `code_sign_identity_release`): Godot 기본 "Apple Distribution" + 자동 서명은 Xcode 아카이브에서 "conflicting provisioning settings"가 남. 배포 서명은 업로드 단계에서 Xcode가 바꿔 줌
+- 2026-12-17 클라우드(Linux)에서 가짜 xcodebuild로 순서·인자·실패 메시지를 확인. 실제 서명·업로드는 Mac에서 처음 돌릴 때 확인
+
+### Mac에서 순서 (Xcode 화면으로 할 때)
 1. Xcode 설치(App Store) → 한 번 실행해 추가 구성요소 설치
 2. Godot 4.7.2(macOS) 설치 → 저장소 받기 → `game/project.godot` 열기 → 편집기 ▸ 내보내기 템플릿 관리 ▸ 다운로드
 3. 프로젝트 ▸ 내보내기 ▸ **iOS TestFlight 전체판** ▸ 프로젝트 내보내기(팀 ID WZPKC75Y6Q·번들 ID는 이미 들어 있음) → `game/build/ios_full/Aekmagi.xcodeproj`
@@ -84,4 +98,4 @@ AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2752x2064x24" GODOT --path game --reso
 5. (권장) 아이폰을 케이블로 연결, 아이폰 설정 ▸ 개인정보 보호 및 보안 ▸ 개발자 모드 켜기 → Xcode ▶로 실행해 켜지는지 확인
 6. 위쪽 기기 칸 **Any iOS Device (arm64)** → Product ▸ Archive → Organizer ▸ Distribute App ▸ App Store Connect ▸ Upload
 7. 10~30분 뒤 App Store Connect ▸ 앱 ▸ TestFlight ▸ 내부 테스트 그룹에 본인 추가 → 아이폰 TestFlight 앱으로 설치
-8. 다시 올릴 땐 설정의 Version(빌드 번호)을 1씩 올림(2, 3, …)
+8. 다시 올릴 땐 설정의 Version(빌드 번호)을 1씩 올림(2, 3, …) — 스크립트는 시각으로 알아서 올림
