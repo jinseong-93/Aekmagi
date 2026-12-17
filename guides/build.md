@@ -89,7 +89,7 @@ tools/ios_testflight.sh
 - 실패하면 로그 파일 위치를 알려 줌: `game/build/ios_full/godot_export.log`, `xcode_archive.log`, `xcode_export.log`
 - Release 서명을 "Apple Development"로 둠(설정 `code_sign_identity_release`): Godot 기본 "Apple Distribution" + 자동 서명은 Xcode 아카이브에서 "conflicting provisioning settings"가 남. 배포 서명은 업로드 단계에서 Xcode가 바꿔 줌
 - 다른 프로젝트에서 Mac으로 실제 돌린 스크립트(사용자 제공, 2026-12-17)에서 가져온 것: Godot 격리 표시(xattr) 지우기, Xcode 처음 설정·xcode-select 확인, ETC2/ASTC 설정 확인, 명령줄에서도 서명 "Apple Development" 덮어쓰기, "no devices" 안내
-- 2026-12-17 클라우드(Linux)에서 가짜 xcodebuild로 순서·인자·실패 메시지를 확인. 실제 서명·업로드는 Mac에서 처음 돌릴 때 확인
+- 2026-12-17 Mac에서 실제로 돌려 업로드 성공(빌드 261217.2324) — 템플릿 받기부터 업로드까지 한 번에
 
 ### Mac에서 순서 (Xcode 화면으로 할 때)
 1. Xcode 설치(App Store) → 한 번 실행해 추가 구성요소 설치

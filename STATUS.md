@@ -43,7 +43,8 @@ M2 콘텐츠 MVP 코드 완료(수호물 5·잡귀 4+작은 그림자·스테이
    - [완료 2026-12-10] 팀 ID WZPKC75Y6Q를 iOS 설정 둘에 넣음
    - [완료 2026-12-17] Mac 명령 한 줄 업로드 `tools/ios_testflight.sh` (사용자: "Mac 있어요" → "명령어로 올릴수있게 스크립트 짜줘") — 템플릿 받기 → 내보내기 → 아카이브 → 업로드, 빌드 번호는 시각. 만들며 찾은 것 고침: 빈 번역 .tres가 켤 때마다 "No loader found" 오류 → .po로, Release 서명 "Apple Distribution"+자동 서명 충돌 → "Apple Development". 가짜 xcodebuild로만 확인(실제 서명·업로드는 Mac에서 처음)
   - [완료 2026-12-17] 사용자가 준 다른 프로젝트의 Mac 실전 스크립트(ios_setup.sh·ios_upload.sh)와 맞춰 봄 (사용자: "이거 참고해서 확인해줘") — 빠졌던 것 넣음: Godot 자동 찾기·격리 표시 지우기, CLT만 골라졌을 때·Xcode 처음 설정 안내, ETC2/ASTC 확인, 서명 덮어쓰기, 팀에 기기 0대("no devices") 안내. 이미 같았던 것: Apple Development 서명, app-store-connect 업로드, API 키
-  - 사람: Mac에서 `tools/ios_testflight.sh` 실행(guides/build.md "명령 한 줄로 올리기") → TestFlight 내부 테스트로 아이폰 설치 ← 다음
+  - [완료 2026-12-17] Mac에서 `tools/ios_testflight.sh` 첫 실행 → 업로드 성공: 버전 1.0.0 (빌드 261217.2324), 코드 f00390d. 템플릿 받기·내보내기·아카이브·업로드가 오류 없이 한 번에 끝남(Godot는 ~/Downloads에서 자동으로 찾음)
+  - 사람: App Store Connect ▸ TestFlight에서 처리 끝나면 내부 테스트 그룹에 넣고 아이폰 TestFlight 앱으로 설치 → 켜짐·성능·글자 크기 확인 ← 다음
 
 [완료 2026-11-28] 엄나무·드므 손보기 → 꼭 필요한 카드 다시 재기 → 사람 흉내 봇 (사용자: "엄나무·드므 수치·능력 손보기 → 판마다 꼭 필요한 카드 다시 재기 → 사람 흉내 봇으로 확인 까지 쭊 진행해주고 결과만 알려줘")
  - 엄나무: 가시 = 초당 40 고정 → 무는 힘 × 1.2(두억시니 84·달걀귀신 30), 체력 1500 → 1000(장승과 같게). 설명·수치 줄("무는 힘의 120% 되돌려줌")
