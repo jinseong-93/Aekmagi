@@ -42,6 +42,7 @@ M2 콘텐츠 MVP 코드 완료(수호물 5·잡귀 4+작은 그림자·스테이
    - [완료 2026-12-10] 내보내기 설정 "iOS TestFlight 전체판"(full·결제 플러그인 없음·Xcode 프로젝트만). 실제 내보내기로 찾은 것 고침: 암호화 면제 키가 두 번 들어감(Godot가 이미 넣음) → 뺌, 한국어 홈 화면 이름이 안 생김 → 빈 ko/en 번역을 프로젝트 번역 목록에(assets/i18n), iOS 최소 15.0(StoreKit 2). P0+P1 307(한·영)·흐름 1354 문제 0
    - [완료 2026-12-10] 팀 ID WZPKC75Y6Q를 iOS 설정 둘에 넣음
    - [완료 2026-12-17] Mac 명령 한 줄 업로드 `tools/ios_testflight.sh` (사용자: "Mac 있어요" → "명령어로 올릴수있게 스크립트 짜줘") — 템플릿 받기 → 내보내기 → 아카이브 → 업로드, 빌드 번호는 시각. 만들며 찾은 것 고침: 빈 번역 .tres가 켤 때마다 "No loader found" 오류 → .po로, Release 서명 "Apple Distribution"+자동 서명 충돌 → "Apple Development". 가짜 xcodebuild로만 확인(실제 서명·업로드는 Mac에서 처음)
+  - [완료 2026-12-17] 사용자가 준 다른 프로젝트의 Mac 실전 스크립트(ios_setup.sh·ios_upload.sh)와 맞춰 봄 (사용자: "이거 참고해서 확인해줘") — 빠졌던 것 넣음: Godot 자동 찾기·격리 표시 지우기, CLT만 골라졌을 때·Xcode 처음 설정 안내, ETC2/ASTC 확인, 서명 덮어쓰기, 팀에 기기 0대("no devices") 안내. 이미 같았던 것: Apple Development 서명, app-store-connect 업로드, API 키
   - 사람: Mac에서 `tools/ios_testflight.sh` 실행(guides/build.md "명령 한 줄로 올리기") → TestFlight 내부 테스트로 아이폰 설치 ← 다음
 
 [완료 2026-11-28] 엄나무·드므 손보기 → 꼭 필요한 카드 다시 재기 → 사람 흉내 봇 (사용자: "엄나무·드므 수치·능력 손보기 → 판마다 꼭 필요한 카드 다시 재기 → 사람 흉내 봇으로 확인 까지 쭊 진행해주고 결과만 알려줘")

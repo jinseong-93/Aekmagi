@@ -41,18 +41,36 @@ PRESETS="$GAME/export_presets.cfg"
 say "준비물 확인"
 [ "$(uname)" = "Darwin" ] || fail "macOS에서만 돌릴 수 있어요 (.ipa는 Xcode가 만들어요)."
 command -v xcodebuild >/dev/null || fail "xcodebuild가 없어요. App Store에서 Xcode를 깔고 한 번 실행해 주세요."
-XCODE_MAJOR="$(xcodebuild -version | head -1 | sed -E 's/^Xcode ([0-9]+).*/\1/')"
-[ "$XCODE_MAJOR" -ge 16 ] 2>/dev/null || fail "Xcode 16 이상이 필요해요 (지금: $(xcodebuild -version | head -1)). App Store에서 업데이트해 주세요."
+# Command Line Tools만 골라져 있으면 xcodebuild -version이 실패한다 → 안내하고 멈춤
+XV="$(xcodebuild -version 2>/dev/null | head -1 || true)"
+[ -n "$XV" ] || fail "xcodebuild가 Xcode를 못 찾아요 (지금: $(xcode-select -p 2>/dev/null)). 한 번만:
+  sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"
+XCODE_MAJOR="$(echo "$XV" | sed -E 's/^Xcode ([0-9]+).*/\1/')"
+[ "$XCODE_MAJOR" -ge 16 ] 2>/dev/null || fail "Xcode 16 이상이 필요해요 (지금: $XV). App Store에서 업데이트해 주세요."
+xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 || fail "Xcode 처음 설정이 남았어요. 한 번만:
+  sudo xcodebuild -runFirstLaunch   (또는 Xcode를 한 번 열어 약관 동의)"
+
+# Godot 찾기: GODOT 환경 변수 → /Applications → ~/Applications → ~/Downloads
+if [ -z "${GODOT:-}" ]; then
+	for app in /Applications/Godot*.app "$HOME/Applications"/Godot*.app "$HOME/Downloads"/Godot*.app "$HOME/Downloads"/*/Godot*.app; do
+		if [ -x "$app/Contents/MacOS/Godot" ]; then GODOT="$app/Contents/MacOS/Godot"; break; fi
+	done
+fi
 
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 [ -x "$GODOT" ] || fail "Godot를 못 찾았어요: $GODOT
-  Godot $GODOT_VERSION macOS판을 /Applications 에 두거나, GODOT=/경로/Godot 로 알려 주세요."
+  Godot $GODOT_VERSION macOS판 zip을 더블클릭해 풀고 Godot.app을 /Applications 에 두거나, GODOT=/경로/Godot 로 알려 주세요."
+# 인터넷에서 받은 앱은 "확인되지 않은 개발자"로 막힐 수 있다 → 격리 표시만 지움(내 계정 파일)
+case "$GODOT" in */Contents/MacOS/*) xattr -dr com.apple.quarantine "${GODOT%/Contents/MacOS/*}" 2>/dev/null || true ;; esac
 GV="$("$GODOT" --version 2>/dev/null | tail -1)"
 case "$GV" in
 	"$GODOT_VERSION".stable*) ;;
 	*) fail "Godot $GODOT_VERSION 이 필요해요 (지금: $GV). 버전이 다르면 내보내기 템플릿이 안 맞아요." ;;
 esac
 
+# 모바일 텍스처(ETC2/ASTC)가 꺼져 있으면 Godot가 이유 없이 "configuration errors"만 낸다
+grep -q "^textures/vram_compression/import_etc2_astc=true" "$GAME/project.godot" \
+	|| fail "project.godot에 ETC2/ASTC 설정이 없어요 → git pull 해 주세요."
 grep -q "^name=\"$PRESET\"$" "$PRESETS" || fail "내보내기 설정 \"$PRESET\" 이 export_presets.cfg 에 없어요."
 # 고른 설정 칸의 값 하나 읽기 (export_presets.cfg는 [preset.N] → name=… → [preset.N.options] 순서)
 preset_value() {
@@ -86,6 +104,7 @@ COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')"
 echo "  설정:   $PRESET"
 echo "  앱:     $BUNDLE  버전 $VERSION (빌드 $BUILD)  팀 $TEAM"
 echo "  코드:   $COMMIT$( [ -z "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ] || echo '  ※ 커밋 안 한 변경이 있어요')"
+echo "  Godot:  $GODOT"
 echo "  로그인: $LOGIN"
 echo "  결과:   $OUT"
 
@@ -126,8 +145,14 @@ if ! xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release \
 		-destination "generic/platform=iOS" -archivePath "$ARCHIVE" \
 		-allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"} \
 		DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$BUILD" \
+		CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER= \
 		archive >"$OUT/xcode_archive.log" 2>&1; then
 	grep -E "error:|Signing|provisioning" "$OUT/xcode_archive.log" | sort -u | head -20 || true
+	# 자동 서명은 팀에 기기가 한 대는 있어야 개발용 프로필을 만든다
+	if grep -qi "no devices" "$OUT/xcode_archive.log"; then
+		echo "→ 팀에 등록된 아이폰이 없어요. 아이폰을 케이블로 Mac에 연결하고(이 컴퓨터 신뢰·개발자 모드 켜기)"
+		echo "  Xcode ▸ Window ▸ Devices and Simulators 에 보이면 다시 실행하세요."
+	fi
 	fail "아카이브 실패. 로그: $OUT/xcode_archive.log
   서명 오류면 Xcode ▸ Settings ▸ Accounts 에 계정이 있는지, 팀이 $TEAM 인지 확인해 주세요."
 fi
