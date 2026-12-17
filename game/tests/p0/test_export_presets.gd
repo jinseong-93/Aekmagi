@@ -39,6 +39,8 @@ func test_ios_store_metadata() -> void:
 	var locales := []
 	for path in ProjectSettings.get_setting("internationalization/locale/translations", PackedStringArray()):
 		locales.append((load(path) as Translation).locale)
+		# .tres 번역은 켤 때 읽을 로더가 아직 없어 매번 "No loader found" 오류가 났다(2026-12-17) → .po만
+		assert_true(path.get_extension() in ["po", "mo"], "켤 때 바로 읽히는 번역 형식: %s" % path)
 	assert_has(locales, "ko", "ko.lproj가 생기게")
 	for sec in cfg.get_sections():
 		if sec.ends_with(".options") and cfg.has_section_key(sec, "application/bundle_identifier"):
@@ -54,3 +56,27 @@ func test_ios_store_metadata() -> void:
 	var listing := FileAccess.get_file_as_string(root.path_join("store/listing.md"))
 	assert_true(listing.contains("`%s`" % DataLoader.load_json("res://data/store.json")["product_id"]), "스토어 글의 제품 ID = store.json")
 	assert_true(FileAccess.file_exists(root.path_join("docs/privacy/index.html")), "개인정보 처리방침 페이지")
+
+
+## tools/ios_testflight.sh(Mac 명령 한 줄 업로드)가 부르는 설정이 실제로 있고 전체판이며,
+## Release 서명이 자동 서명과 부딪히지 않는다("Apple Distribution" 지정 + 자동 서명 = Xcode 아카이브 오류).
+func test_testflight_script_matches_presets() -> void:
+	var script := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/ios_testflight.sh"))
+	assert_true(script.length() > 0, "tools/ios_testflight.sh가 있어야 함")
+	var m := RegEx.create_from_string('(?m)^PRESET="([^"]+)"').search(script)
+	assert_not_null(m, "스크립트에 기본 PRESET이 있어야 함")
+	if m == null:
+		return
+	var cfg := _presets()
+	var found := false
+	for sec in cfg.get_sections():
+		if sec.ends_with(".options") or cfg.get_value(sec, "platform", "") != "iOS":
+			continue
+		var opts := sec + ".options"
+		assert_eq(cfg.get_value(opts, "application/code_sign_identity_release", ""), "Apple Development",
+			"%s: 자동 서명과 맞는 Release 서명" % cfg.get_value(sec, "name"))
+		if cfg.get_value(sec, "name") == m.get_string(1):
+			found = true
+			assert_eq(cfg.get_value(sec, "custom_features"), "full", "스크립트 기본은 TestFlight 전체판")
+			assert_false(cfg.get_value(opts, "plugins/godot-storekit2", false), "전체판은 결제 플러그인 없이")
+	assert_true(found, "스크립트의 PRESET \"%s\"이 export_presets.cfg에 있어야 함" % m.get_string(1))
