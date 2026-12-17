@@ -77,7 +77,7 @@ AEKMAGI_LANG=ko xvfb-run -a -s "-screen 0 2752x2064x24" GODOT --path game --reso
 - 2026-12-10 클라우드(Linux)에서 실제로 Xcode 프로젝트를 내보내 확인: 번들 ID·iOS 15·데이터 52개·테스트 빠짐·`full` 태그·ko/en 홈 화면 이름·암호화 면제 키 1개
 
 ### 명령 한 줄로 올리기 (2026-12-17 — 사용자: "명령어로 올릴수있게 스크립트 짜줘")
-처음 한 번: Xcode(16 이상) 설치·실행 → Xcode ▸ Settings ▸ Accounts에 애플 계정 로그인 → Godot 4.7.2(macOS)를 /Applications에. 그다음은 저장소 루트에서:
+처음 한 번: Xcode(16 이상) 설치·실행(약관 동의) → Xcode ▸ Settings ▸ Accounts에 애플 계정 로그인 → Godot 4.7.2(macOS)를 /Applications에(~/Downloads도 찾음) → **아이폰을 케이블로 Mac에 한 번 연결**(신뢰·개발자 모드 켜기, Xcode ▸ Window ▸ Devices and Simulators에 보이게 — 자동 서명은 팀에 기기가 0대면 "no devices"로 아카이브 실패). 그다음은 저장소 루트에서:
 ```bash
 tools/ios_testflight.sh
 ```
@@ -88,6 +88,7 @@ tools/ios_testflight.sh
 - Xcode 로그인 대신 App Store Connect API 키(.p8): `ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_KEY_PATH=… tools/ios_testflight.sh`
 - 실패하면 로그 파일 위치를 알려 줌: `game/build/ios_full/godot_export.log`, `xcode_archive.log`, `xcode_export.log`
 - Release 서명을 "Apple Development"로 둠(설정 `code_sign_identity_release`): Godot 기본 "Apple Distribution" + 자동 서명은 Xcode 아카이브에서 "conflicting provisioning settings"가 남. 배포 서명은 업로드 단계에서 Xcode가 바꿔 줌
+- 다른 프로젝트에서 Mac으로 실제 돌린 스크립트(사용자 제공, 2026-12-17)에서 가져온 것: Godot 격리 표시(xattr) 지우기, Xcode 처음 설정·xcode-select 확인, ETC2/ASTC 설정 확인, 명령줄에서도 서명 "Apple Development" 덮어쓰기, "no devices" 안내
 - 2026-12-17 클라우드(Linux)에서 가짜 xcodebuild로 순서·인자·실패 메시지를 확인. 실제 서명·업로드는 Mac에서 처음 돌릴 때 확인
 
 ### Mac에서 순서 (Xcode 화면으로 할 때)
