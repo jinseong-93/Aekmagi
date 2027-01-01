@@ -4,7 +4,7 @@
   "seed": 3003,
   "big_waves": [
     {
-      "time": 165.7,
+      "time": 163.2,
       "label": "혼불 떼가 몰려온다!"
     }
   ],
@@ -25,74 +25,49 @@
       "lane": 1
     },
     {
-      "time": 58.3,
+      "time": 60.0,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 61.6,
+      "time": 65.0,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 64.9,
+      "time": 70.0,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 68.2,
+      "time": 75.0,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 71.5,
+      "time": 80.0,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 74.8,
+      "time": 85.0,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 78.1,
+      "time": 90.0,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 81.4,
+      "time": 95.0,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 84.7,
+      "time": 100.0,
       "spirit": "honbul",
       "lane": 3
-    },
-    {
-      "time": 88.0,
-      "spirit": "egg_ghost",
-      "lane": 3
-    },
-    {
-      "time": 91.3,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 94.6,
-      "spirit": "egg_ghost",
-      "lane": 2
-    },
-    {
-      "time": 97.9,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 101.2,
-      "spirit": "egg_ghost",
-      "lane": 1
     },
     {
       "time": 120.0,
@@ -120,344 +95,219 @@
       "lane": 1
     },
     {
-      "time": 125.5,
+      "time": 128.4,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 125.6,
+      "time": 128.5,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 125.7,
+      "time": 128.5,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 125.7,
+      "time": 128.5,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 125.7,
+      "time": 128.5,
       "spirit": "honbul",
       "lane": 3
-    },
-    {
-      "time": 131.0,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 131.1,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 131.1,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 131.1,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 131.2,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 136.5,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 136.6,
-      "spirit": "honbul",
-      "lane": 1
     },
     {
       "time": 136.7,
       "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 136.8,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 136.8,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 136.8,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 136.9,
+      "spirit": "honbul",
+      "lane": 0
+    },
+    {
+      "time": 145.2,
+      "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 136.7,
+      "time": 145.2,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 136.7,
+      "time": 145.2,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 142.1,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 142.1,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 142.1,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 142.1,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 142.2,
-      "spirit": "honbul",
-      "lane": 3
-    },
-    {
-      "time": 147.7,
+      "time": 169.2,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 147.7,
+      "time": 169.2,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 171.7,
+      "time": 169.3,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 171.7,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 171.8,
-      "spirit": "honbul",
-      "lane": 0
-    },
-    {
-      "time": 171.9,
+      "time": 169.4,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 172.0,
+      "time": 169.5,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 174.5,
+      "time": 173.4,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 174.5,
+      "time": 173.4,
       "spirit": "egg_ghost",
       "lane": 2
     },
     {
-      "time": 174.5,
+      "time": 173.4,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 174.5,
+      "time": 173.5,
       "spirit": "honbul",
       "lane": 2
     },
     {
-      "time": 174.6,
+      "time": 173.6,
       "spirit": "honbul",
       "lane": 2
-    },
-    {
-      "time": 177.2,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 177.2,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 177.2,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 177.3,
-      "spirit": "honbul",
-      "lane": 4
     },
     {
       "time": 177.5,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 177.6,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 177.6,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 177.7,
+      "spirit": "honbul",
+      "lane": 4
+    },
+    {
+      "time": 177.8,
       "spirit": "egg_ghost",
       "lane": 4
     },
     {
-      "time": 180.0,
+      "time": 181.8,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 180.1,
+      "time": 181.8,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 180.1,
+      "time": 181.9,
+      "spirit": "honbul",
+      "lane": 1
+    },
+    {
+      "time": 181.9,
       "spirit": "egg_ghost",
       "lane": 1
     },
     {
-      "time": 180.1,
+      "time": 181.9,
       "spirit": "honbul",
       "lane": 1
     },
     {
-      "time": 180.2,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 182.7,
+      "time": 185.9,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 182.7,
+      "time": 185.9,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 182.8,
+      "time": 186.0,
       "spirit": "egg_ghost",
       "lane": 3
     },
     {
-      "time": 182.8,
+      "time": 186.0,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 183.0,
+      "time": 186.1,
       "spirit": "honbul",
       "lane": 3
     },
     {
-      "time": 185.5,
+      "time": 190.1,
       "spirit": "egg_ghost",
       "lane": 0
     },
     {
-      "time": 185.5,
+      "time": 190.1,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 185.5,
+      "time": 190.1,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 185.7,
+      "time": 190.3,
       "spirit": "honbul",
       "lane": 0
     },
     {
-      "time": 185.7,
+      "time": 190.3,
       "spirit": "honbul",
       "lane": 0
-    },
-    {
-      "time": 188.2,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
-      "time": 188.3,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
-      "time": 188.3,
-      "spirit": "egg_ghost",
-      "lane": 2
-    },
-    {
-      "time": 188.4,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
-      "time": 188.4,
-      "spirit": "honbul",
-      "lane": 2
-    },
-    {
-      "time": 191.1,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 191.1,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 191.2,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 191.2,
-      "spirit": "egg_ghost",
-      "lane": 4
-    },
-    {
-      "time": 191.2,
-      "spirit": "honbul",
-      "lane": 4
-    },
-    {
-      "time": 193.7,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 193.7,
-      "spirit": "egg_ghost",
-      "lane": 1
-    },
-    {
-      "time": 193.8,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 193.9,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 193.9,
-      "spirit": "honbul",
-      "lane": 1
-    },
-    {
-      "time": 196.7,
-      "spirit": "honbul",
-      "lane": 3
     }
   ]
 }
